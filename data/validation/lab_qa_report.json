@@ -1,6 +1,6 @@
 {
-  "passed": 13,
-  "total": 13,
+  "passed": 17,
+  "total": 17,
   "results": [
     {
       "check": "01_ks_pitches_count",
@@ -66,6 +66,26 @@
       "check": "13_spa_frontend_served",
       "status": "PASS",
       "detail": "status=200"
+    },
+    {
+      "check": "14_v2_perspective_and_prob_sum_100",
+      "status": "PASS",
+      "detail": "status=200, prob_sum=100.1%, pa_pitches=7"
+    },
+    {
+      "check": "15_v2_experiment_1592_map_and_pa_study",
+      "status": "PASS",
+      "detail": "status=200, map_pts=1592, pa_groups=7"
+    },
+    {
+      "check": "16_v2_casebook_auto_64_cases",
+      "status": "PASS",
+      "detail": "status=200, auto_cases=64"
+    },
+    {
+      "check": "17_v2_section13_and_selection_calibration",
+      "status": "PASS",
+      "detail": "ridge_b=0.21334 < lgb_b=0.2148, sel_ece=0.0111"
     }
   ]
 }

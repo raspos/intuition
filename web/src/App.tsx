@@ -9,6 +9,9 @@ import { BatterPage } from "./pages/BatterPage";
 import { CatcherPage } from "./pages/CatcherPage";
 import { ModelPage } from "./pages/ModelPage";
 import { DataPage } from "./pages/DataPage";
+import { PerspectivePage } from "./pages/PerspectivePage";
+import { ExperimentPage } from "./pages/ExperimentPage";
+import { CasebookPage } from "./pages/CasebookPage";
 
 const LabShell: React.FC = () => {
   const { menu } = useLab();
@@ -26,6 +29,9 @@ const LabShell: React.FC = () => {
           {menu === "catcher" && <CatcherPage />}
           {menu === "model" && <ModelPage />}
           {menu === "data" && <DataPage />}
+          {menu === "perspective" && <PerspectivePage />}
+          {menu === "experiment" && <ExperimentPage />}
+          {menu === "casebook" && <CasebookPage />}
         </div>
       </main>
     </div>

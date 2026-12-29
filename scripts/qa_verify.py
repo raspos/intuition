@@ -119,6 +119,41 @@ def main():
     spa_resp = client.get("/")
     check("13_spa_frontend_served", spa_resp.status_code == 200 and "INTUITION LAB" in spa_resp.text, f"status={spa_resp.status_code}")
 
+    # 11. V2 Endpoints: PERSPECTIVE, EXPERIMENT, CASEBOOK & Selection Prob sum=100%
+    persp_resp = client.get(f"/api/perspective/pitch/{first_rid}")
+    pj = persp_resp.json()
+    prob_sum = sum(c.get("selection_prob_pct", 0.0) for c in pj.get("batter_view", {}).get("candidates", []))
+    check(
+        "14_v2_perspective_and_prob_sum_100",
+        persp_resp.status_code == 200 and abs(prob_sum - 100.0) <= 0.5 and len(pj.get("pa_pitches", [])) > 0,
+        f"status={persp_resp.status_code}, prob_sum={prob_sum:.1f}%, pa_pitches={len(pj.get('pa_pitches', []))}",
+    )
+
+    exp_resp = client.get("/api/experiment")
+    ej = exp_resp.json()
+    check(
+        "15_v2_experiment_1592_map_and_pa_study",
+        exp_resp.status_code == 200 and len(ej.get("pitch_map", [])) == 1592 and len(ej.get("experiment", {}).get("pa_level_study", [])) == 7,
+        f"status={exp_resp.status_code}, map_pts={len(ej.get('pitch_map', []))}, pa_groups={len(ej.get('experiment', {}).get('pa_level_study', []))}",
+    )
+
+    cb_resp = client.get("/api/casebook/auto")
+    cbj = cb_resp.json()
+    check(
+        "16_v2_casebook_auto_64_cases",
+        cb_resp.status_code == 200 and cbj.get("total", 0) >= 40,
+        f"status={cb_resp.status_code}, auto_cases={cbj.get('total')}",
+    )
+
+    # 12. Section 13 RV RMSE Ridge improvement & selection calibration check
+    sec13 = mj["metrics"].get("section13_reverification", {}).get("baselines", {})
+    sel_m = mj["metrics"].get("selection_probability_model", {})
+    check(
+        "17_v2_section13_and_selection_calibration",
+        sec13.get("model_b_ridge_v2_rmse", 9) < sec13.get("model_b_lgb_v1_rmse", 0) and sel_m.get("val_calibrated_ece", 9) < 0.03,
+        f"ridge_b={sec13.get('model_b_ridge_v2_rmse')} < lgb_b={sec13.get('model_b_lgb_v1_rmse')}, sel_ece={sel_m.get('val_calibrated_ece')}",
+    )
+
     passed = sum(1 for r in RESULTS if r["status"] == "PASS")
     print(f"\n=== QA SUMMARY: {passed}/{len(RESULTS)} PASSED ===")
     out = ROOT / "data" / "validation" / "lab_qa_report.json"

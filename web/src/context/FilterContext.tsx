@@ -15,7 +15,33 @@ export type MenuId =
   | "batter"
   | "catcher"
   | "model"
-  | "data";
+  | "data"
+  | "perspective"
+  | "experiment"
+  | "casebook";
+
+export interface SavedCaseEntry {
+  id: string;
+  savedAt: string;
+  raw_record_id: string;
+  series_game: number;
+  inning: number;
+  top_bot: string;
+  pa_id: string;
+  pitcher_name: string;
+  batter_name: string;
+  catcher_name: string;
+  count_before: string;
+  pitch_type: string;
+  speed_kmh: number | null;
+  pa_result_text: string;
+  tag: string;
+  fact_note: string;           // FACT: 실제 관측된 데이터
+  model_note: string;          // MODEL: 통계 모델의 추정치
+  interpretation_note: string; // INTERPRETATION: 연구자 가설 및 해석
+  interview_questions: string; // 인터뷰 질문
+  interview_evidence: string;  // 실제 선수 인터뷰 / 근거 자료
+}
 
 export interface FilterOptions {
   games: Array<Record<string, any>>;
@@ -37,27 +63,51 @@ interface LabContextValue {
   resetFilters: () => void;
   jumpToDataWithFilter: (patch: Partial<GlobalFilters>) => void;
   jumpToGamePitch: (seriesGame: number, paId?: string, rawRecordId?: string) => void;
+  jumpToPerspective: (rawRecordId: string) => void;
+  perspectivePitchId: string | null;
+  setPerspectivePitchId: (id: string | null) => void;
   focusTarget: { seriesGame?: number; paId?: string; rawRecordId?: string } | null;
   clearFocusTarget: () => void;
+  savedCases: SavedCaseEntry[];
+  saveCaseEntry: (entry: SavedCaseEntry) => void;
+  removeCaseEntry: (id: string) => void;
   options: FilterOptions | null;
   darkMode: boolean;
   toggleDarkMode: () => void;
   activeFilterCount: number;
 }
 
+const CASEBOOK_STORAGE_KEY = "intuition_lab_casebook_v2";
 const LabContext = createContext<LabContextValue | null>(null);
 
 export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [menu, setMenuState] = useState<MenuId>(() => {
     const qs = new URLSearchParams(window.location.search);
     const m = qs.get("tab") as MenuId | null;
-    const valid: MenuId[] = ["overview", "game", "sequence", "pitcher", "batter", "catcher", "model", "data"];
+    const valid: MenuId[] = [
+      "overview", "game", "sequence", "pitcher", "batter", "catcher",
+      "model", "data", "perspective", "experiment", "casebook",
+    ];
     return m && valid.includes(m) ? m : "overview";
   });
 
   const [filters, setFilters] = useState<GlobalFilters>(() =>
     queryParamsToFilters(new URLSearchParams(window.location.search))
   );
+
+  const [perspectivePitchId, setPerspectivePitchId] = useState<string | null>(() => {
+    const qs = new URLSearchParams(window.location.search);
+    return qs.get("pitch") || null;
+  });
+
+  const [savedCases, setSavedCases] = useState<SavedCaseEntry[]>(() => {
+    try {
+      const raw = localStorage.getItem(CASEBOOK_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
 
   const [options, setOptions] = useState<FilterOptions | null>(null);
   const [focusTarget, setFocusTarget] = useState<{ seriesGame?: number; paId?: string; rawRecordId?: string } | null>(null);
@@ -71,22 +121,25 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     apiGet<FilterOptions>("/api/filters/options").then(setOptions).catch(console.error);
   }, []);
 
-  // Synchronize URL query parameters for full analysis reproducibility
   useEffect(() => {
-    const qs = filtersToQueryParams(filters, { tab: menu });
+    try {
+      localStorage.setItem(CASEBOOK_STORAGE_KEY, JSON.stringify(savedCases));
+    } catch {
+      // ignore storage quota
+    }
+  }, [savedCases]);
+
+  useEffect(() => {
+    const extra: Record<string, string | undefined> = { tab: menu };
+    if (menu === "perspective" && perspectivePitchId) extra.pitch = perspectivePitchId;
+    const qs = filtersToQueryParams(filters, extra);
     const nextUrl = `${window.location.pathname}?${qs.toString()}`;
     window.history.replaceState(null, "", nextUrl);
-  }, [filters, menu]);
+  }, [filters, menu, perspectivePitchId]);
 
   const setMenu = useCallback((m: MenuId) => setMenuState(m), []);
-
-  const updateFilters = useCallback((patch: Partial<GlobalFilters>) => {
-    setFilters((prev) => ({ ...prev, ...patch }));
-  }, []);
-
-  const resetFilters = useCallback(() => {
-    setFilters(DEFAULT_FILTERS);
-  }, []);
+  const updateFilters = useCallback((patch: Partial<GlobalFilters>) => setFilters((prev) => ({ ...prev, ...patch })), []);
+  const resetFilters = useCallback(() => setFilters(DEFAULT_FILTERS), []);
 
   const jumpToDataWithFilter = useCallback((patch: Partial<GlobalFilters>) => {
     setFilters((prev) => ({ ...prev, ...patch }));
@@ -96,6 +149,27 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const jumpToGamePitch = useCallback((seriesGame: number, paId?: string, rawRecordId?: string) => {
     setFocusTarget({ seriesGame, paId, rawRecordId });
     setMenuState("game");
+  }, []);
+
+  const jumpToPerspective = useCallback((rawRecordId: string) => {
+    setPerspectivePitchId(rawRecordId);
+    setMenuState("perspective");
+  }, []);
+
+  const saveCaseEntry = useCallback((entry: SavedCaseEntry) => {
+    setSavedCases((prev) => {
+      const idx = prev.findIndex((x) => x.id === entry.id);
+      if (idx >= 0) {
+        const next = [...prev];
+        next[idx] = entry;
+        return next;
+      }
+      return [entry, ...prev];
+    });
+  }, []);
+
+  const removeCaseEntry = useCallback((id: string) => {
+    setSavedCases((prev) => prev.filter((x) => x.id !== id));
   }, []);
 
   const clearFocusTarget = useCallback(() => setFocusTarget(null), []);
@@ -118,8 +192,14 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         resetFilters,
         jumpToDataWithFilter,
         jumpToGamePitch,
+        jumpToPerspective,
+        perspectivePitchId,
+        setPerspectivePitchId,
         focusTarget,
         clearFocusTarget,
+        savedCases,
+        saveCaseEntry,
+        removeCaseEntry,
         options,
         darkMode,
         toggleDarkMode,

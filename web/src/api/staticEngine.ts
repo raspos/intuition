@@ -14,6 +14,7 @@ interface StaticStore {
   ksCandidates: Record<string, any[]>;
   meta: any;
   reg: any;
+  v2: any;
 }
 
 let storePromise: Promise<StaticStore> | null = null;
@@ -22,13 +23,14 @@ async function loadStore(): Promise<StaticStore> {
   if (!storePromise) {
     storePromise = (async () => {
       const base = import.meta.env.BASE_URL || "./";
-      const [ksPitches, ksCandidates, meta, reg] = await Promise.all([
+      const [ksPitches, ksCandidates, meta, reg, v2] = await Promise.all([
         fetch(`${base}static-data/ks_pitches.json`).then((r) => r.json()),
         fetch(`${base}static-data/ks_candidates.json`).then((r) => r.json()),
         fetch(`${base}static-data/ks_meta_bundle.json`).then((r) => r.json()),
         fetch(`${base}static-data/reg_precomputed.json`).then((r) => r.json()),
+        fetch(`${base}static-data/v2_bundle.json`).then((r) => r.json()),
       ]);
-      return { ksPitches, ksCandidates, meta, reg };
+      return { ksPitches, ksCandidates, meta, reg, v2 };
     })();
   }
   return storePromise;
@@ -1011,6 +1013,202 @@ export async function handleStaticApi(path: string, params?: URLSearchParams): P
       total_pages: Math.max(1, Math.ceil(sorted.length / pageSize)),
       rows: sorted.slice(start, start + pageSize),
     };
+  }
+
+  if (path.startsWith("/api/perspective/pitch/")) {
+    const rid = decodeURIComponent(path.slice("/api/perspective/pitch/".length));
+    const row = s.ksPitches.find((r) => r.raw_record_id === rid);
+    if (!row) return { error: "pitch_not_found" };
+    const gid = row.game_id;
+    const paId = row.pa_id;
+    const pid = row.pitcher_id;
+    const bid = row.batter_id;
+    const seq = row.game_pitch_seq;
+
+    const gamePitches = s.ksPitches.filter((r) => r.game_id === gid).sort((a, b) => a.game_pitch_seq - b.game_pitch_seq);
+    const paPitches = gamePitches.filter((r) => r.pa_id === paId).sort((a, b) => a.pa_pitch_seq - b.pa_pitch_seq);
+    const idxG = gamePitches.findIndex((r) => r.raw_record_id === rid);
+    const prev_pitch_id = idxG > 0 ? gamePitches[idxG - 1].raw_record_id : null;
+    const next_pitch_id = idxG < gamePitches.length - 1 ? gamePitches[idxG + 1].raw_record_id : null;
+
+    const paOrder: string[] = [];
+    for (const gp of gamePitches) if (!paOrder.includes(gp.pa_id)) paOrder.push(gp.pa_id);
+    const paIdx = paOrder.indexOf(paId);
+    const prev_pa_pitch_id = paIdx > 0 ? gamePitches.filter((r) => r.pa_id === paOrder[paIdx - 1]).slice(-1)[0]?.raw_record_id : null;
+    const next_pa_pitch_id = paIdx < paOrder.length - 1 ? gamePitches.find((r) => r.pa_id === paOrder[paIdx + 1])?.raw_record_id : null;
+
+    const cands = s.ksCandidates[rid] || [];
+    const pReg = s.reg.by_pitcher[pid] || { reg_n: 0, repertoire_reg: {}, count_mix: {} };
+    const bReg = s.reg.by_batter[bid] || { by_pitch_type_reg: {} };
+    const todayBefore = gamePitches.filter((r) => r.pitcher_id === pid && r.game_pitch_seq < seq);
+    const nToday = todayBefore.length;
+
+    const repertoire_cards = cands.map((c: any) => {
+      const pt = c.candidate_pitch_type;
+      const rg = pReg.repertoire_reg?.[pt] || {};
+      const br = bReg.by_pitch_type_reg?.[pt] || {};
+      const tPt = todayBefore.filter((r) => r.pitch_type === pt);
+      const todSpd = round(mean(tPt.map((r) => r.speed_kmh)), 1);
+      const todPx = round(mean(tPt.map((r) => r.pfx_x_cm)), 1);
+      const todPz = round(mean(tPt.map((r) => r.pfx_z_cm)), 1);
+      const todUsage = nToday > 0 ? round((tPt.length / nToday) * 100, 1) : null;
+      const regUsage = rg.reg_usage_pct ?? 0;
+      const cntList = pReg.count_mix?.[row.count_before] || [];
+      const cntHit = cntList.find((x: any) => x.pitch_type === pt);
+      return {
+        pitch_type: pt,
+        pitch_type_code: c.candidate_pitch_code,
+        is_actual: c.is_actual,
+        reg_n: rg.reg_n || 0,
+        reg_usage_pct: regUsage,
+        today_n: tPt.length,
+        today_usage_pct: todUsage,
+        usage_diff_today_pp: todUsage !== null ? round(todUsage - regUsage, 1) : null,
+        reg_avg_speed: rg.reg_speed ?? null,
+        today_avg_speed: todSpd,
+        speed_delta_today: todSpd !== null && rg.reg_speed != null ? round(todSpd - rg.reg_speed, 1) : null,
+        pfx_x_delta_today: todPx !== null && rg.reg_pfx_x != null ? round(todPx - rg.reg_pfx_x, 1) : null,
+        pfx_z_delta_today: todPz !== null && rg.reg_pfx_z != null ? round(todPz - rg.reg_pfx_z, 1) : null,
+        vs_hand_whiff: rg.reg_whiff || rate(0, 0),
+        vs_hand_rv: rg.reg_avg_rv ?? null,
+        vs_batter_whiff: br.reg_whiff || rate(0, 0),
+        vs_batter_n: br.reg_n || 0,
+        count_whiff: rg.reg_whiff || rate(0, 0),
+        count_strike: rg.reg_strike || rate(0, 0),
+        count_n: cntHit?.n || 0,
+        today_whiff: rate(tPt.filter((r) => r.is_whiff).length, tPt.filter((r) => r.is_swing).length),
+        today_strike: rate(tPt.filter((r) => r.is_strike_gained).length, tPt.length),
+        today_rv: round(mean(tPt.map((r) => r.pitch_rv)), 4),
+        selection_prob_pct: c.selection_prob_pct,
+        a_exp_rv: c.a_exp_rv, a_se_rv: c.a_se_rv,
+        b_exp_rv: c.b_exp_rv, b_se_rv: c.b_se_rv,
+        c_exp_rv: c.c_exp_rv, c_se_rv: c.c_se_rv,
+        c_whiff_prob: c.c_whiff_prob, c_strike_prob: c.c_strike_prob,
+      };
+    });
+
+    const pa_transitions = paPitches.map((curP, i) => {
+      const prevP = i > 0 ? paPitches[i - 1] : null;
+      return {
+        raw_record_id: curP.raw_record_id,
+        pa_pitch_seq: curP.pa_pitch_seq,
+        pitch_type: curP.pitch_type,
+        speed_kmh: curP.speed_kmh,
+        count_before: curP.count_before,
+        count_after: curP.count_after,
+        pitch_result: curP.pitch_result,
+        pitch_result_text: curP.pitch_result_text,
+        speed_diff_kmh: prevP ? round(curP.speed_kmh - prevP.speed_kmh, 1) : null,
+        horiz_shift_cm: prevP ? round((curP.plate_x_ft - prevP.plate_x_ft) * 30.48, 1) : null,
+        vert_shift_cm: prevP ? round((curP.plate_z_ft - prevP.plate_z_ft) * 30.48, 1) : null,
+        zone_move: prevP ? `${prevP.in_strike_zone ? "존내" : "존밖"}→${curP.in_strike_zone ? "존내" : "존밖"}` : "초구",
+        is_repeat: prevP ? curP.pitch_type === prevP.pitch_type : false,
+        selection_prob_pct: curP.selection_prob_actual != null ? round(curP.selection_prob_actual * 100, 1) : null,
+      };
+    });
+
+    const prevKey = row.same_pa_prev_pitch_type || "__FIRST__";
+    const reg_follow_mix = s.v2?.reg_follow_by_pitcher?.[pid]?.[prevKey] || [];
+
+    const selection_prob_timeline = paPitches.map((pp) => {
+      const ppCands = s.ksCandidates[pp.raw_record_id] || [];
+      const probs: Record<string, number> = {};
+      for (const c of ppCands) probs[c.candidate_pitch_type] = c.selection_prob_pct || 0;
+      return { pa_pitch_seq: pp.pa_pitch_seq, count_before: pp.count_before, actual: pp.pitch_type, probs };
+    });
+
+    const trajectory_overlay: any[] = [];
+    for (const pp of paPitches) {
+      if (pp.vx0_fps != null && pp.flight_time_sec != null) {
+        trajectory_overlay.push({
+          id: `actual_${pp.raw_record_id}`,
+          label: `#${pp.pa_pitch_seq} ${pp.pitch_type} (${pp.speed_kmh}km/h · 실측)`,
+          pitch_type: pp.pitch_type,
+          kind: "actual",
+          speed_kmh: pp.speed_kmh,
+          x0: pp.release_x_ft, y0: pp.release_y_ft, z0: pp.release_z_ft,
+          vx0: pp.vx0_fps, vy0: pp.vy0_fps, vz0: pp.vz0_fps,
+          ax: pp.ax_fps2, ay: pp.ay_fps2, az: pp.az_fps2,
+          flight_time_sec: pp.flight_time_sec,
+        });
+      }
+    }
+    const regTrajs = [...(s.v2?.reg_trajectories?.[pid] || [])].sort((a: any, b: any) => b.n - a.n).slice(0, 4);
+    for (const rt of regTrajs) {
+      trajectory_overlay.push({
+        id: `reg_${rt.pitch_type_code}`,
+        label: `${rt.pitch_type} (${rt.speed_kmh}km/h · 정규평균 n=${rt.n})`,
+        pitch_type: rt.pitch_type,
+        kind: "reg_avg",
+        ...rt,
+      });
+    }
+    // Today prior avg trajectories
+    const todByPt = new Map<string, any[]>();
+    for (const tp of todayBefore) {
+      if (!todByPt.has(tp.pitch_type)) todByPt.set(tp.pitch_type, []);
+      todByPt.get(tp.pitch_type)!.push(tp);
+    }
+    for (const [ptk, arr] of todByPt.entries()) {
+      if (arr.length >= 2) {
+        trajectory_overlay.push({
+          id: `today_${ptk}`,
+          label: `${ptk} (${round(mean(arr.map((x) => x.speed_kmh)), 1)}km/h · 당일직전 n=${arr.length})`,
+          pitch_type: ptk,
+          kind: "today_avg",
+          speed_kmh: round(mean(arr.map((x) => x.speed_kmh)), 1),
+          x0: mean(arr.map((x) => x.release_x_ft)), y0: mean(arr.map((x) => x.release_y_ft)), z0: mean(arr.map((x) => x.release_z_ft)),
+          vx0: mean(arr.map((x) => x.vx0_fps)), vy0: mean(arr.map((x) => x.vy0_fps)), vz0: mean(arr.map((x) => x.vz0_fps)),
+          ax: mean(arr.map((x) => x.ax_fps2)), ay: mean(arr.map((x) => x.ay_fps2)), az: mean(arr.map((x) => x.az_fps2)),
+          flight_time_sec: mean(arr.map((x) => x.flight_time_sec)),
+        });
+      }
+    }
+
+    return {
+      pitch: row,
+      pa_pitches: paPitches,
+      navigation: { prev_pitch_id, next_pitch_id, prev_pa_pitch_id, next_pa_pitch_id },
+      pitcher_view: { repertoire_cards, today_pitches_before: nToday, reg_pitches_total: pReg.reg_n || 0 },
+      catcher_view: { pa_transitions, prev_pitch_context: row.same_pa_prev_pitch_type || "초구 (1구)", reg_follow_mix },
+      batter_view: {
+        batter_bats: row.batter_bats,
+        candidates: cands,
+        selection_prob_timeline,
+        trajectory_overlay,
+        surprise_index: row.surprise_index ?? null,
+      },
+    };
+  }
+
+  if (path === "/api/experiment") {
+    const rows = applyFilters(s.ksPitches, fp);
+    const pitch_map = rows.map((r) => ({
+      raw_record_id: r.raw_record_id,
+      series_game: r.series_game,
+      pa_id: r.pa_id,
+      inning: r.inning,
+      top_bot: r.top_bot,
+      pitcher_name: r.pitcher_name,
+      batter_name: r.batter_name,
+      catcher_name: r.catcher_name,
+      pitch_type: r.pitch_type,
+      speed_kmh: round(r.speed_kmh, 1),
+      count_before: r.count_before,
+      pitch_result_text: r.pitch_result_text,
+      pitch_rv: round(r.pitch_rv, 4),
+      surprise_index: round(r.surprise_index, 3),
+      selection_prob_pct: r.selection_prob_actual != null ? round(r.selection_prob_actual * 100, 1) : null,
+      a_diff: round(r.model_a_rv_diff, 4), a_res: round(r.model_a_rv_residual, 4), a_cat: r.model_a_category,
+      b_diff: round(r.model_b_rv_diff, 4), b_res: round(r.model_b_rv_residual, 4), b_cat: r.model_b_category,
+      c_diff: round(r.model_c_rv_diff, 4), c_res: round(r.model_c_rv_residual, 4), c_cat: r.model_c_category,
+    }));
+    return { filtered_n: rows.length, experiment: s.v2?.experiment || {}, pitch_map };
+  }
+
+  if (path === "/api/casebook/auto") {
+    const cases = s.v2?.casebook_auto || [];
+    return { total: cases.length, cases };
   }
 
   throw new Error(`Unknown static API path: ${path}`);

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { apiGet, filtersToQueryParams } from "../api/client";
 import { useLab } from "../context/FilterContext";
 import { StrikeZoneSVG, PitchPoint } from "../components/StrikeZoneSVG";
+import { FilmstripView } from "../components/FilmstripView";
 import { ChartCard } from "../components/ChartCard";
 import {
   fmtNum,
@@ -25,7 +26,7 @@ const BaseDiamond: React.FC<{ baseState: string }> = ({ baseState }) => {
 };
 
 export const GamePage: React.FC = () => {
-  const { filters, updateFilters, options, focusTarget, clearFocusTarget } = useLab();
+  const { filters, updateFilters, options, focusTarget, clearFocusTarget, jumpToPerspective } = useLab();
   const [seriesGame, setSeriesGame] = useState<number>(focusTarget?.seriesGame || 1);
   const [inningFilter, setInningFilter] = useState<string>("");
   const [topBotFilter, setTopBotFilter] = useState<string>("");
@@ -33,6 +34,7 @@ export const GamePage: React.FC = () => {
   const [selectedPaId, setSelectedPaId] = useState<string | null>(null);
   const [selectedPitchId, setSelectedPitchId] = useState<string | null>(null);
   const [pitchDetail, setPitchDetail] = useState<any>(null);
+  const [zoneDisplay, setZoneDisplay] = useState<"combined" | "filmstrip">("combined");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -300,7 +302,7 @@ export const GamePage: React.FC = () => {
           </div>
         </div>
 
-        {/* CENTER: Large Interactive Strike Zone + PTS Trajectory */}
+        {/* CENTER: Large Interactive Strike Zone + PTS Trajectory + Filmstrip Toggle */}
         <ChartCard
           title={
             selP
@@ -309,14 +311,41 @@ export const GamePage: React.FC = () => {
           }
           subtitle={selP ? `타석 결과: ${selP.pa_result_text} · 공 클릭 시 우측 상세 분석 갱신` : "좌측에서 타석을 선택하세요"}
           filename={`game${seriesGame}_${selectedPaId || "zone"}`}
+          rightSlot={
+            <div className="flex items-center gap-1 text-[10px] font-mono">
+              <button
+                onClick={() => setZoneDisplay((m) => (m === "combined" ? "filmstrip" : "combined"))}
+                className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 hover:border-sky-400"
+              >
+                {zoneDisplay === "combined" ? "필름스트립 보기" : "통합 존 보기"}
+              </button>
+              {selP && (
+                <button
+                  onClick={() => jumpToPerspective(selP.raw_record_id)}
+                  className="px-2 py-0.5 rounded bg-indigo-600 text-white font-bold hover:bg-indigo-500"
+                >
+                  3관점 분석 →
+                </button>
+              )}
+            </div>
+          }
           className="xl:col-span-5"
         >
-          <StrikeZoneSVG
-            pitches={paPitches}
-            selectedId={selectedPitchId}
-            onSelect={(p) => setSelectedPitchId(p.raw_record_id)}
-            showTrajectory={true}
-          />
+          {zoneDisplay === "combined" ? (
+            <StrikeZoneSVG
+              pitches={paPitches}
+              selectedId={selectedPitchId}
+              onSelect={(p) => setSelectedPitchId(p.raw_record_id)}
+              showTrajectory={true}
+            />
+          ) : (
+            <FilmstripView
+              pitches={paPitches as any}
+              selectedId={selectedPitchId}
+              onSelect={setSelectedPitchId}
+              modelKey={mk}
+            />
+          )}
           {/* Quick pitch sequence strip inside PA */}
           {paPitches.length > 0 && (
             <div className="mt-2.5 flex flex-wrap gap-1.5 justify-center">

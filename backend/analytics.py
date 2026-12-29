@@ -133,6 +133,14 @@ class IntuitionDataEngine:
         self.catcher_timeline = pd.read_csv(VAL_DIR / "catcher_timeline_audit.csv").to_dict(orient="records")
         self.pitcher_reconciliation = pd.read_csv(VAL_DIR / "pitcher_boxscore_reconciliation.csv").to_dict(orient="records")
 
+        # V2 multi-perspective artifacts (loaded if generated)
+        v2_exp_p = PROC_DIR / "v2_experiment.json"
+        v2_traj_p = PROC_DIR / "v2_reg_trajectories.json"
+        v2_cb_p = PROC_DIR / "v2_casebook_auto.json"
+        self.v2_experiment = json.loads(v2_exp_p.read_text(encoding="utf-8")) if v2_exp_p.exists() else {}
+        self.v2_reg_trajectories = json.loads(v2_traj_p.read_text(encoding="utf-8")) if v2_traj_p.exists() else {}
+        self.v2_casebook_auto = json.loads(v2_cb_p.read_text(encoding="utf-8")) if v2_cb_p.exists() else []
+
         # Filter option catalogs
         self.filter_options = self._build_filter_options()
 
@@ -1322,9 +1330,284 @@ class IntuitionDataEngine:
             "model_a_rec_type", "model_a_category", "model_a_rv_diff",
             "model_b_rec_type", "model_b_category", "model_b_rv_diff",
             "model_c_rec_type", "model_c_rec_code", "model_c_category", "model_c_rv_diff",
-            "model_c_rec_rv", "model_c_actual_rv", "model_c_se_diff",
+            "model_c_rec_rv", "model_c_actual_rv", "model_c_se_diff", "model_c_rv_residual",
+            "model_a_rv_residual", "model_b_rv_residual",
+            "selection_prob_actual", "selection_prob_top_type", "selection_prob_top", "surprise_index",
         ]
         avail = [c for c in cols if c in df.columns]
         # Replace NaN/inf with None cleanly via pandas json roundtrip or dict clean
         sub = df[avail]
         return json.loads(sub.to_json(orient="records", force_ascii=False))
+
+    # ==========================================================
+    # 09. PERSPECTIVE — ONE PITCH, THREE PERSPECTIVES
+    # ==========================================================
+    def get_perspective_analysis(self, raw_record_id: str) -> dict[str, Any]:
+        sub = self.df_ks[self.df_ks["raw_record_id"] == raw_record_id]
+        if sub.empty:
+            return {"error": "pitch_not_found"}
+        row = sub.iloc[0]
+        gid = row["game_id"]
+        pa_id = row["pa_id"]
+        pid = row["pitcher_id"]
+        bid = row["batter_id"]
+        cid = row["catcher_id"]
+        seq = int(row["game_pitch_seq"])
+        cnt = row["count_before"]
+        bats = row["batter_bats"]
+
+        df_g = self.df_ks[self.df_ks["game_id"] == gid].sort_values("game_pitch_seq").reset_index(drop=True)
+        pa_df = df_g[df_g["pa_id"] == pa_id].sort_values("pa_pitch_seq")
+        pa_pitches = self._serialize_pitches(pa_df)
+
+        # Navigation: prev/next pitch & prev/next PA within game
+        idx_in_g = int(df_g.index[df_g["raw_record_id"] == raw_record_id][0])
+        prev_pitch_id = df_g.iloc[idx_in_g - 1]["raw_record_id"] if idx_in_g > 0 else None
+        next_pitch_id = df_g.iloc[idx_in_g + 1]["raw_record_id"] if idx_in_g < len(df_g) - 1 else None
+
+        pa_order = df_g.drop_duplicates("pa_id")["pa_id"].tolist()
+        pa_idx = pa_order.index(pa_id)
+        prev_pa_pitch_id = df_g[df_g["pa_id"] == pa_order[pa_idx - 1]].iloc[-1]["raw_record_id"] if pa_idx > 0 else None
+        next_pa_pitch_id = df_g[df_g["pa_id"] == pa_order[pa_idx + 1]].iloc[0]["raw_record_id"] if pa_idx < len(pa_order) - 1 else None
+
+        cands = self.cand_by_raw_id.get(raw_record_id, [])
+
+        # --- 1) PITCHER PERSPECTIVE (strictly pre-pitch!) ---
+        p_reg = self.df_reg[self.df_reg["pitcher_id"] == pid]
+        p_today_before = df_g[(df_g["pitcher_id"] == pid) & (df_g["game_pitch_seq"] < seq)]
+        n_reg_tot = len(p_reg)
+        n_today_tot = len(p_today_before)
+
+        repertoire_cards = []
+        for c in cands:
+            pt = c["candidate_pitch_type"]
+            r_pt = p_reg[p_reg["pitch_type"] == pt]
+            r_pt_hand = r_pt[r_pt["batter_bats"] == bats]
+            r_pt_cnt = r_pt[r_pt["count_before"] == cnt]
+            t_pt = p_today_before[p_today_before["pitch_type"] == pt]
+            b_vs_pt = self.df_reg[(self.df_reg["batter_id"] == bid) & (self.df_reg["pitch_type"] == pt)]
+
+            reg_spd = _safe_float(r_pt["speed_kmh"].mean(), 1)
+            tod_spd = _safe_float(t_pt["speed_kmh"].mean(), 1)
+            reg_px = _safe_float(r_pt["pfx_x_cm"].mean(), 1)
+            tod_px = _safe_float(t_pt["pfx_x_cm"].mean(), 1)
+            reg_pz = _safe_float(r_pt["pfx_z_cm"].mean(), 1)
+            tod_pz = _safe_float(t_pt["pfx_z_cm"].mean(), 1)
+            reg_usage = round(len(r_pt) / n_reg_tot * 100, 1) if n_reg_tot > 0 else 0.0
+            tod_usage = round(len(t_pt) / n_today_tot * 100, 1) if n_today_tot > 0 else None
+
+            repertoire_cards.append({
+                "pitch_type": pt,
+                "pitch_type_code": c["candidate_pitch_code"],
+                "is_actual": c["is_actual"],
+                "reg_n": len(r_pt),
+                "reg_usage_pct": reg_usage,
+                "today_n": len(t_pt),
+                "today_usage_pct": tod_usage,
+                "usage_diff_today_pp": round(tod_usage - reg_usage, 1) if tod_usage is not None else None,
+                "reg_avg_speed": reg_spd,
+                "today_avg_speed": tod_spd,
+                "speed_delta_today": round(tod_spd - reg_spd, 1) if (tod_spd is not None and reg_spd is not None) else None,
+                "pfx_x_delta_today": round(tod_px - reg_px, 1) if (tod_px is not None and reg_px is not None) else None,
+                "pfx_z_delta_today": round(tod_pz - reg_pz, 1) if (tod_pz is not None and reg_pz is not None) else None,
+                "vs_hand_whiff": _rate_metric(int(r_pt_hand["is_whiff"].sum()), int(r_pt_hand["is_swing"].sum())),
+                "vs_hand_rv": _safe_float(r_pt_hand["pitch_rv"].mean(), 4),
+                "vs_batter_whiff": _rate_metric(int(b_vs_pt["is_whiff"].sum()), int(b_vs_pt["is_swing"].sum())),
+                "vs_batter_n": len(b_vs_pt),
+                "count_whiff": _rate_metric(int(r_pt_cnt["is_whiff"].sum()), int(r_pt_cnt["is_swing"].sum())),
+                "count_strike": _rate_metric(int(r_pt_cnt["is_strike_gained"].sum()), len(r_pt_cnt)),
+                "count_n": len(r_pt_cnt),
+                "today_whiff": _rate_metric(int(t_pt["is_whiff"].sum()), int(t_pt["is_swing"].sum())),
+                "today_strike": _rate_metric(int(t_pt["is_strike_gained"].sum()), len(t_pt)),
+                "today_rv": _safe_float(t_pt["pitch_rv"].mean(), 4),
+                "in_zone_pct_reg": _rate_metric(int(r_pt["in_strike_zone"].sum()), len(r_pt)),
+                "selection_prob_pct": c.get("selection_prob_pct"),
+                "a_exp_rv": c["a_exp_rv"], "a_se_rv": c["a_se_rv"],
+                "b_exp_rv": c["b_exp_rv"], "b_se_rv": c["b_se_rv"],
+                "c_exp_rv": c["c_exp_rv"], "c_se_rv": c["c_se_rv"],
+                "c_whiff_prob": c["c_whiff_prob"], "c_strike_prob": c["c_strike_prob"],
+            })
+
+        # --- 2) CATCHER PERSPECTIVE (Inter-pitch sequencing & transitions) ---
+        pa_transitions = []
+        for i in range(len(pa_pitches)):
+            cur_p = pa_pitches[i]
+            prev_p = pa_pitches[i - 1] if i > 0 else None
+            if prev_p:
+                spd_d = round(cur_p["speed_kmh"] - prev_p["speed_kmh"], 1) if (cur_p["speed_kmh"] is not None and prev_p["speed_kmh"] is not None) else None
+                dx_cm = round((cur_p["plate_x_ft"] - prev_p["plate_x_ft"]) * 30.48, 1) if (cur_p["plate_x_ft"] is not None and prev_p["plate_x_ft"] is not None) else None
+                dz_cm = round((cur_p["plate_z_ft"] - prev_p["plate_z_ft"]) * 30.48, 1) if (cur_p["plate_z_ft"] is not None and prev_p["plate_z_ft"] is not None) else None
+                zone_move = f"{'존내' if prev_p['in_strike_zone'] else '존밖'}→{'존내' if cur_p['in_strike_zone'] else '존밖'}"
+                repeat = cur_p["pitch_type"] == prev_p["pitch_type"]
+            else:
+                spd_d, dx_cm, dz_cm, zone_move, repeat = None, None, None, "초구", False
+            pa_transitions.append({
+                "raw_record_id": cur_p["raw_record_id"],
+                "pa_pitch_seq": cur_p["pa_pitch_seq"],
+                "pitch_type": cur_p["pitch_type"],
+                "speed_kmh": cur_p["speed_kmh"],
+                "count_before": cur_p["count_before"],
+                "count_after": cur_p["count_after"],
+                "pitch_result": cur_p["pitch_result"],
+                "pitch_result_text": cur_p["pitch_result_text"],
+                "speed_diff_kmh": spd_d,
+                "horiz_shift_cm": dx_cm,
+                "vert_shift_cm": dz_cm,
+                "zone_move": zone_move,
+                "is_repeat": repeat,
+                "selection_prob_pct": round(cur_p["selection_prob_actual"] * 100, 1) if cur_p.get("selection_prob_actual") is not None else None,
+            })
+
+        # Regular-season follow-up pitch mix given previous pitch in this PA
+        prev_pt_now = row["same_pa_prev_pitch_type"]
+        if pd.notna(prev_pt_now):
+            reg_follow = p_reg[p_reg["same_pa_prev_pitch_type"] == prev_pt_now]
+        else:
+            reg_follow = p_reg[p_reg["pa_pitch_seq"] == 1]
+        reg_follow_mix = []
+        if not reg_follow.empty:
+            fn = len(reg_follow)
+            for pt_k, grp in reg_follow.groupby("pitch_type"):
+                reg_follow_mix.append({
+                    "pitch_type": pt_k,
+                    "n": len(grp),
+                    "den": fn,
+                    "pct": round(len(grp) / fn * 100, 1),
+                    "whiff": _rate_metric(int(grp["is_whiff"].sum()), int(grp["is_swing"].sum())),
+                    "avg_rv": _safe_float(grp["pitch_rv"].mean(), 4),
+                })
+            reg_follow_mix.sort(key=lambda x: x["n"], reverse=True)
+
+        # --- 3) BATTER PERSPECTIVE (Selection Prob Timeline + Trajectory Overlay) ---
+        sel_timeline = []
+        for pp in pa_pitches:
+            pp_cands = self.cand_by_raw_id.get(pp["raw_record_id"], [])
+            probs_map = {c["candidate_pitch_type"]: c.get("selection_prob_pct", 0.0) for c in pp_cands}
+            sel_timeline.append({
+                "pa_pitch_seq": pp["pa_pitch_seq"],
+                "count_before": pp["count_before"],
+                "actual": pp["pitch_type"],
+                "probs": probs_map,
+            })
+
+        # Build trajectory overlay: actual pitches in PA + reg avg trajectories + today prior avg trajectories
+        traj_series = []
+        for pp in pa_pitches:
+            if pp.get("vx0_fps") is not None and pp.get("flight_time_sec") is not None:
+                traj_series.append({
+                    "id": f"actual_{pp['raw_record_id']}",
+                    "label": f"#{pp['pa_pitch_seq']} {pp['pitch_type']} ({pp['speed_kmh']}km/h · 실측)",
+                    "pitch_type": pp["pitch_type"],
+                    "kind": "actual",
+                    "speed_kmh": pp["speed_kmh"],
+                    "x0": pp["release_x_ft"], "y0": pp["release_y_ft"], "z0": pp["release_z_ft"],
+                    "vx0": pp["vx0_fps"], "vy0": pp["vy0_fps"], "vz0": pp["vz0_fps"],
+                    "ax": pp["ax_fps2"], "ay": pp["ay_fps2"], "az": pp["az_fps2"],
+                    "flight_time_sec": pp["flight_time_sec"],
+                })
+        # Add top 3 regular season avg trajectories of this pitcher
+        for rt in sorted(self.v2_reg_trajectories.get(pid, []), key=lambda x: x["n"], reverse=True)[:4]:
+            traj_series.append({
+                "id": f"reg_{rt['pitch_type_code']}",
+                "label": f"{rt['pitch_type']} ({rt['speed_kmh']}km/h · 정규평균 n={rt['n']})",
+                "pitch_type": rt["pitch_type"],
+                "kind": "reg_avg",
+                "speed_kmh": rt["speed_kmh"],
+                "x0": rt["x0"], "y0": rt["y0"], "z0": rt["z0"],
+                "vx0": rt["vx0"], "vy0": rt["vy0"], "vz0": rt["vz0"],
+                "ax": rt["ax"], "ay": rt["ay"], "az": rt["az"],
+                "flight_time_sec": rt["flight_time_sec"],
+            })
+        # Add today prior avg trajectories (strictly before current pitch)
+        if not p_today_before.empty:
+            for pt_k, grp in p_today_before.groupby("pitch_type"):
+                if len(grp) >= 2 and grp["vx0_fps"].notna().all():
+                    traj_series.append({
+                        "id": f"today_{pt_k}",
+                        "label": f"{pt_k} ({grp['speed_kmh'].mean():.1f}km/h · 당일직전평균 n={len(grp)})",
+                        "pitch_type": pt_k,
+                        "kind": "today_avg",
+                        "speed_kmh": round(float(grp["speed_kmh"].mean()), 1),
+                        "x0": float(grp["release_x_ft"].mean()), "y0": float(grp["release_y_ft"].mean()), "z0": float(grp["release_z_ft"].mean()),
+                        "vx0": float(grp["vx0_fps"].mean()), "vy0": float(grp["vy0_fps"].mean()), "vz0": float(grp["vz0_fps"].mean()),
+                        "ax": float(grp["ax_fps2"].mean()), "ay": float(grp["ay_fps2"].mean()), "az": float(grp["az_fps2"].mean()),
+                        "flight_time_sec": float(grp["flight_time_sec"].mean()),
+                    })
+
+        return {
+            "pitch": self._serialize_pitches(sub)[0],
+            "pa_pitches": pa_pitches,
+            "navigation": {
+                "prev_pitch_id": prev_pitch_id,
+                "next_pitch_id": next_pitch_id,
+                "prev_pa_pitch_id": prev_pa_pitch_id,
+                "next_pa_pitch_id": next_pa_pitch_id,
+            },
+            "pitcher_view": {
+                "repertoire_cards": repertoire_cards,
+                "today_pitches_before": n_today_tot,
+                "reg_pitches_total": n_reg_tot,
+            },
+            "catcher_view": {
+                "pa_transitions": pa_transitions,
+                "prev_pitch_context": prev_pt_now if pd.notna(prev_pt_now) else "초구 (1구)",
+                "reg_follow_mix": reg_follow_mix,
+            },
+            "batter_view": {
+                "batter_bats": bats,
+                "candidates": cands,
+                "selection_prob_timeline": sel_timeline,
+                "trajectory_overlay": traj_series,
+                "surprise_index": _safe_float(row.get("surprise_index"), 3),
+            },
+        }
+
+    # ==========================================================
+    # 10. EXPERIMENT — MODEL ALIGNED VS DIVERGENT OUTCOMES + 1,592 PITCH MAP
+    # ==========================================================
+    def get_experiment_data(self, fp: FilterParams) -> dict[str, Any]:
+        df = self.apply_filters(fp, override_dataset="KS2026")
+        # Compact 1,592-pitch map for Section 11-A
+        pitch_map = [
+            {
+                "raw_record_id": r.raw_record_id,
+                "series_game": int(r.series_game),
+                "pa_id": r.pa_id,
+                "inning": int(r.inning),
+                "top_bot": r.top_bot,
+                "pitcher_name": r.pitcher_name,
+                "batter_name": r.batter_name,
+                "catcher_name": r.catcher_name,
+                "pitch_type": r.pitch_type,
+                "speed_kmh": _safe_float(r.speed_kmh, 1),
+                "count_before": r.count_before,
+                "pitch_result_text": r.pitch_result_text,
+                "pitch_rv": _safe_float(r.pitch_rv, 4),
+                "surprise_index": _safe_float(getattr(r, "surprise_index", None), 3),
+                "selection_prob_pct": round(float(r.selection_prob_actual) * 100, 1) if pd.notna(getattr(r, "selection_prob_actual", None)) else None,
+                "a_diff": _safe_float(getattr(r, "model_a_rv_diff", None), 4),
+                "a_res": _safe_float(getattr(r, "model_a_rv_residual", None), 4),
+                "a_cat": getattr(r, "model_a_category", None),
+                "b_diff": _safe_float(getattr(r, "model_b_rv_diff", None), 4),
+                "b_res": _safe_float(getattr(r, "model_b_rv_residual", None), 4),
+                "b_cat": getattr(r, "model_b_category", None),
+                "c_diff": _safe_float(getattr(r, "model_c_rv_diff", None), 4),
+                "c_res": _safe_float(getattr(r, "model_c_rv_residual", None), 4),
+                "c_cat": getattr(r, "model_c_category", None),
+            }
+            for r in df.itertuples()
+        ]
+        return {
+            "filtered_n": len(df),
+            "experiment": self.v2_experiment,
+            "pitch_map": pitch_map,
+        }
+
+    # ==========================================================
+    # 11. CASEBOOK — AUTO RECOMMENDED RESEARCH CASES
+    # ==========================================================
+    def get_casebook_auto(self) -> dict[str, Any]:
+        return {
+            "total": len(self.v2_casebook_auto),
+            "cases": self.v2_casebook_auto,
+        }

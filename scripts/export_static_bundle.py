@@ -135,6 +135,50 @@ def main():
         "by_catcher": reg_by_catcher,
     }
     write_json("reg_precomputed.json", reg_precomputed)
+
+    # 5. INTUITION LAB 2.0 static bundle (Experiment, Reg Trajectories, Auto Casebook, Reg follow-up mix)
+    reg_follow_by_pitcher = {}
+    for p in eng.filter_options["pitchers"]:
+        pid = p["pitcher_id"]
+        p_reg = eng.df_reg[eng.df_reg["pitcher_id"] == pid]
+        fmap = {}
+        # First pitch follow-up
+        fp_sub = p_reg[p_reg["pa_pitch_seq"] == 1]
+        if not fp_sub.empty:
+            fn = len(fp_sub)
+            fmap["__FIRST__"] = sorted(
+                [
+                    {
+                        "pitch_type": k, "n": len(g), "den": fn, "pct": round(len(g) / fn * 100, 1),
+                        "whiff": {"pct": round(g["is_whiff"].sum() / g["is_swing"].sum() * 100, 1) if g["is_swing"].sum() else None, "num": int(g["is_whiff"].sum()), "den": int(g["is_swing"].sum())},
+                        "avg_rv": round(float(g["pitch_rv"].mean()), 4),
+                    }
+                    for k, g in fp_sub.groupby("pitch_type")
+                ],
+                key=lambda x: x["n"], reverse=True,
+            )
+        for prev_pt, sub in p_reg[p_reg["same_pa_prev_pitch_type"].notna()].groupby("same_pa_prev_pitch_type"):
+            fn = len(sub)
+            fmap[prev_pt] = sorted(
+                [
+                    {
+                        "pitch_type": k, "n": len(g), "den": fn, "pct": round(len(g) / fn * 100, 1),
+                        "whiff": {"pct": round(g["is_whiff"].sum() / g["is_swing"].sum() * 100, 1) if g["is_swing"].sum() else None, "num": int(g["is_whiff"].sum()), "den": int(g["is_swing"].sum())},
+                        "avg_rv": round(float(g["pitch_rv"].mean()), 4),
+                    }
+                    for k, g in sub.groupby("pitch_type")
+                ],
+                key=lambda x: x["n"], reverse=True,
+            )
+        reg_follow_by_pitcher[pid] = fmap
+
+    v2_bundle = {
+        "experiment": eng.v2_experiment,
+        "reg_trajectories": eng.v2_reg_trajectories,
+        "casebook_auto": eng.v2_casebook_auto,
+        "reg_follow_by_pitcher": reg_follow_by_pitcher,
+    }
+    write_json("v2_bundle.json", v2_bundle)
     print("=== Static bundle export complete! ===")
 
 

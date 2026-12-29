@@ -2,43 +2,67 @@ import React from "react";
 import {
   Activity,
   BarChart3,
+  Bookmark,
   BrainCircuit,
   Crosshair,
   Database,
+  Eye,
+  FlaskConical,
   GitBranch,
   Moon,
   Shield,
   Sun,
   User,
-  Users,
 } from "lucide-react";
 import { MenuId, useLab } from "../context/FilterContext";
 
-const NAV_ITEMS: Array<{ id: MenuId; num: string; label: string; sub: string; icon: React.ReactNode }> = [
-  { id: "overview", num: "01", label: "OVERVIEW", sub: "전체 연구 현황", icon: <BarChart3 className="w-4 h-4" /> },
-  { id: "game", num: "02", label: "GAME", sub: "경기별 투구 탐색", icon: <Crosshair className="w-4 h-4" /> },
-  { id: "sequence", num: "03", label: "SEQUENCE", sub: "볼배합 분석", icon: <GitBranch className="w-4 h-4" /> },
-  { id: "pitcher", num: "04", label: "PITCHER", sub: "투수 분석", icon: <Activity className="w-4 h-4" /> },
-  { id: "batter", num: "05", label: "BATTER", sub: "타자 분석", icon: <User className="w-4 h-4" /> },
-  { id: "catcher", num: "06", label: "CATCHER", sub: "포수 분석", icon: <Shield className="w-4 h-4" /> },
-  { id: "model", num: "07", label: "MODEL", sub: "정량 모델 비교", icon: <BrainCircuit className="w-4 h-4" /> },
-  { id: "data", num: "08", label: "DATA", sub: "원천 데이터 탐색", icon: <Database className="w-4 h-4" /> },
+const NAV_GROUPS: Array<{
+  group: string;
+  items: Array<{ id: MenuId; num: string; label: string; sub: string; icon: React.ReactNode; badge?: string }>;
+}> = [
+  {
+    group: "다중 관점 연구 (2.0)",
+    items: [
+      { id: "perspective", num: "09", label: "PERSPECTIVE", sub: "투수·포수·타자 3관점", icon: <Eye className="w-4 h-4" />, badge: "NEW" },
+      { id: "experiment", num: "10", label: "EXPERIMENT", sub: "일치·불일치 성과/타석", icon: <FlaskConical className="w-4 h-4" />, badge: "NEW" },
+      { id: "casebook", num: "11", label: "CASEBOOK", sub: "연구 사례 아카이브", icon: <Bookmark className="w-4 h-4" />, badge: "NEW" },
+    ],
+  },
+  {
+    group: "경기 · 현황",
+    items: [
+      { id: "overview", num: "01", label: "OVERVIEW", sub: "전체 연구 현황", icon: <BarChart3 className="w-4 h-4" /> },
+      { id: "game", num: "02", label: "GAME", sub: "경기별 투구 탐색", icon: <Crosshair className="w-4 h-4" /> },
+    ],
+  },
+  {
+    group: "볼배합 · 선수",
+    items: [
+      { id: "sequence", num: "03", label: "SEQUENCE", sub: "볼배합 · 전환 행렬", icon: <GitBranch className="w-4 h-4" /> },
+      { id: "pitcher", num: "04", label: "PITCHER", sub: "투수 분석", icon: <Activity className="w-4 h-4" /> },
+      { id: "batter", num: "05", label: "BATTER", sub: "타자 분석", icon: <User className="w-4 h-4" /> },
+      { id: "catcher", num: "06", label: "CATCHER", sub: "포수 분석", icon: <Shield className="w-4 h-4" /> },
+    ],
+  },
+  {
+    group: "모델 · 원천",
+    items: [
+      { id: "model", num: "07", label: "MODEL", sub: "A/B/C 모델 재검증", icon: <BrainCircuit className="w-4 h-4" /> },
+      { id: "data", num: "08", label: "DATA", sub: "원천 데이터 · CSV", icon: <Database className="w-4 h-4" /> },
+    ],
+  },
 ];
 
 export const Sidebar: React.FC = () => {
-  const { menu, setMenu, darkMode, toggleDarkMode } = useLab();
+  const { menu, setMenu, darkMode, toggleDarkMode, savedCases } = useLab();
 
   return (
     <aside className="w-full lg:w-56 lg:fixed lg:inset-y-0 lg:left-0 z-30 flex flex-col bg-white dark:bg-[#0d1320] border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-[#1e2a40]">
-      {/* Brand Header */}
-      <div className="px-4 py-3.5 border-b border-slate-200 dark:border-[#1e2a40] flex items-center justify-between">
+      <div className="px-4 py-3 border-b border-slate-200 dark:border-[#1e2a40] flex items-center justify-between">
         <div>
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-sky-500">
-              databrew
-            </span>
-            <span className="text-[10px] text-slate-400">·</span>
-            <span className="text-[10px] font-mono text-slate-400">KS 2026</span>
+            <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-sky-500">databrew</span>
+            <span className="text-[10px] font-mono px-1 rounded bg-indigo-500/20 text-indigo-400 font-bold">v2.0</span>
           </div>
           <div className="text-sm font-black tracking-tight text-slate-900 dark:text-white leading-tight mt-0.5">
             INTUITION LAB
@@ -53,33 +77,45 @@ export const Sidebar: React.FC = () => {
         </button>
       </div>
 
-      {/* Navigation Links */}
-      <nav className="flex lg:flex-col overflow-x-auto lg:overflow-y-auto p-2 gap-1 flex-1">
-        {NAV_ITEMS.map((item) => {
-          const active = menu === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => setMenu(item.id)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-md text-left transition whitespace-nowrap lg:whitespace-normal shrink-0 ${
-                active
-                  ? "bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30 font-semibold"
-                  : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 border border-transparent"
-              }`}
-            >
-              <span className="font-mono text-[10px] opacity-60">{item.num}</span>
-              <span className={active ? "text-sky-500" : "text-slate-400"}>{item.icon}</span>
-              <div className="leading-tight">
-                <div className="text-[11px] font-mono font-bold tracking-wide">{item.label}</div>
-                <div className="text-[10px] opacity-75 hidden lg:block">{item.sub}</div>
-              </div>
-            </button>
-          );
-        })}
+      <nav className="flex lg:flex-col overflow-x-auto lg:overflow-y-auto p-2 gap-1.5 lg:gap-2.5 flex-1">
+        {NAV_GROUPS.map((g) => (
+          <div key={g.group} className="flex lg:flex-col gap-0.5 shrink-0">
+            <div className="hidden lg:block px-2 text-[9px] font-mono font-bold uppercase tracking-wider text-slate-400/80 mb-0.5">
+              {g.group}
+            </div>
+            {g.items.map((item) => {
+              const active = menu === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setMenu(item.id)}
+                  className={`flex items-center gap-2 px-2.5 py-1.5 rounded-md text-left transition whitespace-nowrap lg:whitespace-normal shrink-0 ${
+                    active
+                      ? "bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30 font-semibold"
+                      : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 border border-transparent"
+                  }`}
+                >
+                  <span className="font-mono text-[10px] opacity-55">{item.num}</span>
+                  <span className={active ? "text-sky-500" : "text-slate-400"}>{item.icon}</span>
+                  <div className="leading-tight flex-1 min-w-0">
+                    <div className="text-[11px] font-mono font-bold tracking-wide flex items-center justify-between gap-1">
+                      <span>{item.label}</span>
+                      {item.id === "casebook" && savedCases.length > 0 && (
+                        <span className="px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-400 text-[9px]">
+                          {savedCases.length}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[10px] opacity-75 hidden lg:block truncate">{item.sub}</div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
-      {/* Footer Status */}
-      <div className="hidden lg:block px-3.5 py-3 border-t border-slate-200 dark:border-[#1e2a40] text-[10px] text-slate-500 dark:text-slate-400 space-y-1 font-mono">
+      <div className="hidden lg:block px-3.5 py-2.5 border-t border-slate-200 dark:border-[#1e2a40] text-[10px] text-slate-500 dark:text-slate-400 space-y-0.5 font-mono">
         <div className="flex justify-between">
           <span>KS 2026</span>
           <span className="text-slate-800 dark:text-slate-200 font-semibold">5G · 1,592P</span>
@@ -89,11 +125,8 @@ export const Sidebar: React.FC = () => {
           <span className="text-slate-800 dark:text-slate-200 font-semibold">272G · 84,439P</span>
         </div>
         <div className="flex justify-between">
-          <span>PTS/BOX</span>
-          <span className="text-emerald-500 font-semibold">100.0% EXACT</span>
-        </div>
-        <div className="pt-1.5 border-t border-slate-200 dark:border-slate-800 text-[9px] font-sans leading-relaxed opacity-80">
-          intuition.databrew.co.kr · Local Research Workstation
+          <span>MODEL</span>
+          <span className="text-emerald-500 font-semibold">v2.0 · COV-SE</span>
         </div>
       </div>
     </aside>

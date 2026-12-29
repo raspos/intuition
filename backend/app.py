@@ -414,6 +414,38 @@ def data_meta():
     return get_engine().get_data_meta_bundle()
 
 
+@app.get("/api/perspective/pitch/{raw_record_id:path}")
+def perspective_pitch(raw_record_id: str):
+    return get_engine().get_perspective_analysis(raw_record_id)
+
+
+@app.get("/api/experiment")
+def experiment_view(
+    series_games: Optional[str] = Query(None),
+    innings: Optional[str] = Query(None),
+    pitcher_id: Optional[str] = Query(None),
+    batter_id: Optional[str] = Query(None),
+    catcher_id: Optional[str] = Query(None),
+    pitch_types: Optional[str] = Query(None),
+    counts: Optional[str] = Query(None),
+    base_state_filter: Optional[str] = Query(None),
+    outs: Optional[str] = Query(None),
+    model_key: str = Query("c"),
+    model_category: Optional[str] = Query(None),
+):
+    fp = build_filter_params(
+        "KS2026", series_games, innings, None, pitcher_id, batter_id, catcher_id,
+        None, None, pitch_types, None, None, None,
+        counts, base_state_filter, outs, None, None, None, None, None, model_key, model_category, None,
+    )
+    return get_engine().get_experiment_data(fp)
+
+
+@app.get("/api/casebook/auto")
+def casebook_auto():
+    return get_engine().get_casebook_auto()
+
+
 # Serve built frontend bundle if present
 WEB_DIST = ROOT / "web" / "dist"
 if WEB_DIST.exists():

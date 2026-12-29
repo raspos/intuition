@@ -156,9 +156,43 @@ export const ModelPage: React.FC = () => {
           </div>
           <div className="mt-3 text-[10px] text-slate-400 space-y-1">
             <div><strong>Model A (정적):</strong> 정규시즌 투수×구종 + 타자×구종 경험적 베이즈(Empirical Bayes) 축소 추정 + 표본 불확실성(SE).</div>
-            <div><strong>Model B (상황):</strong> Model A 사전 추정 + 볼카운트·주자·아웃·점수차·이닝·직전 구종/결과·타석 순번·좌우 조합 (5-멤버 부트스트랩 LightGBM).</div>
-            <div><strong>Model C (적응형):</strong> Model B + 투구 직전까지 관측된 당일 구속·무브먼트·릴리스 변화·직전 위치·타자 이전 스윙/헛스윙·누적 투구수·TTO.</div>
+            <div><strong>Model B (상황):</strong> Model A 사전 + 상황 피처 (RV: 15-멤버 공분산 반영 Ridge 잔차 / 확률: 5-멤버 LightGBM).</div>
+            <div><strong>Model C (적응형):</strong> Model B + 투구 직전 당일 구속·무브·릴리스 변화·직전 위치·타자 이전 반응·누적 투구수·TTO.</div>
           </div>
+
+          {/* Section 13: Re-verification & Selection Probability Model Summary */}
+          {m.section13_reverification && (
+            <div className="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-800 space-y-1.5 text-[11px]">
+              <div className="font-mono font-bold text-amber-400 text-[10px]">
+                [v2.0 모델 재검증 진단] 단순 기준 모델 대비 RV RMSE & 공분산 불확실성 검증
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-mono text-[10px]">
+                <div className="p-1.5 rounded bg-slate-50 dark:bg-[#141d2e]">
+                  <div className="text-slate-400">리그평균 상수</div>
+                  <div className="font-bold">{m.section13_reverification.baselines.constant_league_mean_rmse}</div>
+                </div>
+                <div className="p-1.5 rounded bg-slate-50 dark:bg-[#141d2e]">
+                  <div className="text-slate-400">v1 LGB (B/C)</div>
+                  <div className="text-rose-400">{m.section13_reverification.baselines.model_b_lgb_v1_rmse} / {m.section13_reverification.baselines.model_c_lgb_v1_rmse}</div>
+                </div>
+                <div className="p-1.5 rounded bg-slate-50 dark:bg-[#141d2e]">
+                  <div className="text-slate-400">v2 Ridge (B/C)</div>
+                  <div className="text-emerald-400 font-bold">{m.section13_reverification.baselines.model_b_ridge_v2_rmse} / {m.section13_reverification.baselines.model_c_ridge_v2_rmse}</div>
+                </div>
+                {m.selection_probability_model && (
+                  <div className="p-1.5 rounded bg-slate-50 dark:bg-[#141d2e]">
+                    <div className="text-slate-400">선택확률 모델 (Val)</div>
+                    <div className="text-sky-400 font-bold">LL {m.selection_probability_model.val_calibrated_logloss} · ECE {m.selection_probability_model.val_calibrated_ece}</div>
+                  </div>
+                )}
+              </div>
+              <ul className="list-disc pl-4 text-[10px] text-slate-400 space-y-0.5 leading-relaxed">
+                {m.section13_reverification.diagnosis_summary.slice(0, 4).map((line: string, i: number) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </ChartCard>
 
         <ChartCard
