@@ -1,4 +1,3 @@
-import { WalkForwardPanel } from "../components/WalkForwardPanel";
 import React, { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, Eye, AlertCircle } from "lucide-react";
 import {
@@ -64,18 +63,17 @@ export const ResearchSummaryPage: React.FC = () => {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="text-xs font-mono uppercase tracking-widest text-indigo-400 font-bold">
-            01 · RESEARCH SUMMARY — 미팅 브리핑용 연구 결과 요약
+            v4 · RESEARCH SUMMARY — 미팅 브리핑용 연구 결과 요약
           </div>
           <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white mt-0.5">
             2026 한국시리즈 볼배합 연구
           </h1>
         </div>
         <div className="text-xs font-mono text-slate-400">
-          v5.0 · 기준 모델 {data.base_model_version} · 학습 720G(221,538구) · 평가 KS(1,592구)
+          v4.0 · 기준 모델 {data.base_model_version} · 학습 720G(221,538구) · 평가 KS(1,592구)
         </div>
       </div>
 
-      <WalkForwardPanel />
       <h2 className="text-lg font-bold">v4.0 · DATA / INTUITION 이분류</h2>
       {/* Top Executive KPI Callout Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

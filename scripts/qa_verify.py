@@ -335,6 +335,297 @@ def verify_regressions(ks, reported, interactions):
         f"18 slopes, interactions={len(interactions)}, mismatches={mismatches}")
 
 
+V6 = PROC / "v6"
+V6_MODELS = dict(primary="primary", common="common", m1="top1", m2="top2", m3="top3", m4="top4", m5="top5")
+V6_EVENTS = ("whiff", "strike", "bb", "run_event")
+HALF = ["game_id", "inning", "top_bot"]
+
+
+def v6_bundles():
+    rows = []
+    ok = True
+    for game in range(6):
+        name = f"v6_game_{game}.json" if game else "v6_summary.json"
+        path = f"/api/research/v6/game/{game}" if game else "/api/research/v6"
+        response = client.get(path)
+        response.raise_for_status()
+        data = strict_json(response.content)
+        ok &= (bool(data) and data == strict_json((V6/name).read_bytes())
+               == strict_json((ROOT/"web/public/static-data"/name).read_bytes())
+               == strict_json((ROOT/"web/dist/static-data"/name).read_bytes()))
+        if game:
+            ok &= data["game"] == game and all(p["series_game"] == game for p in data["pitches"])
+            rows.extend(data["pitches"])
+        else:
+            summary = data
+    ok &= all(client.get(f"/api/research/v6/game/{g}").status_code == 422 for g in [0, 6])
+    check("41_v6_strict_api_and_static", ok and summary["version"] == "6.0",
+          f"summary + 5 games, public / dist / HTTP, pitches={len(rows)}")
+    return summary, rows
+
+
+def v6_ledger(eng, summary):
+    fields = HALF + [RID, "seqno", "event_kind", "event_valid", "inning_end", "runs", "runs_remaining",
+                     "base_before", "base_after", "outs_before", "outs_after", "count_before", "count_after",
+                     "sb_attempt", "sb_success", "caught_stealing", "runner1_id", "runner2_id", "runner3_id"]
+    events, extra = [pd.read_parquet(V6/f"{name}.parquet", columns=fields) for name in ("events", "nonpitch")]
+    audit = strict_json((V6/"audit.json").read_bytes())
+    exported = summary["events"]
+    joined = pd.concat([events, extra], ignore_index=True).sort_values(HALF + ["seqno"], kind="stable")
+    linked = (events[RID].is_unique and set(events[RID]) == set(eng.df_all[RID])
+              and events.event_kind.eq("pitch").all() and extra.event_kind.ne("pitch").all()
+              and extra[RID].isna().all() and len(events) == audit["pitches"] == exported["pitch_n"] == 223130
+              and len(extra) == audit["nonpitch"] == exported["nonpitch_n"]
+              and joined.game_id.nunique() == audit["games"] == 725
+              and int(events.event_valid.sum()) == audit["valid_pitches"] == len(events) - exported["invalid_n"]
+              and joined.event_kind.value_counts().to_dict() == audit["event_counts"] == exported["event_counts"]
+              and (joined.sb_success + joined.caught_stealing).eq(joined.sb_attempt).all())
+    for ds, frame in (("REG2026", eng.df_reg), ("KS2026", eng.df_ks)):
+        valid = events[events.event_valid & events.game_id.isin(frame.game_id)]
+        linked &= (len(valid) == audit[ds]["n"] and len(frame)-len(valid) == audit[ds]["excluded"])
+        for j in (1, 2, 3):
+            occupied = valid.base_before.str[j-1].eq("1")
+            missed = occupied & valid[f"runner{j}_id"].isna()
+            linked &= audit[ds]["runner_ids"][str(j)] == dict(occupied=int(occupied.sum()), unlinked=int(missed.sum()))
+    check("42_v6_ledger_coverage", linked, f"pitches={len(events)}, nonpitch={len(extra)}, invalid={exported['invalid_n']}")
+    valid = joined[joined.event_valid]
+    g = valid.groupby(HALF, sort=False)
+    continuity = (joined.groupby(HALF).event_valid.nunique().eq(1).all()
+                  and len(joined[~joined.event_valid].groupby(HALF)) == len(audit["excluded_halves"])
+                  and valid.runs.ge(0).all() and valid.outs_before.between(0, 2).all()
+                  and valid.outs_after.between(0, 3).all() and valid.inning_end.eq(g.cumcount(ascending=False).eq(0)).all()
+                  and valid.runs_remaining.eq(g.runs.transform("sum") - g.runs.cumsum() + valid.runs).all())
+    for field in ("base", "outs", "count"):
+        continuity &= (valid.inning_end | g[field+"_before"].shift(-1).eq(valid[field+"_after"])).all()
+    check("43_v6_ledger_transitions", continuity, f"valid half-innings={len(g)}, runs={int(valid.runs.sum())}")
+    d = eng.df_all[[RID, "game_date", "game_pitch_seq", "game_id", "dataset", PID, PT]].merge(
+        events[[RID, "event_valid", "base_before", "outs_before", "count_before", "runs_remaining"]],
+        on=RID, how="left", validate="1:1")
+    d["state"] = d.base_before.map({f"{i:03b}"[::-1]: i for i in range(8)}) + 8*d.outs_before
+    d["cnt"] = d.count_before.map({f"{b}-{s}": 3*b+s for b in range(4) for s in range(3)})
+    return d.sort_values(["game_id", "game_pitch_seq"]).reset_index(drop=True)
+
+
+def v6_re(train, fold, d):
+    # Rebuild the two tables from prior games. Count-conditioned RE uses only pre-pitch observations.
+    a = train[train.cnt.eq(0)]
+    def shrink(ix, y, base, weight):
+        return ((np.bincount(ix.astype(int), weights=y, minlength=len(base)) + weight*base)
+                / (np.bincount(ix.astype(int), minlength=len(base)) + weight))
+    outs = shrink(a.outs_before, a.runs_remaining, np.full(3, a.runs_remaining.mean()), 10)
+    re24 = shrink(a.state, a.runs_remaining, np.repeat(outs, 8), 10)
+    diff = train.runs_remaining - re24[train.state.astype(int)]
+    lift = shrink(train.cnt, diff, np.zeros(12), 80)
+    prior = np.maximum(re24[:, None] + lift - lift[0], 0.).ravel()
+    re = shrink(12*train.state + train.cnt, train.runs_remaining, prior, 80)
+    with np.load(V6/f"{fold}_fit.npz") as fit:
+        ok = (np.allclose(fit["re24"], re24) and np.allclose(fit["re"], re)
+              and all(np.isfinite(fit[k]).all() for k in fit.files))
+    cols = HALF + ["seqno", "runs", "valid", "remaining_runs", "rv6", "state_before", "state_after",
+                   "cnt_before", "cnt_after", "inning_end", "re_before", "re24_before", "re_after"]
+    non = pd.read_parquet(V6/f"{fold}_nonpitch.parquet", columns=cols)
+    e = pd.concat([d[cols], non], ignore_index=True).sort_values(HALF + ["seqno"])
+    v = e[e.valid]
+    g = v.groupby(HALF)
+    before = re[12*v.state_before+v.cnt_before]
+    after = np.where(v.inning_end, 0., re[12*v.state_after+v.cnt_after])
+    return (ok and e.loc[~e.valid, "rv6"].isna().all() and np.allclose(before,v.re_before)
+            and np.allclose(re24[v.state_before], v.re24_before) and np.allclose(after,v.re_after)
+            and np.allclose(v.rv6, v.runs+after-before) and np.allclose(g.remaining_runs.first(), g.runs.sum())
+            and np.allclose(g.rv6.sum(), g.runs.sum()-g.re_before.first(), atol=1e-7, rtol=0))
+
+
+def v6_support(train, ev):
+    """First appearances become candidates only after observation, within the same game."""
+    history = train.loc[train[PT].notna()]
+    freq = history.groupby([PID, PT]).size()
+    group = ev.groupby(["game_id", PID], sort=False).ngroup()
+    previous = ev.groupby(["game_id", PID, PT], sort=False).cumcount().gt(0)
+    known = pd.MultiIndex.from_frame(ev[[PID, PT]]).isin(freq.index)
+    first = (~known & ~previous & ev[PT].notna()).astype(int)
+    sizes = ev[PID].map(history.groupby(PID)[PT].nunique()).fillna(0).astype(int)
+    return sizes + first.groupby(group).cumsum() - first, previous | known, history, group
+
+
+def v6_candidates(history, ev, sizes, group, c, meta):
+    index = pd.Index(ev[RID]).get_indexer(c[RID])
+    if (index < 0).any() or c.duplicated([RID, "code"]).any():
+        return False
+    pid = ev[PID].to_numpy()[index]
+    lookup = pd.MultiIndex.from_arrays([pid, c.code])
+    counts = history.groupby([PID, PT]).size().reindex(lookup, fill_value=0).to_numpy()
+    total = history.groupby(PID).size().reindex(pid, fill_value=0).to_numpy()
+    today = np.zeros(len(c), dtype=int)
+    for code in c.code.unique():
+        which = c.code.eq(code).to_numpy()
+        seen = ev[PT].eq(code).astype(int)
+        today[which] = (seen.groupby(group).cumsum()-seen).to_numpy()[index[which]]
+    archive = pd.read_parquet(PROC/"wf"/meta["fold"]/"candidates.parquet", columns=[RID, PT, "n", "use", "rv"])
+    strict = archive[(archive.n >= 5) | (archive.use >= .02)]
+    ref = strict.set_index([RID, PT]).rv.reindex(pd.MultiIndex.from_frame(c[[RID, "code"]]))
+    return (len(c) == meta["candidates"] and np.array_equal(np.bincount(index, minlength=len(ev)), sizes)
+            and np.array_equal(c.n, counts) and np.allclose(c.use, counts/np.where(total > 0,total,np.nan),equal_nan=True)
+            and np.array_equal(c.today_n, today) and ((counts > 0) | (today > 0)).all()
+            and np.array_equal(c.actual, c.code.to_numpy() == ev[PT].to_numpy()[index])
+            and np.allclose(c.m1, ref, equal_nan=True)
+            and len(strict) - int(c.m1.notna().sum()) == meta["m1_unshared"])
+
+
+def v6_predictions(d, c):
+    # Regular-season candidate scores are stored in float32. Allow rounding only at ties.
+    strike = d.pitch_result_raw.isin(["S","T","V","W"]) | (d.pitch_result_raw.eq("F") & d.cnt_before.mod(3).lt(2))
+    fields = [f"m{i}_{event}" for i in (3, 4, 5) for event in V6_EVENTS]
+    probs = c[fields+["prob"]]
+    ok = (np.array_equal(d.strike, strike) and probs.ge(0).all().all() and probs.le(1).all().all()
+          and np.allclose(c.groupby(RID).prob.sum(), 1., atol=1e-6, rtol=0)
+          and np.isfinite(c[["m3","m4","m5","score","lo","hi"]]).all().all()
+          and (c.lo <= c.m5).all() and (c.m5 <= c.hi).all())
+    count = c[RID].map(d.set_index(RID).count_before)
+    ok &= c.loc[~count.str.startswith("3-"), ["m3_bb","m4_bb","m5_bb"]].eq(0).all().all()
+    allow = ~c.limited | c.limited.groupby(c[RID]).transform("all")
+    primary = c.use.fillna(c.today_n)
+    for name, score in dict(primary=-primary, common=-c.situ.fillna(primary), top1=c.m1,
+                            top2=-c.prob, top3=c.m3, top4=c.m4, raw5=c.m5, top5=c.score.where(allow)).items():
+        target = score.groupby(c[RID]).min()
+        winners = score[c[name]]
+        ok &= (not c.loc[c[name],RID].duplicated().any() and len(winners) == target.notna().sum()
+               and winners.notna().all() and np.allclose(winners, c.loc[c[name],RID].map(target), atol=1e-7))
+    best = c[c.top5].set_index(RID)
+    margin = np.minimum.reduce([c[RID].map(best.score)+.01-c.score,
+                                c.hi-c[RID].map(best.lo), c[RID].map(best.hi)-c.lo])
+    ok &= (c.loc[c.top5,"alt"].all() and (~c.alt | allow).all()
+           and (np.abs(margin)[allow & c.alt.ne(margin >= 0)] < 1e-7).all())
+    return ok
+
+def v6_public(eng, rows, d, c, comp):
+    ks = eng.df_ks.set_index(RID)
+    saved = d.set_index(RID, verify_integrity=True)
+    pitches = pd.DataFrame(rows).set_index(RID, verify_integrity=True)
+    public = pd.DataFrame([{RID:p[RID], **a} for p in rows for a in p["candidates"]])
+    ref = c.set_index([RID,"code"], verify_integrity=True).sort_index()
+    pub = public.set_index([RID,"code"], verify_integrity=True).sort_index()
+    legacy = comp["legacy_ks"]
+    ok = (set(pitches.index) == set(ks.index) and len(pitches)==1592
+          and pitches.legacy.eq(ks.model_c_rec_code.reindex(pitches.index)).all()
+          and pitches[PT].eq(ks[PT].reindex(pitches.index)).all()
+          and legacy["data_n"] == int(pitches[PT].eq(pitches.legacy).sum()) == 390
+          and legacy["intuition_n"] == 1202
+          and np.allclose(pitches.rv6,saved.rv6.reindex(pitches.index), atol=1e-8, equal_nan=True)
+          and ref.index.equals(pub.index)
+          and {"top1","top2","top3","top4","top5","alt","actual","m1","m3","m4","m5","prob"} <= set(pub))
+    for field in pub.columns:
+        ok &= np.allclose(pub[field].to_numpy(float), ref[field].to_numpy(float), equal_nan=True, atol=1e-8, rtol=0)
+    check("48_v6_ks_export_and_legacy", ok, f"pitches={len(pitches)}, candidates={len(pub)}, DATA={legacy['data_n']}")
+
+
+def v6_comparison(comp, results):
+    d = pd.concat(results, ignore_index=True)
+    ks = d.fold.eq("KS")
+    parts = dict(league=~ks, ks_pitchers=~ks & d[PID].isin(d.loc[ks,PID]), ks=ks)
+    sizes_ok = len(d) == 141327 and d[RID].is_unique
+    errors_ok = True
+    for group, mask in parts.items():
+        def select(table):
+            return [r for r in comp[table] if r["group"] == group]
+        coverage, = select("coverage")
+        rows = {r["model"]:r for r in select("metrics")}
+        usable = mask & d.valid & d.actual
+        common = usable & d.m1.notna()
+        sizes_ok &= (set(rows) == set(V6_MODELS) and coverage["total"] == int(mask.sum())
+                     and coverage["n"] == int(usable.sum()) and coverage["common_n"] == int(common.sum()))
+        for key, flag in V6_MODELS.items():
+            q = d.loc[common if key=="m1" else usable]
+            m = rows[key]
+            sizes_ok &= (m["n"] == len(q) and m["hit"] == q[flag].sum()
+                         and np.isclose(m["hit_pct"],100*q[flag].mean())
+                         and m["common_n"] == common.sum()
+                         and np.isclose(m["common_hit_pct"],100*d.loc[common,flag].mean()))
+            if key in ("m1","m3","m4","m5"):
+                errors_ok &= np.isclose(m["rmse"], np.sqrt(np.mean((q[key]-q.rv6)**2)),atol=1e-7)
+        for row in select("choices"):
+            q = d[common if row["model"]=="m1" else usable]
+            hit = q[V6_MODELS[row["model"]]]
+            sizes_ok &= (row["data_n"] == hit.sum() and row["intuition_n"] == (~hit).sum()
+                         and np.isclose(row["diff_rv"],q.loc[~hit,"rv6"].mean()-q.loc[hit,"rv6"].mean(),atol=1e-8))
+        for r in select("transitions"):
+            after = d.loc[common, V6_MODELS[r["model"]]]
+            before = d.loc[common,"top1"]
+            sizes_ok &= (r["n"] == common.sum() and r["to_data"] == (after & ~before).sum()
+                         and r["to_intuition"] == (~after & before).sum())
+        a, = select("alternatives")
+        sizes_ok &= (len(select("choices")) == 4 and len(select("transitions")) == 3
+                     and a["n"] == usable.sum() and a["hit"] == d.loc[usable,"alt"].sum()
+                     and a["top_n"] + a["other_n"] + a["outside_n"] == a["n"])
+        ev = select("events")
+        errors_ok &= len(ev) == 12
+        for r in ev:
+            field = r["event"]
+            y = d.loc[usable,field].to_numpy(float)
+            prob = d.loc[usable,r["model"]+"_"+field].to_numpy(float)
+            bins = np.minimum((prob*10).astype(int),9)
+            ece = np.abs(np.bincount(bins, weights=prob-y)).sum()/len(y)
+            errors_ok &= (r["n"] == len(y) and r["positive"] == y.sum()
+                          and np.isclose(r["brier"], ((y-prob)**2).mean(),atol=1e-8)
+                          and np.isclose(r["ece"],ece,atol=1e-8))
+        all_re, = [r for r in select("targets") if r["key"] == "all"]
+        q = d[mask & d.valid]
+        errors_ok &= (all_re["re_n"] == len(q) and np.isclose(all_re["re_rmse"],
+                      np.sqrt(np.mean((q.remaining_runs-q.re_before)**2))))
+    check("49_v6_comparison_partitions", sizes_ok, f"groups={len(parts)}, evaluated={len(d)}")
+    check("50_v6_observed_rv_re_and_calibration", errors_ok, f"binary predictions={len(comp['events'])}")
+
+
+def verify_v6(eng):
+    summary, rows = v6_bundles()
+    source = v6_ledger(eng, summary)
+    folds = strict_json((V6/"folds.json").read_bytes())
+    assert summary["folds"] == folds
+    early = ["2026-04", "2026-05"]
+    assert [m["fold"] for m in folds] == early + FOLDS
+    checks = {k: [] for k in ("44_v6_chronology", "45_v6_run_expectancy", "46_v6_prior_candidates",
+                               "47_v6_probabilities_ranks_alternatives")}
+    results = []
+    stack_n = 0
+    for m in folds:
+        fold = m["fold"]
+        reg = source.dataset.eq("REG2026")
+        tr = source[reg & source.event_valid & (source.game_date < fold+"-01")]
+        ev = source[~reg if fold=="KS" else reg & source.game_date.str.startswith(fold)].reset_index(drop=True)
+        sizes, actual, history, group = v6_support(tr, ev)
+        ok = (m["train_end"] == tr.game_date.max() < ev.game_date.min() == m["eval_start"]
+              and m["train_n"] == len(tr) and m["train_games"] == tr.game_id.nunique()
+              and not ev.game_id.isin(tr.game_id).any() and m["eval_n"] == len(ev)
+              and m["invalid"] == (~ev.event_valid).sum() and m["candidates"] == sizes.sum())
+        if fold in FOLDS:
+            d = pd.read_parquet(V6/f"{fold}_pitches.parquet")
+            c = pd.read_parquet(V6/f"{fold}_candidates.parquet")
+            ok &= (stack_n == m["stack_n"] and np.array_equal(d[RID],ev[RID]) and d.fold.eq(fold).all()
+                   and np.array_equal(d.valid,ev.event_valid) and np.array_equal(d.remaining_runs,ev.runs_remaining)
+                   and np.array_equal(d.state_before,ev.state) and np.array_equal(d.cnt_before,ev.cnt))
+            if not v6_re(tr,fold,d):
+                checks["45_v6_run_expectancy"].append(fold)
+            if not v6_candidates(history,ev,sizes,group,c,m):
+                checks["46_v6_prior_candidates"].append(fold)
+            if not v6_predictions(d,c):
+                checks["47_v6_probabilities_ranks_alternatives"].append(fold)
+            fields = [RID, "actual", *V6_MODELS.values(), "alt", "m1", "m3", "m4", "m5"]
+            fields += [f"m{i}_{event}" for i in (3,4,5) for event in V6_EVENTS]
+            reduced = d[[RID, PID, "fold", "rv6", "valid", "re_before", "remaining_runs", *V6_EVENTS]].merge(
+                c.loc[c.actual, fields], on=RID, how="left", validate="1:1")
+            for k in ["actual", *V6_MODELS.values(), "alt"]:
+                reduced[k] = reduced[k].astype("boolean").fillna(False).astype(bool)
+            results.append(reduced)
+            if fold != "KS":
+                del d,c
+        if not ok:
+            checks["44_v6_chronology"].append(fold)
+        stack_n += int((actual & ev.event_valid).sum())
+    for name, failing in checks.items():
+        check(name, not failing, f"validation windows={len(FOLDS)}, mismatches={failing}")
+    v6_public(eng,rows,d,c,summary["comparison"])
+    v6_comparison(summary["comparison"], results)
+
+
 def main():
     eng = get_engine()
 
@@ -541,7 +832,7 @@ def main():
     # Keep all pre-v5 tests. A missing or invalid research artifact must also block deployment.
     with threadpool_limits(limits=2):
         for suite, args in [(verify_static, (eng, game_rows, pd_resp.json(), pj)),
-                            (verify_walk_forward, (eng,)), (verify_v5, (eng,))]:
+                            (verify_walk_forward, (eng,)), (verify_v5, (eng,)), (verify_v6, (eng,))]:
             try:
                 suite(*args)
             except Exception as exc:

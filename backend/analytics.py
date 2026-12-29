@@ -1670,5 +1670,17 @@ class IntuitionDataEngine:
     def get_v5_research(self) -> dict[str, Any]:
         return _research_bundle("v5_duel_bundle.json")
 
+    # These six standalone requests can arrive together on a cold server.
+    # Reading each file directly avoids loading the full pitch engine per request.
+    @staticmethod
+    def get_v6_research() -> dict[str, Any]:
+        return _research_bundle("v6/v6_summary.json")
+
+    @staticmethod
+    def get_v6_game(game: int) -> dict[str, Any]:
+        if game not in range(1, 6):
+            raise ValueError("Expected a KS game from 1 to 5")
+        return _research_bundle(f"v6/v6_game_{game}.json")
+
     def get_wf_research(self) -> dict[str, Any]:
         return _research_bundle("walk_forward_bundle.json")

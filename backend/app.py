@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, Query, Response
+from fastapi import FastAPI, Path as ApiPath, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -454,6 +454,16 @@ def research_v4():
 @app.get("/api/research/v5")
 def research_v5():
     return get_engine().get_v5_research()
+
+
+@app.get("/api/research/v6")
+def research_v6():
+    return IntuitionDataEngine.get_v6_research()
+
+
+@app.get("/api/research/v6/game/{game}")
+def research_v6_game(game: int = ApiPath(..., ge=1, le=5)):
+    return IntuitionDataEngine.get_v6_game(game)
 
 
 @app.get("/api/research/wf")

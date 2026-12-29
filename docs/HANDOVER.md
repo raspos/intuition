@@ -499,3 +499,15 @@ __pycache__/  *.pyc  .venv/  venv/  web/node_modules/  web/dist/  .DS_Store  Thu
 - P3·P4 완료. v5 미실행 표기는 과거 상태다. 실제 구종 미기록 1구를 제외하고 시간순 검증 44,070구, 최종 221,537구를 사용했다. KS 1,592구와 후보 8,836개를 점수화했다. 기존 마스터 197열과 후보 44열은 백업과 같고 각각 20열과 15열을 더했다. 정보 대결은 03B DUEL, 새 API는 /api/research/v5 및 /api/research/wf다.
 - P5 완료. 소스 `bb1de56`, Pages `1435172`, GitHub Pages built, QA 40/40. 운영 브라우저에서 SUMMARY와 EXPERIMENT, A~G, 페덱→PERSPECTIVE와 투심→GAME, 세로축 4종, DUEL 2×2 및 H1~H4, 가+ 16↔18px를 확인했다. 배포는 기존 원격 커밋을 지정한 force-with-lease로 수행했다.
 - P6 완료. v4 원문을 [별도 보존](RESEARCH_SUMMARY_V4.md)하고 [미팅 보고서](RESEARCH_SUMMARY.md)를 갱신했다. 블라인드 현장 실험은 계획만 유지한다.
+
+## 부록 F. v6.0 경기 제약·적응형 모델
+
+- v5 기준점은 main 98bccd9, Pages 1435172다. v5.0-stable과 v5.0-pages 태그 및 프로젝트 외부 intuition-backups/v5.0_20261229_222838에 50개 처리 파일과 SHA-256 목록을 보존했다.
+- 정규시즌·KS 원천을 읽어 별도 원장과 평가 자료를 data/processed/v6에 작성한다. v3 이분류 및 Model C 삼분류, v4·v5 산출물은 보존한다. 과거 KS의 사후 후보 추가 2구는 사전 평가 M1과 구분한다.
+- DECISION이 v6 진입점이다. API는 /api/research/v6 및 /api/research/v6/game/{game}이다. 정적 파일은 v6_summary.json과 v6_game_1.json~v6_game_5.json이다.
+- docs/V6_METHOD.md와 V6_REPORT.md에서 재현 절차·효과·검증 한계를 확인한다. 월별 후보와 모형은 Git에 올리지 않는다. 공개 시 정적 빌드와 API 일치 및 QA 전체 통과를 확인한다.
+- 승리 확률 최적화, 선택하지 않은 전략의 인과 효과, 블라인드 현장 실험은 구현하지 않았다. 현재 제약 강도는 연구 가정이며 KS에 맞춘 조정은 금지한다.
+
+### SUMMARY 게시판
+
+마지막 메뉴에서 날짜 내림차순으로 요약을 보여 준다. 같은 날의 공개 글은 web/src/pages/SummaryBoard.tsx의 published 배열 순서대로 표시한다. 새 공개 글은 해당 배열에 고유 ID, 기록일, 버전, 제목, 본문과 함께 추가하고 재배포한다. 개인 기록은 사이트의 localStorage에만 저장되며 JSON을 내보내거나 가져올 수 있다. 브라우저 데이터를 지우면 개인 기록이 사라질 수 있다.

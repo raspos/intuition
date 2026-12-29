@@ -195,6 +195,15 @@ def main():
     # Standalone files for on-demand loading. Empty objects clear stale optional results.
     write_json("v5_duel_bundle.json", eng.get_v5_research())
     write_json("walk_forward_bundle.json", eng.get_wf_research())
+    write_json("v6_summary.json", eng.get_v6_research())
+    for game in range(1, 6):
+        bundle = eng.get_v6_game(game)
+        if bundle:
+            expected = set(eng.df_ks.loc[eng.df_ks.series_game.eq(game), "raw_record_id"])
+            ids = [pitch["raw_record_id"] for pitch in bundle["pitches"]]
+            if len(ids) != len(expected) or set(ids) != expected:
+                raise ValueError(f"V6 export does not match KS game {game}")
+        write_json(f"v6_game_{game}.json", bundle)
     print("=== Static bundle export complete! ===")
 
 

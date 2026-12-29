@@ -1,6 +1,6 @@
 {
-  "passed": 40,
-  "total": 40,
+  "passed": 50,
+  "total": 50,
   "results": [
     {
       "check": "01_ks_pitches_count",
@@ -105,7 +105,7 @@
     {
       "check": "21_strict_static_and_dist",
       "status": "PASS",
-      "detail": "JSON files=7, public / dist / HTTP"
+      "detail": "JSON files=13, public / dist / HTTP"
     },
     {
       "check": "22_game_all_pitches_and_candidates",
@@ -201,6 +201,56 @@
       "check": "40_v5_regressions",
       "status": "PASS",
       "detail": "18 slopes, interactions=2, mismatches=[]"
+    },
+    {
+      "check": "41_v6_strict_api_and_static",
+      "status": "PASS",
+      "detail": "summary + 5 games, public / dist / HTTP, pitches=1592"
+    },
+    {
+      "check": "42_v6_ledger_coverage",
+      "status": "PASS",
+      "detail": "pitches=223130, nonpitch=10044, invalid=95"
+    },
+    {
+      "check": "43_v6_ledger_transitions",
+      "status": "PASS",
+      "detail": "valid half-innings=12873, runs=7354"
+    },
+    {
+      "check": "44_v6_chronology",
+      "status": "PASS",
+      "detail": "validation windows=6, mismatches=[]"
+    },
+    {
+      "check": "45_v6_run_expectancy",
+      "status": "PASS",
+      "detail": "validation windows=6, mismatches=[]"
+    },
+    {
+      "check": "46_v6_prior_candidates",
+      "status": "PASS",
+      "detail": "validation windows=6, mismatches=[]"
+    },
+    {
+      "check": "47_v6_probabilities_ranks_alternatives",
+      "status": "PASS",
+      "detail": "validation windows=6, mismatches=[]"
+    },
+    {
+      "check": "48_v6_ks_export_and_legacy",
+      "status": "PASS",
+      "detail": "pitches=1592, candidates=9793, DATA=390"
+    },
+    {
+      "check": "49_v6_comparison_partitions",
+      "status": "PASS",
+      "detail": "groups=3, evaluated=141327"
+    },
+    {
+      "check": "50_v6_observed_rv_re_and_calibration",
+      "status": "PASS",
+      "detail": "binary predictions=36"
     }
   ]
 }

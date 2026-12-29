@@ -21,7 +21,7 @@ const base = import.meta.env.BASE_URL || "./";
 const v = "5.0.0";
 let storePromise: Promise<StaticStore> | null = null;
 
-type ResearchFile = "v5_duel_bundle.json" | "walk_forward_bundle.json";
+type ResearchFile = "v6_summary.json" | `v6_game_${number}.json` | "v5_duel_bundle.json" | "walk_forward_bundle.json";
 const researchCache = new Map<ResearchFile, Promise<Record<string, unknown>>>();
 
 function loadResearch(file: ResearchFile): Promise<Record<string, unknown>> {
@@ -413,6 +413,9 @@ function buildSequence(rows: any[]) {
 
 export async function handleStaticApi(path: string, params?: URLSearchParams): Promise<any> {
   // Research aggregates have fixed denominators and do not depend on KS filters.
+  if (path === "/api/research/v6") return loadResearch("v6_summary.json");
+  const decision = path.match(/^\/api\/research\/v6\/game\/([1-5])$/);
+  if (decision) return loadResearch(`v6_game_${Number(decision[1])}.json`);
   if (path === "/api/research/v5") return loadResearch("v5_duel_bundle.json");
   if (path === "/api/research/wf") return loadResearch("walk_forward_bundle.json");
   const s = await loadStore();

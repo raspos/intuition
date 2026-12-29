@@ -1,13 +1,21 @@
-# INTUITION LAB 5.0 — 2026 KBO 한국시리즈 볼배합 연구 플랫폼 (`databrew`)
+# INTUITION LAB 6.0 — 2026 KBO 한국시리즈 볼배합 연구 플랫폼 (`databrew`)
 
 > **데이터 야구(DATA)와 직관 야구(INTUITION)는 2026 한국시리즈에서 어떤 차이를 보였는가?**
 
 - **라이브 연구 플랫폼**: https://raspos.github.io/intuition/
-- **버전**: `intuition-lab-v5.0.0` (기준 평가 모델: `v3.0.0-720G-8LVL-ADAPT`)
+- **버전**: `intuition-lab-v6.0.0` (기준 평가 모델: `v3.0.0-720G-8LVL-ADAPT`)
 
 ## 데이터 규모 (엄격한 시간순 누출 차단)
 - **2026 KBO 정규시즌 전체**: **720경기 · 221,538구** (10개 구단, `2026-03-28 ~ 2026-10-12`, 구종 미기록 1구, PTS 99.961%)
-- **2026 KBO 한국시리즈 (삼성 vs KT)**: **5경기 · 1,592구 · 413 PA** (`2026-11-03 ~ 2026-11-08`, DATA 390구 / INTUITION 1,202구)
+- **2026 KBO 한국시리즈 (삼성 vs KT)**: **5경기 · 1,592구 · 413 PA** (`2026-11-03 ~ 2026-11-08`, v3 DATA 390구 / INTUITION 1,202구)
+
+## v6.0 경기 제약과 추천 검증
+
+첫 화면 **DECISION**에서 KS 1,592구의 기존 추천과 M5 추천·대안·위험·실제 결과를 비교한다. M1~M5 검증과 분류 변화는 별도 탭이며, 기존 화면은 과거 연구 정의를 그대로 유지한다.
+
+[미팅 보고서](docs/V6_REPORT.md) · [모형과 재현 절차](docs/V6_METHOD.md) · [검증 지표](docs/V6_METRICS.csv) · [동일 표본 민감도](docs/V6_SENSITIVITY.csv)
+
+마지막 메뉴 [SUMMARY](https://raspos.github.io/intuition/?tab=summary)에는 날짜별 공개 요약과 개인 기록을 모았다. 개인 기록은 브라우저에만 저장하며 JSON 백업과 가져오기를 지원한다.
 
 ## v5.0 연구 결과
 

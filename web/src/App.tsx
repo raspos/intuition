@@ -12,8 +12,9 @@ import { DataPage } from "./pages/DataPage";
 import { PerspectivePage } from "./pages/PerspectivePage";
 import { ExperimentPage } from "./pages/ExperimentPage";
 import { CasebookPage } from "./pages/CasebookPage";
+import { DecisionPage } from "./pages/DecisionPage";
 import { DuelPage } from "./pages/DuelPage";
-import { ResearchSummaryPage } from "./pages/ResearchSummaryPage";
+import { SummaryBoard } from "./pages/SummaryBoard";
 
 const LabShell: React.FC = () => {
   const { menu } = useLab();
@@ -24,7 +25,8 @@ const LabShell: React.FC = () => {
       <Sidebar />
       <main className="flex-1 lg:pl-64 min-w-0">
         <div className="max-w-[1640px] mx-auto p-4 md:p-5 lg:p-6">
-          {menu === "summary" && <ResearchSummaryPage />}
+          {menu === "decision" && <DecisionPage />}
+          {menu === "summary" && <SummaryBoard />}
           {menu === "overview" && <OverviewPage />}
           {menu === "duel" && <DuelPage />}
           {menu === "game" && <GamePage />}

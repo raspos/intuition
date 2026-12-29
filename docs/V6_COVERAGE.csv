@@ -1,0 +1,4 @@
+﻿group,total,valid,invalid,n,missing_actual,unknown,no_candidates,outside,single,m1_missing,m2_prob_missing,missing_use,missing_situ,m5_missing,m5_extra,common_n
+league,139735,139735,0,138780,955,1,207,747,266,7374,0,5784,6783,0,7374,131406
+ks_pitchers,21636,21636,0,21550,86,0,14,72,9,954,0,756,816,0,954,20596
+ks,1592,1592,0,1592,0,0,0,0,0,2,0,0,1,0,2,1590

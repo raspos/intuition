@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  ListChecks,
   Swords,
   Activity,
   BarChart3,
@@ -25,7 +26,7 @@ const NAV_GROUPS: Array<{
   {
     group: "다중 관점 연구",
     items: [
-      { id: "summary", num: "01", label: "SUMMARY", sub: "미팅용 연구 요약", icon: <FileText className="w-4 h-4" /> },
+      { id: "decision", num: "01", label: "DECISION", sub: "경기 제약과 추천 검증", icon: <ListChecks className="w-4 h-4" /> },
       { id: "perspective", num: "02", label: "PERSPECTIVE", sub: "투수·포수·타자 3관점", icon: <Eye className="w-4 h-4" /> },
       { id: "experiment", num: "03", label: "EXPERIMENT", sub: "DATA vs INTUITION", icon: <FlaskConical className="w-4 h-4" /> },
       { id: "duel", num: "03B", label: "DUEL", sub: "타자 관점 · 정보 대결", icon: <Swords className="w-4 h-4" /> },
@@ -55,6 +56,12 @@ const NAV_GROUPS: Array<{
       { id: "data", num: "12", label: "DATA", sub: "원천 데이터 · CSV", icon: <Database className="w-4 h-4" /> },
     ],
   },
+  {
+    group: "연구 기록",
+    items: [
+      { id: "summary", num: "13", label: "SUMMARY", sub: "날짜별 연구 요약 게시판", icon: <FileText className="w-4 h-4" /> },
+    ],
+  },
 ];
 
 export const Sidebar: React.FC = () => {
@@ -66,7 +73,7 @@ export const Sidebar: React.FC = () => {
         <div>
           <div className="flex items-center gap-1.5">
             <span className="text-xs font-mono font-bold tracking-wider uppercase text-sky-500">databrew</span>
-            <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">v5.0</span>
+            <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">v6.0</span>
           </div>
           <div className="text-base font-black tracking-tight text-slate-900 dark:text-white leading-tight mt-0.5">
             INTUITION LAB
@@ -142,7 +149,7 @@ export const Sidebar: React.FC = () => {
         </div>
         <div className="flex justify-between">
           <span>MODEL</span>
-          <span className="text-emerald-400 font-semibold">v5.0 · 720G</span>
+          <span className="text-emerald-400 font-semibold">v6.0 · 720G</span>
         </div>
       </div>
     </aside>
