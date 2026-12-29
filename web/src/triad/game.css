@@ -128,11 +128,21 @@
 .gl-final{display:flex;gap:.65rem;margin-top:.75rem;font-size:.855rem}
 .gl-final span{flex-shrink:0;color:var(--muted)}
 .gl-comparison .gl-caption{margin:.52rem 0 .9rem}
-.gl-class{font-size:.805rem;letter-spacing:.03em;font-weight:850;display:inline-flex;align-items:center;gap:.4rem}
-.gl-class::before{content:"";width:.6rem;height:.6rem;border-radius:2px;background:currentColor}
-.gl-class[data-class=O]{color:color-mix(in srgb,var(--o) 75%,var(--ink))}
-.gl-class[data-class=P]{color:color-mix(in srgb,var(--p) 60%,var(--ink))}
-.gl-class[data-class=I]{color:color-mix(in srgb,var(--i) 77%,var(--ink))}
+.gl-matches{display:flex;align-items:center;flex-wrap:wrap;gap:.37rem .62rem;color:var(--muted);font-size:.84rem;font-weight:600}
+.gl-matches span{display:inline-flex;align-items:center;gap:.2rem}
+.gl-matches span+span{padding-left:.62rem;border-left:1px solid var(--line)}
+.gl-matches :is(.ink-O,.ink-P,.ink-I,.gl-isdata){font-weight:780}
+.gl-isdata{color:var(--ink)}
+.gl-matches strong{font-size:.8rem;letter-spacing:.01em}
+@media(max-width:540px){
+  .gl-matches{font-size:.81rem;gap:.3rem .42rem}
+  .gl-matches span+span{padding-left:.42rem}
+}
+@media(max-width:415px){
+  .gl-matches{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.18fr);text-align:center}
+  .gl-matches span{display:flex;flex-direction:column;gap:.05rem}
+  .gl-matches svg{display:none}
+}
 .gl-game table{border-collapse:separate;border-spacing:0;width:100%;text-align:right}
 .gl-game :is(td,th){font-size:.865rem;white-space:nowrap;vertical-align:middle;padding:.63rem .6rem;border-bottom:1px solid var(--line)}
 .gl-game thead th{color:var(--muted);font-weight:650;font-size:.825rem;background:var(--wash)}

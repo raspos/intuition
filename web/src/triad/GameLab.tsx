@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, Info, RotateCcw } from "lucide-react";
-import { labels, pitchColor, pitchName, type Group, type Role } from "./shared";
+import { labels, pitchColor, pitchName, type Role } from "./shared";
 import "./game.css";
 
 type V = number | null | undefined;
@@ -19,7 +19,7 @@ interface Pitch {
   pitcher_throws: string; batter_bats: string; today: V; pitch_type: string;
   speed_kmh: V; plate_x_ft: V; plate_z_ft: V; sz_top_ft: V; sz_bot_ft: V;
   pitch_result_text: string; pa_result_text: string; pa_outcome_category: string;
-  group: Group | null; reason: string | null; opt: string | null; pred: string | null; code: string;
+  cross: "opt" | "pred" | "both" | "neither" | null; reason: string | null; opt: string | null; pred: string | null; code: string;
   candidates: Candidate[]; rv6: V; valid: boolean; lag1: string; prev_result: string | null;
 }
 type Select = (q:Pitch)=>void;
@@ -209,7 +209,7 @@ function Sequence({p,pa,select}:{p:Pitch;pa:Pitch[];select:Select}) {
   const changed=unique(pa.map(q=>q.pitcher_id)).length>1;
   return <div>
     <div className="gl-sequence" ref={box} role="group" aria-label="타석 전체 비교">
-      <div className="gl-seq-label"><span>순서</span>{changed&&<span>투수</span>}<span>추천</span><span>패턴</span><b>실제</b><span>결과</span></div>
+      <div className="gl-seq-label"><span>순서</span>{changed&&<span>투수</span>}<span>최적화</span><span>패턴</span><b>실제</b><span>결과</span></div>
       {pa.map(q=><button key={q.raw_record_id} className="gl-seq" aria-current={q===p} onClick={()=>select(q)}>
         <span>{q.pa_pitch_seq}구</span>{changed&&<span>{q.pitcher_name}</span>}
         <span>{pitch(q.opt)}</span><span>{pitch(q.pred)}</span>
@@ -257,12 +257,18 @@ function Comparison({p,cs}:{p:Pitch;cs:Candidate[]}) {
   const actual=cs.find(c=>c.code===p.code);
   const opt=cs.find(c=>c.code===p.opt), pred=cs.find(c=>c.code===p.pred);
   const diff=actual?.m5==null||opt?.m5==null?null:actual.m5-opt.m5;
+  const scored=!!(p.cross && p.opt && p.pred && p.code && !p.reason);
+  const optMatch=p.code===p.opt, predMatch=p.code===p.pred;
   return <section className="gl-comparison">
     <div className="gl-line">
       <h2>구종별 비교</h2>
-      {p.group?<strong className="gl-class" data-class={p.group}>{labels[p.group]}</strong>:<strong>평가 제외</strong>}
+      {scored?<div className="gl-matches" role="group" aria-label="최적화·패턴·통합 판단" aria-live="polite">
+        <span title={labels.O} className={optMatch?"ink-O":""}>{optMatch&&<Check size={14} aria-hidden/>}최적화 {optMatch?"일치":"불일치"}</span>
+        <span title={labels.P} className={predMatch?"ink-P":""}>{predMatch&&<Check size={14} aria-hidden/>}패턴 {predMatch?"일치":"불일치"}</span>
+        <span className={optMatch||predMatch?"gl-isdata":"ink-I"}>통합 <strong>{optMatch||predMatch?"DATA":labels.I}</strong></span>
+      </div>:<strong>평가 제외</strong>}
     </div>
-    {!p.group && <p className="gl-caption">{p.reason||"분류에 필요한 관측 정보가 부족합니다."}</p>}
+    {!scored && <p className="gl-caption">{p.reason||"분류에 필요한 관측 정보가 부족합니다."}</p>}
     <div className="gl-caption">기대 RV는 1구당 점수입니다. 낮을수록 투수에게 유리합니다.</div>
     <table className="gl-comparison-table">
       <colgroup><col/><col/><col/><col/></colgroup>

@@ -1,19 +1,33 @@
 import React, {useEffect, useRef, useState} from "react";
 import {ArrowUpRight, ChevronLeft, ChevronRight, ListFilter, X} from "lucide-react";
-import {type Role, type Group, labels, groupKeys, Stack, fmt, pitchName, pitchColor} from "./shared";
+import {type Role, fmt, pitchName, pitchColor} from "./shared";
 import "./player.css";
 
 type Period = "ks" | "reg";
-type Section = "group" | "response" | "context" | "count" | "pair" | "game" | "exposure" | "prob";
+const crossKeys = ["opt","both","pred","neither"] as const;
+type Cross = typeof crossKeys[number];
+const groupKeys = ["O","NO","P","NP","D","I"] as const;
+type Model = typeof groupKeys[number];
+type View = Model | Cross;
+const names:Record<View,string> = {
+  O:"최적화 일치",NO:"최적화 불일치",P:"패턴 일치",NP:"패턴 불일치",D:"DATA",I:"INTUITION",
+  opt:"최적화만",both:"공통 일치",pred:"패턴만",neither:"직관",
+};
+type Section = "group" | "cross" | "response" | "context" | "count" | "pair" | "game" | "exposure" | "prob";
 type Optional = number | null | undefined;
 type Mix = {
-  code:string; actual:number; opt:number; pred:number; mass:number; withC:Optional; noC:Optional;
+  code:string; actual:number; opt:number; pred:number; mass:number; meanProb:number; withC:Optional; noC:Optional;
+  optHits:number; predHits:number; optPrecision:Optional; predPrecision:Optional; optRecall:Optional; predRecall:Optional;
 };
 type Stat = {
   n:number; total:number; counts:number[]; games?:number; refs?:number[]; types?:Mix[];
   excluded?:Record<string,number>; ci?:number[]; rv?:Optional; expected?:Optional; correct?:number;
   pattern?:Optional; withC?:Optional; noC?:Optional; swing?:Optional; swings?:number; whiff?:Optional;
   miss?:Optional; contact?:Optional; strike?:Optional; ball?:Optional; foul?:Optional; called?:Optional;
+  optHits:number; residual?:Optional; rv100?:Optional; inplayRate?:Optional;
+  consensus:number; obp?:Optional; obDen?:Optional; slg?:Optional;
+  meanRank?:Optional; meanGap?:Optional; patternRank?:Optional; probGap?:Optional; surprise?:Optional;
+  ab?:number; avg?:Optional; ops?:Optional; kRate?:Optional; bbRate?:Optional;
   inplay?:number; hits?:number; pa?:number; k?:number; bb?:number;
 };
 type Pair = {ks:Stat;reg:Stat};
@@ -21,7 +35,7 @@ type Row = Pair & {section:Section;label:string;otherId?:string;code?:string};
 type Profile = Pair & {id:string;name:string;team:string;rows:Row[]};
 type Pitch = {
   id:string; game:number; seq:number; inning:number; half:"TOP"|"BOT"; count:string;
-  code:string; opt:string; pred:string; pitcher:string; batter:string; catcher:string; group:Group;
+  code:string; opt:string; pred:string; pitcher:string; batter:string; catcher:string; cross:Cross;
 };
 type Players = Record<Role,Profile[]> & {pitches:Pitch[]};
 type Jump = (game:number,id:string)=>void;
@@ -34,7 +48,7 @@ const roleNames = {pitcher:"투수",catcher:"포수",batter:"타자"};
 const roles:Role[] = ["pitcher","catcher","batter"];
 const periods:Period[] = ["ks","reg"];
 const periodName = {ks:"한국시리즈",reg:"정규 6~10월"};
-const pct = (x:Optional)=>x==null?"—":fmt(100*x,1)+"%";
+const pct = (x:Optional)=>x==null?"—":fmt(100*x,2)+"%";
 const share = (x:Optional,n:number)=>x==null||!n?"—":pct(x/n);
 const signed = (x:Optional,d=3)=>x==null?"—":(x>0&&Number(x.toFixed(d))>0?"+":"")+fmt(x,d);
 const change = (a:Optional,b:Optional,n=1)=>a==null||b==null||!n?null:100*(a-b)/n;
@@ -55,8 +69,16 @@ function Tabs<T extends string>({items,current,set,label}:{items:[T,string][];cu
 function Kind({code}:{code:string}) {
   return <span className="pl-kind"><i style={{background:pitchColor(code)}}/>{pitchName(code)}</span>;
 }
-function GroupName({k}:{k:Group}) {
-  return <span className="pl-group"><i className={"seg-"+k}/>{labels[k]}</span>;
+function GroupName({k}:{k:View}) {
+  return <span className="pl-group"><i className={"pl-fill-"+k}/>{names[k]}</span>;
+}
+function CrossStack({counts}:{counts:number[]}) {
+  const n=counts.reduce((a,b)=>a+b,0);
+  const text=crossKeys.map((k,i)=>names[k]+" "+amount(counts[i])+" "+share(counts[i],n)).join(" · ");
+  return <span className="pl-bar" role="img" aria-label={text} title={text}>
+    {n>0&&crossKeys.map((k,i)=>counts[i]>0&&<span key={k} className={"pl-fill-"+k}
+      style={{width:100*counts[i]/n+"%"}}/>)}
+  </span>;
 }
 function Links({x,title,open,code}:{x:Stat;title:string;open:Open;code?:string}) {
   const refs=x.refs??[];
@@ -74,7 +96,15 @@ function PitchList({state,pitches,onPitch,close}:{state:LinkState;pitches:Pitch[
     k, label:{code:"실제",opt:"추천",pred:"패턴 1위"}[k], pool:all.filter(x=>x[k]===state.code),
   }));
   const [mode,setMode]=useState<string>(modes.find(x=>x.pool.length)?.k??"all");
-  const rows=modes.find(x=>x.k===mode)?.pool??all;
+  const base=modes.find(x=>x.k===mode)?.pool??all;
+  const [match,setMatch]=useState("all");
+  const filters:[string,string,Pitch[]][]=[
+    ["all","전체",base],["O","최적화 일치",base.filter(p=>p.code===p.opt)],
+    ["NO","최적화 불일치",base.filter(p=>p.code!==p.opt)],["P","패턴 일치",base.filter(p=>p.code===p.pred)],
+    ["NP","패턴 불일치",base.filter(p=>p.code!==p.pred)],["D","DATA",base.filter(p=>p.cross!=="neither")],
+    ["I","INTUITION",base.filter(p=>p.cross==="neither")],["both","공통 일치",base.filter(p=>p.cross==="both")],
+  ];
+  const rows=filters.find(([k])=>k===match)?.[2]??base;
   useEffect(()=>{
     const box=ref.current;
     box?.showModal();
@@ -85,14 +115,15 @@ function PitchList({state,pitches,onPitch,close}:{state:LinkState;pitches:Pitch[
     <div>
       <div className="pl-head"><h3>한국시리즈 · {state.title}</h3>
         <button className="pl-icon" onClick={close} aria-label="목록 닫기"><X size={19}/></button></div>
-      {state.code&&<Tabs label="해당 구종의 선택 주체" current={mode} set={setMode}
+      {state.code&&<Tabs label="해당 구종의 선택 주체" current={mode} set={v=>{setMode(v);setMatch("all");}}
         items={[...modes.map(x=>[x.k,x.label+" "+fmt(x.pool.length)] as [string,string]),["all","조건 전체 "+fmt(all.length)]]}/>}
+      <Tabs label="일치 기준" current={match} set={setMatch} items={filters.map(([k,s,v])=>[k,s+" "+fmt(v.length)])}/>
       <div className="pl-note">{amount(rows.length)} 중 한 공을 선택하면 경기 화면으로 이동합니다.</div>
       <div className="pl-log">
         {rows.map(p=><button key={p.id} onClick={()=>{close();onPitch(p.game,p.id);}}>
           <span><b>{p.game}차전</b> {p.inning}회{p.half==="TOP"?"초":"말"} · {p.seq}구</span>
           <span>{p.pitcher} 대 {p.batter} <small>{p.count}</small></span>
-          <Kind code={p.code}/><GroupName k={p.group}/><ArrowUpRight size={15}/>
+          <Kind code={p.code}/><GroupName k={p.cross}/><ArrowUpRight size={15}/>
         </button>)}
         {!rows.length&&<p className="pl-note">해당 기준을 충족한 투구가 없습니다.</p>}
       </div>
@@ -102,31 +133,33 @@ function PitchList({state,pitches,onPitch,close}:{state:LinkState;pitches:Pitch[
 
 function Comparison({profile,period,setPeriod,open}:{profile:Profile;period:Period;setPeriod:(p:Period)=>void;open:Open}) {
   return <section className="pl-compare" aria-label="정규시즌과 한국시리즈 비교">
-    <div className="pl-compare-line pl-column-names">
-      <span>비교 기간</span><span>평가 투구</span><span>선택 비중</span>
-      {groupKeys.map(k=><GroupName key={k} k={k}/>)}<span>실제 RV / 구</span><span>패턴 적중률</span><span/>
-    </div>
-    {periods.map(s=>{
-      const stat=profile[s];
-      return <div className="pl-compare-line" key={s} data-active={s===period}>
-        <button type="button" className="pl-pick" aria-pressed={s===period} onClick={()=>setPeriod(s)}>
-          {periodName[s]}</button>
-        <span className="pl-n"><b>{amount(stat.n)}</b> · {stat.games??0}경기</span>
-        <div className="pl-stack"><Stack counts={stat.counts}/></div>
-        {groupKeys.map((k,i)=><span className="pl-group-count" key={k}>
-          <GroupName k={k}/><span>{fmt(stat.counts[i])} <small>{share(stat.counts[i],stat.n)}</small></span>
-        </span>)}
-        <span className="pl-num"><small>실제 RV / 구 </small><b>{signed(stat.rv)}</b></span>
-        <span className="pl-num"><small>패턴 적중 </small>{share(stat.correct,stat.n)}</span>
-        <div className="pl-jump">{s==="ks"&&<Links x={stat} title={profile.name} open={open}/>}</div>
-      </div>;
-    })}
+    <div className="pl-compact"><table aria-label="기간별 실험 비교">
+      <thead><tr><th>일치율</th>{periods.map(k=><th key={k}><button type="button" aria-pressed={period===k} className="pl-pick" onClick={()=>setPeriod(k)}>{k==="ks"?"KS":"정규"}</button></th>)}</tr></thead>
+      <tbody>{["평가 투구","최적화","패턴","DATA","INTUITION","실제 RV / 구"].map((label,i)=><tr key={label}><th>{label}</th>{periods.map(k=>{
+        const x=profile[k];return <td key={k} data-active={period===k}>{[amount(x.n),share(x.optHits,x.n),share(x.correct,x.n),share(x.n-x.counts[3],x.n),share(x.counts[3],x.n),signed(x.rv,4)][i]}</td>
+      })}</tr>)}</tbody>
+    </table></div>
+    <div className="pl-over"><table aria-label="선수별 기간별 일치율">
+      <thead><tr><th>기간</th><th>평가 투구</th><th>최적화 일치</th><th>패턴 일치</th>
+        <th>DATA</th><th>INTUITION</th><th>실제 RV / 구</th><th>경기</th></tr></thead>
+      <tbody>{periods.map(k=>{
+        const x=profile[k];
+        return <tr key={k} data-active={period===k}>
+          <th><button type="button" aria-pressed={period===k} onClick={()=>setPeriod(k)} className="pl-pick">{periodName[k]}</button></th>
+          <td><b>{amount(x.n)}</b> · {x.games??0}경기</td>
+          <td>{share(x.optHits,x.n)}</td><td>{share(x.correct,x.n)}</td>
+          <td>{share(x.n-x.counts[3],x.n)}</td><td>{share(x.counts[3],x.n)}</td>
+          <td>{signed(x.rv,4)}</td>
+          <td>{k==="ks"?<Links x={x} title={profile.name} open={open}/>:"—"}</td>
+        </tr>;
+      })}</tbody>
+    </table></div>
     <div className="pl-head pl-note">
-      <span>실제 RV는 한 구당 득점 변화 · 낮을수록 투수 유리</span>
+      <span>DATA는 둘 중 하나 이상 일치한 공입니다. 두 모델 모두 맞힌 공은 한 번 셉니다.</span>
       <details><summary>평가 제외 {fmt(profile.reg.total-profile.reg.n+profile.ks.total-profile.ks.n)}구 · 집계 기준</summary>
         {periods.map(k=><p key={k}>{periodName[k]} 전체 {amount(profile[k].total)} · 제외 {amount(profile[k].total-profile[k].n)}
           {Object.entries(profile[k].excluded??{}).map(([why,n])=>" · "+why+" "+amount(n))}</p>)}
-        <p>두 모델과 모두 일치하면 OPTIMIZATION에 한 번만 넣습니다. 패턴 적중률은 두 모델 동시 일치도 포함합니다.</p>
+        <p>세 실험은 같은 평가 투구를 사용합니다. 최적화와 패턴은 각각의 1위를 기준으로 실제 구종과 비교합니다.</p>
         <p>KS 링크는 해당 조건의 한국시리즈 투구를 엽니다. 정규시즌은 6~10월 시간순 검증 집계만 제공합니다.</p>
         <p>20구 미만은 소표본으로 표시합니다. 정규시즌의 관측 성과는 분모 5회 미만이면 숨깁니다. 대시는 자료 부족 또는 해당 표본 없음입니다.</p>
       </details>
@@ -134,33 +167,65 @@ function Comparison({profile,period,setPeriod,open}:{profile:Profile;period:Peri
   </section>;
 }
 
+function Roster({players,role,period,active,onPlayer}:{players:Profile[];role:Role;period:Period;active:string;onPlayer:Props["onPlayer"]}) {
+  return <details className="pl-note pl-roster">
+    <summary>{roleNames[role]} {players.length}명 비교 · {periodName[period]}</summary>
+    <div className="pl-over"><table aria-label="선수별 일치율과 세 실험의 투구당 실제 RV">
+      <thead><tr><th>{roleNames[role]}</th><th>투구</th><th>최적화 일치</th><th>패턴 일치</th><th>DATA</th><th>INTUITION</th>
+        <th>최적화 일치 / 불일치</th><th>패턴 일치 / 불일치</th><th>DATA / INTUITION</th></tr></thead>
+      <tbody>{players.map(p=>{
+        const x=p[period];
+        const v=groupKeys.map(k=>signed(p.rows.find(r=>r.section==="group"&&r.label===k)?.[period].rv,4));
+        return <tr key={p.id} data-active={p.id===active}>
+          <th><button type="button" className="pl-drill" onClick={()=>onPlayer(role,p.id)}>{p.name}</button></th>
+          <td>{fmt(x.n)}</td><td>{share(x.optHits,x.n)}</td><td>{share(x.correct,x.n)}</td>
+          <td>{share(x.n-x.counts[3],x.n)}</td><td>{share(x.counts[3],x.n)}</td>
+          {[0,2,4].map(i=><td key={i}>{v[i]} / {v[i+1]}</td>)}
+        </tr>;
+      })}</tbody>
+    </table></div>
+    <p>오른쪽 세 열은 한 구당 실제 RV입니다. 선수 이름을 누르면 해당 선수의 상세 분석을 엽니다.</p>
+  </details>;
+}
+
 function Distribution({x,ks,open}:{x:Stat;ks:Stat;open:Open}) {
-  const [unit,setUnit]=useState<"count"|"share">("count");
+  const [unit,setUnit]=useState<"count"|"share"|"hit">("share");
   const fields=["actual","opt","mass","pred"] as const;
   const rows=[...(x.types??[])].sort((a,b)=>b.actual-a.actual||b.opt-a.opt);
   return <div className="pl-dist">
     <div className="pl-head">
       <h3>구종 분포</h3>
-      <Tabs label="분포 단위" items={[["count","구 수"],["share","비율"]]} current={unit} set={setUnit}/>
+      <Tabs label="분포 단위" items={[["count","구 수"],["share","비율"],["hit","적중률"]]} current={unit} set={setUnit}/>
     </div>
     <div className="pl-over">
-      <table aria-label="실제, 최적화 추천, 패턴 확률 합계와 1위 횟수 비교">
-        <thead><tr><th>구종</th><th>● 실제</th><th>모델 추천</th><th>패턴 확률합</th><th>패턴 1위</th><th>추천 − 실제</th><th>경기</th></tr></thead>
+      {unit==="hit"?<table aria-label="구종별 모델 적중률과 실제 구사 대비 일치율">
+        <thead><tr><th>구종</th><th>최적화 적중 / 1위</th><th>패턴 적중 / 1위</th><th>최적화 / 실제</th><th>패턴 / 실제</th><th>경기</th></tr></thead>
+        <tbody>{rows.map(m=><tr key={m.code}>
+          <th><Kind code={m.code}/></th>
+          <td><small>{fmt(m.optHits)}/{fmt(m.opt)}</small> <b>{pct(m.optPrecision)}</b></td>
+          <td><small>{fmt(m.predHits)}/{fmt(m.pred)}</small> <b>{pct(m.predPrecision)}</b></td>
+          <td>{pct(m.optRecall)}</td><td>{pct(m.predRecall)}</td>
+          <td>{ks.types?.some(t=>t.code===m.code)?<Links x={ks} title={pitchName(m.code)} open={open} code={m.code}/>:"—"}</td>
+        </tr>)}</tbody>
+      </table>:<table aria-label="실제, 최적화 추천, 패턴 예측 확률과 1위 횟수 비교">
+        <thead><tr><th>구종</th><th>● 실제</th><th>모델 추천</th><th>{unit==="count"?"패턴 확률합":"패턴 평균 확률"}</th><th>패턴 1위</th><th>추천 − 실제</th><th>경기</th></tr></thead>
         <tbody>{rows.map(m=>{
           const diff=m.opt-m.actual;
           const hasKS=ks.types?.some(t=>t.code===m.code);
           return <tr key={m.code}><th><Kind code={m.code}/></th>
             {fields.map(key=><td className={key==="actual"?"pl-actual":""} key={key}>
               <span className="pl-track"><i style={{background:pitchColor(m.code),width:Math.min(100,100*m[key]/x.n)+"%"}}/></span>
-              {unit==="count"?fmt(m[key],key==="mass"?1:0):share(m[key],x.n)}
+              {unit==="count"?fmt(m[key],key==="mass"?1:0):key==="mass"?pct(m.meanProb):share(m[key],x.n)}
             </td>)}
             <td><strong className="pl-difference">{unit==="count"?signed(diff,0):pp(100*diff/x.n)}</strong></td>
             <td>{hasKS?<Links x={ks} title={pitchName(m.code)} open={open} code={m.code}/>:"—"}</td>
           </tr>;
         })}</tbody>
-      </table>
+      </table>}
     </div>
-    <p className="pl-note">막대는 0~100% 공통 축입니다. 확률합은 각 구종의 선택 확률을 누적한 예상 구 수입니다.</p>
+    <p className="pl-note">{unit==="hit"?"적중률은 해당 구종을 1위로 지목한 공 중 실제로 던진 비율입니다. 뒤 두 열은 같은 적중 수를 실제 구사 수로 나눕니다.":
+      unit==="share"?"평균 확률은 해당 구종에 부여한 확률합을 전체 평가 투구로 나눈 값입니다. 막대는 0~100%입니다.":
+      "막대는 0~100%입니다. 확률합은 각 공의 예측 확률을 더한 예상 구 수입니다."}</p>
   </div>;
 }
 
@@ -207,34 +272,65 @@ function Batter({profile,period,open}:{profile:Profile;period:Period;open:Open})
 }
 
 function Results({profile,period,open,role}:{profile:Profile;period:Period;open:Open;role:Role}) {
-  const [metric,set]=useState<"rv"|"pitch"|"pa">("rv");
-  const batter=role==="batter";
-  return <div>
-    <div className="pl-head">
-      <h3>{batter?"상대 투수의 선택과 결과":"선택별 실제 성과"}</h3>
-      <Tabs label="성과 기준" items={[["rv","RV"],["pitch","투구"],["pa","종료구"]]} current={metric} set={set}/>
-    </div>
-    <div className="pl-over"><table aria-label="선택 분류에 따른 관측 결과">
-      <thead><tr><th>분류</th><th>투구</th>
-        {metric==="rv"?<><th>실제 RV</th><th>{batter?"평균 선택 확률":"예상 RV"}</th><th>95% 구간</th></>:
-          metric==="pitch"?<><th>헛스윙</th><th>스트라이크</th><th>볼</th></>:
-            <><th>종료구</th><th>삼진</th><th>볼넷</th></>}<th>경기</th></tr></thead>
-      <tbody>{groupKeys.map(k=>{
-        const pair=profile.rows.find(r=>r.section==="group"&&r.label===k);
+  const [metric,set]=useState<"rv"|"pitch"|"pa"|"model">("rv");
+  const pool=profile[period];
+  const scale=Math.max(.001,...profile.rows.filter(r=>r.section==="group"||r.section==="cross")
+    .flatMap(r=>periods.map(k=>Math.abs(r[k].rv??0))));
+  const render=(section:"group"|"cross",keys:readonly View[])=>(
+    <div className="pl-over"><table aria-label={section==="group"?"세 실험의 관측 성과":"네 교차 영역 성과"}>
+      <thead><tr><th>{section==="group"?"비교 집단":"선택 구성"}</th><th>투구</th><th>비율</th>
+        {metric==="rv"?<><th>실제 RV / 구</th><th>95% 구간</th><th>실제 / 100구</th><th>예상 / 구</th><th>잔차 / 구</th></>:
+          metric==="pitch"?<><th>헛스윙 / 투구</th><th>헛스윙 / 스윙</th><th>스트라이크</th><th>볼</th><th>인플레이</th></>:
+          metric==="model"?<><th>예상 RV 순위</th><th>ΔRV</th><th>패턴 확률</th><th>확률 격차</th><th>패턴 순위</th><th>Surprise</th></>:
+          <><th>종료 / 타수</th><th>타율</th><th>출루율</th><th>장타율</th><th>OPS</th><th>삼진</th><th>볼넷</th></>}
+        <th>경기</th></tr></thead>
+      <tbody>{keys.map((k,i)=>{
+        const pair=profile.rows.find(r=>r.section===section&&r.label===k);
         const x=pair?.[period];
-        return <tr key={k}>
-          <th><GroupName k={k}/></th><td>{fmt(x?.n??0)}</td>
-          {metric==="rv"?<><td><b>{signed(x?.rv)}</b></td><td>{batter?pct(x?.pattern):signed(x?.expected)}</td>
-            <td>{x?.ci?x.ci.map(v=>signed(v,3)).join(" ~ "):"—"}</td></>:
-            metric==="pitch"?<><td>{pct(x?.whiff)}</td><td>{pct(x?.strike)}</td><td>{pct(x?.ball)}</td></>:
-            <><td>{fmt(x?.pa)}</td><td>{fmt(x?.k)}</td><td>{fmt(x?.bb)}</td></>}
-          <td>{pair?<Links x={pair.ks} title={labels[k]} open={open}/>:"—"}</td>
+        const rv=x?.rv;
+        return <tr key={k} className={section==="group"&&i%2===0?"pl-pair-first":""}>
+          <th><GroupName k={k}/></th>
+          <td>{fmt(x?.n??0)}</td><td>{share(x?.n,pool.n)}</td>
+          {metric==="rv"?<>
+            <td><span className="pl-rv-cell">
+              <span aria-hidden="true" className="pl-rv-track">
+                {rv!=null&&<i style={{left:50+Math.min(0,50*rv/scale)+"%",width:Math.abs(50*rv/scale)+"%"}}/>}
+              </span><b>{signed(rv,4)}</b></span></td>
+            <td>{x?.ci?x.ci.map(v=>signed(v,4)).join(" ~ "):"—"}</td>
+            <td>{signed(x?.rv100)}</td><td>{signed(x?.expected,4)}</td><td>{signed(x?.residual,4)}</td></>:
+            metric==="pitch"?<><td>{pct(x?.whiff)}</td><td>{pct(x?.miss)}</td><td>{pct(x?.strike)}</td>
+              <td>{pct(x?.ball)}</td><td>{pct(x?.inplayRate)}</td></>:
+            metric==="model"?<><td>{fmt(x?.meanRank,2)}</td><td>{signed(x?.meanGap,4)}</td>
+              <td>{pct(x?.pattern)}</td><td>{x?.probGap==null?"—":fmt(x.probGap*100,2)+"%p"}</td>
+              <td>{fmt(x?.patternRank,2)}</td><td>{fmt(x?.surprise,3)}</td></>:
+            <><td>{fmt(x?.pa)} / {fmt(x?.ab)}</td><td>{fmt(x?.avg,3)}</td><td>{fmt(x?.obp,3)}</td>
+              <td>{fmt(x?.slg,3)}</td><td>{fmt(x?.ops,3)}</td><td>{pct(x?.kRate)}</td><td>{pct(x?.bbRate)}</td></>}
+          <td>{pair?<Links x={pair.ks} title={names[k]} open={open}/>:"—"}</td>
         </tr>;
       })}</tbody>
     </table></div>
-    <p className="pl-note">{metric==="rv"?"한 구당 RV · 실제 평균의 경기 단위 95% 근사 구간. 한 경기만 있으면 생략합니다.":
-      metric==="pitch"?"모든 비율은 투구당입니다.":"타석을 끝낸 공의 선택 분류별 건수입니다. 비투구 사건은 제외했습니다."}</p>
-  </div>;
+  );
+  return <section className="pl-result">
+    <div className="pl-head">
+      <h3>{role==="batter"?"상대 투수의 선택과 타격 결과":"세 실험의 관측 성과"}</h3>
+      <Tabs label="성과 기준" items={[["rv","RV"],["pitch","투구"],["pa","종료구"],["model","순위와 확률"]]}
+        current={metric} set={set}/>
+    </div>
+    {render("group",groupKeys)}
+    <p className="pl-note">{metric==="rv"?
+      "공격팀 득점 변화 · "+(role==="batter"?"높을수록 타자 유리":"낮을수록 투수 유리")+" · 막대 중앙은 0, 양 끝은 ±"+fmt(scale,4)+"점입니다. 95% 경기 군집 구간은 두 경기 이상일 때만 표시합니다.":
+      metric==="pitch"?"스윙당 헛스윙 외에는 각 행의 전체 투구가 분모입니다.":
+      metric==="model"?"실제 구종의 평균값입니다. ΔRV는 실제 구종과 추천 1위의 예상 RV 차이입니다. 확률 격차는 패턴 1위 확률에서 실제 구종 확률을 뺀 값이고, Surprise는 실제 구종 확률의 음의 밑 2 로그입니다.":
+      "타석을 끝낸 공을 기준으로 집계했습니다. 타율·장타율은 타수, 삼진·볼넷은 종료구 대비 비율입니다."}</p>
+    <details className="pl-note"><summary>두 모델의 선택 교차</summary>
+      <div className="pl-cross">
+        <CrossStack counts={pool.counts}/>
+        {crossKeys.map((k,i)=><span key={k}><GroupName k={k}/> {share(pool.counts[i],pool.n)}</span>)}
+      </div>
+      <p>두 모델이 같은 구종을 지목한 비율 {share(pool.consensus,pool.n)} · 양쪽이 실제 구종을 맞힌 비율 {share(pool.counts[1],pool.n)}</p>
+      {render("cross",crossKeys)}
+    </details>
+  </section>;
 }
 
 function frequent(x:Stat,k:"actual"|"opt"|"pred") {
@@ -250,9 +346,9 @@ function Breakdown({profile,period,role,open,onPlayer}:{
 }) {
   const batter=role==="batter", catcher=role==="catcher";
   const options:[Section,string][] = [];
-  if (batter)options.push(["exposure","반복 노출"],["prob","예측 가능성"]);
+  if (batter)options.push(["exposure","반복 노출"]);
   if (catcher||batter)options.push(["pair",catcher?"배터리":"상대 투수"]);
-  options.push(["context","상황"],["count","볼카운트"]);
+  options.push(["context","상황"],["count","볼카운트"],["prob","예측 확률"]);
   if (role==="pitcher")options.push(["pair","포수"]);
   if(period==="ks")options.push(["game","경기"]);
   const [tab,select]=useState<Section>(options[0][0]);
@@ -278,10 +374,10 @@ function Breakdown({profile,period,role,open,onPlayer}:{
     </div>
     <div className="pl-over"><table aria-label={heading+"별 투구 상세"}>
       <thead><tr><th>{current==="prob"?"실제 구종의 확률":heading}</th><th>투구</th>
-        <th><span className="pl-compact-key">{groupKeys.map(k=><span key={k}><i className={"seg-"+k}/>{k}</span>)}</span></th>
+        <th><span className="pl-compact-key">{crossKeys.map(k=><GroupName key={k} k={k}/>)}</span></th>
         {batter?<><th>스윙</th><th>헛스윙</th><th>컨택</th><th>안타</th></>:
           <><th>실제 최다</th><th>추천 최다</th><th>패턴 1위 최다</th></>}
-        <th>평균 확률</th><th>패턴 적중</th>{catcher&&<th>포수 포함 변화</th>}<th>실제 RV / 구</th><th>경기</th>
+        <th>평균 확률</th><th>최적화 일치</th><th>패턴 일치</th><th>DATA</th>{catcher&&<th>포수 포함 변화</th>}<th>실제 RV / 구</th><th>경기</th>
       </tr></thead>
       <tbody>{rows.map(row=>{
         const x=row[period];
@@ -290,10 +386,10 @@ function Breakdown({profile,period,role,open,onPlayer}:{
             <button className="pl-drill" type="button" aria-expanded={row===active}
               onClick={()=>set(row===active?null:row)}>{row.label}<ListFilter size={14}/></button>}</th>
           <td>{fmt(x.n)}</td>
-          <td><div className="pl-mini-stack"><Stack counts={x.counts}/><small>{x.counts.map(n=>fmt(n)).join(" · ")}</small></div></td>
+          <td><div className="pl-mini-stack"><CrossStack counts={x.counts}/><small>{x.counts.map(n=>fmt(n)).join(" · ")}</small></div></td>
           {batter?<><td>{pct(x.swing)}</td><td>{pct(x.whiff)}</td><td>{pct(x.contact)}</td><td>{fmt(x.hits)}</td></>:
             <><td>{frequent(x,"actual")}</td><td>{frequent(x,"opt")}</td><td>{frequent(x,"pred")}</td></>}
-          <td>{pct(x.pattern)}</td><td>{share(x.correct,x.n)}</td>
+          <td>{pct(x.pattern)}</td><td>{share(x.optHits,x.n)}</td><td>{share(x.correct,x.n)}</td><td>{share(x.n-x.counts[3],x.n)}</td>
           {catcher&&<td>{pp(change(x.withC,x.noC))}</td>}
           <td>{signed(x.rv)}</td><td><Links x={row.ks} title={row.label} open={open}/></td>
         </tr>;
@@ -358,14 +454,16 @@ export function PlayerLab({data,role,player,onPlayer,onPitch}:Props) {
         <Links x={profile.ks} title={profile.name} open={open}/>
       </div>
       {!stat.n?<p className="pl-note">이 기간에는 평가 가능한 투구가 없습니다.</p>:<>
-        <div className="pl-columns">
+        <Results profile={profile} period={period} open={open} role={role}/>
+      </>}
+      <Roster players={players} role={role} period={period} active={profile.id} onPlayer={onPlayer}/>
+      {!!stat.n&&<>
+        <div className={role==="pitcher"?"pl-arsenal":"pl-columns"}>
           <Distribution x={stat} ks={profile.ks} open={open}/>
           {role==="catcher"?<Catcher x={stat} ks={profile.ks} open={open}/>:role==="batter"?
-            <Batter profile={profile} period={period} open={open}/>:
-            <Results profile={profile} period={period} open={open} role={role}/>}
+            <Batter profile={profile} period={period} open={open}/>:null}
         </div>
         <Breakdown profile={profile} period={period} role={role} open={open} onPlayer={onPlayer}/>
-        {role!=="pitcher"&&<div className="pl-more"><Results profile={profile} period={period} open={open} role={role}/></div>}
       </>}
     </div>
     {links&&<PitchList state={links} pitches={data.pitches} onPitch={onPitch} close={()=>open(null)}/>}

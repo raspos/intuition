@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>투수별 구종 추천 집중도 · INTUITION LAB</title>
+<style>
+:root{--ink:#122442;--muted:#485c77;--blue:#204fcc;--line:#d9e2ef;--wash:#eef3fb;--paper:#fff;--teal:#08695e;--amber:#944412}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:var(--ink);font:16px/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.02em;word-break:keep-all;font-variant-numeric:tabular-nums}
+header{background:#102440;color:#fff}
+.wrap,main{width:min(1220px,94%);margin:auto}
+.wrap,.row,.fields,.stat,.sortline,.branch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wrap,.row,.sortline{justify-content:space-between}
+.wrap{min-height:58px;padding:10px 0;color:#dce9ff;font-size:.9rem}
+.brand{color:#fff;font-weight:850;letter-spacing:.09em;display:inline-flex;align-items:center;gap:12px}
+.brand:before{content:"";height:13px;width:13px;margin-left:4px;transform:rotate(45deg);border:3px solid #8ab1ff;border-bottom-color:white;border-right-color:white}
+main{padding:28px 0 56px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.55rem,3vw,2.15rem);font-weight:820;letter-spacing:-.045em;line-height:1.25}
+h2{font-size:1.3rem;letter-spacing:-.04em}
+h3{font-size:1.04rem}
+p,small,label,.caption,summary{color:var(--muted);font-size:.885rem}
+p{margin-top:6px}
+section,details{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-top:18px;padding:clamp(16px,2vw,26px)}
+button,input,select{font:inherit;letter-spacing:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+button,input,select{font-size:.91rem;font-weight:600;border-radius:7px;padding:8px 11px;border:1px solid #b7c7de;min-height:40px;background:white;max-width:100%}
+button:hover,select:hover{border-color:var(--blue);color:var(--blue)}
+:focus-visible{outline:3px solid #3469ef;outline-offset:2px}
+label{display:inline-flex;align-items:center;gap:7px;font-weight:650}
+label :is(input,select){color:var(--ink)}
+input[type=number]{width:6.6rem}
+input[type=search]{width:10rem}
+#player{max-width:min(16rem,55vw)}
+#pick{font-size:1.35rem;letter-spacing:-.045em}
+.stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0 24px;padding:15px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.stat>div{padding-left:18px;border-left:1px solid var(--line)}
+.stat>div:first-child{padding-left:0;border:0}
+.stat b{display:block;font-size:clamp(1.35rem,2vw,1.85rem);line-height:1.35;letter-spacing:-.04em}
+.stat .unit{font-size:.75em}
+.blue{color:var(--blue)}
+.charts{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:28px}
+.charts>div+div{padding-left:28px;border-left:1px solid var(--line)}
+.charts .caption{margin:4px 0 14px}
+.stage,.factor{display:grid;align-items:center;gap:10px;grid-template-columns:9.9rem 1fr 4.1rem 4rem;font-size:.875rem;min-height:35px}
+.stage>span,.factor>b,.stage>b{text-align:right}
+.stage>span{font-size:.81rem;color:var(--muted)}
+.stage>b,.factor>b{white-space:nowrap}
+.stage>div:first-child,.factor>div:first-child{font-weight:600}
+.track{position:relative;background:#e9eff8;height:13px;border-radius:2px}
+.track i{position:absolute;height:100%;background:#8096b9;border-radius:2px}
+.track:after{content:"";position:absolute;top:-4px;bottom:-4px;left:var(--base,50%);border-left:1px dashed #122442}
+.observed i{background:var(--ink)}
+.final i{background:var(--blue)}
+.stage strong,.factor strong{display:inline-block;margin-right:7px;font-size:.77rem;letter-spacing:.015em;color:var(--muted)}
+.stage strong{min-width:2.65rem}
+.stage.alt>div:first-child{border-left:2px solid #b9c8df;padding-left:9px}
+.stage.alt strong{min-width:1.96rem}
+.factor{grid-template-columns:8.35rem 1fr 5rem;min-height:40px}
+.factor .track:after{border-left-style:solid}
+.factor i{background:var(--teal)}
+.factor .negative{background:#b35e29}
+.pos{color:var(--teal)}.neg{color:var(--amber)}
+.total{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:13px 0 2px;margin-top:6px;font-weight:750;font-size:.93rem}
+#meaning{background:var(--wash);border-left:3px solid var(--blue);padding:13px 15px;color:var(--ink);margin-top:18px;font-size:.925rem}
+#meaning em{font-style:normal;font-weight:750}
+summary{font-weight:700;color:var(--ink)}
+details{padding-block:14px}
+details p{max-width:95ch;margin-top:10px}
+details b{color:var(--ink)}
+.sortline{margin:17px 0 12px}
+.sortline .fields{gap:12px}
+.sortline button,.fields button{font-size:.84rem}
+#hits{font-size:.85rem;color:var(--muted)}
+.ranking{max-height:min(68vh,720px);overflow:auto;scrollbar-width:thin;border-block:1px solid var(--line)}
+table{border-spacing:0;border-collapse:separate;width:100%;text-align:right;font-size:.9rem;white-space:nowrap}
+th,td{padding:11px 12px;border-bottom:1px solid var(--line)}
+thead th{position:sticky;top:0;background:var(--wash);z-index:2;padding:0;font-size:.855rem}
+thead button{font-size:inherit;font-weight:700;background:none;border:0;width:100%;text-align:inherit;min-height:46px}
+th[aria-sort=ascending],th[aria-sort=descending]{color:var(--blue)}
+thead button:focus-visible{outline-offset:-3px}
+tr>*:nth-child(2),tr>*:nth-child(3),tr>*:nth-child(4){text-align:left}
+tr>*:first-child{color:var(--muted);width:3em}
+tbody tr{cursor:pointer}
+tbody tr:hover>*{background:#f0f5fd}
+tbody tr.selected>*{background:#e5eeff}
+tbody tr.selected>*:first-child{box-shadow:inset 3px 0 var(--blue)}
+td button{padding:0;min-height:0;border:0;color:var(--blue);background:transparent;font-weight:750}
+td button:hover{text-decoration:underline}
+.spark{position:relative;display:inline-block;width:clamp(36px,5.5vw,75px);height:8px;vertical-align:middle;margin-right:9px;background:#d9e3f4}
+.spark i{position:absolute;top:0;left:0;height:100%;background:var(--blue)}
+td:nth-child(9){font-weight:750}
+td.empty{text-align:center!important;padding:30px}
+#detail{scroll-margin-top:12px}
+#back{display:none}
+#back.active{display:inline-block}
+@media(max-width:960px){
+  .charts{grid-template-columns:1fr;gap:21px}
+  .charts>div+div{border-left:0;border-top:1px solid var(--line);padding:18px 0 0}
+  .factor{grid-template-columns:9.9rem 1fr 5.5rem}
+  .spark{display:none}
+}
+@media(max-width:700px){
+  .wrap,main{width:94%}
+  .wrap{gap:5px;font-size:.8rem}
+  main{padding-top:20px}
+  section,details{padding:14px;border-radius:10px}
+  .stat{grid-template-columns:1fr 1fr;gap:14px 0;margin:15px 0}
+  .stat>div:nth-child(3){padding:0;border:0}
+  .stat>div:nth-child(even){padding-left:12px}
+  .stat b{font-size:1.28rem}
+  .stat small{font-size:.79rem;display:block}
+  .fields,.sortline .fields{gap:8px 12px}
+  label{font-size:.805rem}
+  .fields select,.fields input{padding:7px;font-size:.875rem}
+  .stage,.factor{gap:6px;font-size:.785rem}
+  .stage{grid-template-columns:7.9rem 1fr 3.2rem 2.6rem}
+  .factor{grid-template-columns:7.45rem 1fr 4.45rem}
+  .stage>span,.stage strong,.factor strong{font-size:.72rem}
+  .stage strong{min-width:2.23rem;margin-right:3px}
+  .stage.alt strong{min-width:1.55rem}
+  .track{height:10px}
+  .ranking table{font-size:.84rem}
+  th,td,thead button{padding:10px 8px}
+  tr>*:nth-child(2){position:sticky;left:0}
+  tbody td:nth-child(2){background:white}
+  thead th:nth-child(2){z-index:3}
+  tbody tr.selected td:nth-child(2){background:#e5eeff}
+  .ranking{max-height:63vh}
+}
+@media(max-width:390px){
+  .stage{grid-template-columns:7rem 1fr 3.1rem}
+  .stage>span{display:none}
+  .stage strong{min-width:0}
+  .stage.alt>div:first-child{padding-left:4px}
+  .stage.alt strong{min-width:0}
+  .stat b{font-size:1.13rem}
+}
+@media print{
+  body{background:white}
+  .ranking{max-height:none;overflow:visible}
+  .wrap,main{width:100%}
+  header,.fields,#back{display:none!important}
+  section{padding:10px}
+  table{font-size:9pt}
+  th,td,thead button{padding:4px}
+  .spark{display:none}
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">INTUITION LAB</div><div>2026 KBO 정규시즌 · 6~10월 · 455경기</div></div></header>
+<main>
+  <h1>어떤 구종에 추천이 몰렸나?</h1>
+  <p id="intro"></p>
+  <section id="detail">
+    <div class="row">
+      <h2 id="pick" tabindex="-1"></h2>
+      <div class="fields">
+        <label>투수<select id="player"></select></label>
+        <label>구종<select id="code"></select></label>
+        <button type="button" id="back">순위표로 돌아가기</button>
+      </div>
+    </div>
+    <div class="stat" id="stats" aria-live="polite"></div>
+    <div class="charts">
+      <div>
+        <h3>규칙별 1순위 추천 비중</h3>
+        <div class="caption">막대는 0~100% 기준입니다. 점선은 실제 구사율입니다.</div>
+        <div id="stages"></div>
+        <p>GEN과 GEP는 GE에 각각 한 가지 규칙만 추가해 비교한 두 경우입니다.</p>
+      </div>
+      <div>
+        <h3>원시 추천에서 최종 추천까지</h3>
+        <div class="caption">규칙당 평균 변화량(%p) · 왼쪽은 감소, 오른쪽은 증가</div>
+        <div id="factors"></div>
+        <div class="total"><span>최종 − 원시</span><span id="net"></span></div>
+        <p>네 규칙을 적용하는 24가지 순서에서 각 규칙을 넣을 때마다 달라진 추천 비중을 평균했습니다.</p>
+      </div>
+    </div>
+    <p id="meaning"></p>
+  </section>
+  <details>
+    <summary>계산 기준과 해석 범위</summary>
+    <p><b>시간순 검증</b>　평가 월 이전 기록으로 학습하고 이후 투구를 평가했습니다. 실제 구사율과 모든 추천 비중의 분모는 해당 투수의 평가 가능 투구 수입니다. 한 투구에서 각 규칙 조합의 1위 구종만 한 번씩 셉니다.</p>
+    <p><b>원시 추천</b>　각 투구의 후보별 예상 실점 가치(RV)를 고정하고 가장 낮은 구종을 택했습니다. 최종 추천에는 다음 네 규칙을 모두 반영합니다.</p>
+    <p><b>G</b>　구사 근거가 부족한 후보를 제한하되 전부 제한되면 모두 복원합니다.<br>
+    <b>E</b>　예측의 표준오차 절반을 점수에 더합니다.<br>
+    <b>N</b>　투수의 과거 구종 표본이 적을수록 점수에 불이익을 줍니다.<br>
+    <b>P</b>　상황별 구사 확률이 낮을수록 점수에 불이익을 줍니다.</p>
+    <p><b>격차와 기여도</b>　최종 추천율과 실제 구사율의 격차에는 원시 추천에서 이미 나타난 차이도 포함됩니다. 각 규칙의 평균 기여도를 모두 더하면 최종 추천율과 원시 추천율의 차이가 됩니다. 반올림으로 표시된 합계에는 차이가 생길 수 있습니다.</p>
+    <p><b>해석 주의</b>　구종이 1위에 오른 횟수는 그 구종의 구사 권장량이나 효과 크기를 의미하지 않습니다. 실제 던지지 않은 구종의 결과를 관측할 수 없어 추천 집중만으로 과대평가나 전략의 우열을 판단할 수 없습니다.</p>
+  </details>
+  <section id="list">
+    <h2>투수별 최다 추천 구종</h2>
+    <p>선수마다 최종 1위 횟수가 가장 많은 구종을 표시합니다. 공동 최다 구종은 모두 포함합니다. 열 제목으로 정렬하고 행을 선택해 규칙별 차이를 확인하세요.</p>
+    <div class="sortline">
+      <div class="fields">
+        <label>최소 투구 수<input id="minimum" type="number" inputmode="numeric" min="0" step="1" value="500"></label>
+        <label>구단<select id="team"></select></label>
+        <label>검색<input type="search" id="find" placeholder="투수 · 구종"></label>
+        <button id="reset" type="button">초기화</button>
+      </div>
+      <span id="hits" role="status"></span>
+    </div>
+    <div class="ranking" tabindex="0" role="region" aria-label="투수별 최다 추천 구종 순위표">
+      <table>
+        <thead><tr id="columns"></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p>격차는 최종 추천율에서 실제 구사율을 뺀 값입니다. 양수면 실제보다 더 자주 추천한 구종입니다.</p>
+  </section>
+</main>
+<script>
+"use strict";
+const data=__PAYLOAD__;
+const $=id=>document.getElementById(id);
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const count=n=>Number.isFinite(n)?n.toLocaleString("ko-KR"):"—";
+const fixed=(n,d)=>Number.isFinite(n)?n.toFixed(d):"—";
+const rate=v=>Number.isFinite(v)?fixed(v,1)+"%":"—";
+const change=v=>Number.isFinite(v)?(v>=.005?"+":"")+fixed(Math.abs(v)<.005?0:v,2)+"%p":"—";
+const label=code=>data.labels[code]||code;
+const option=(v,k)=>'<option value="'+safe(v)+'">'+safe(k)+'</option>';
+const roster=data.players.filter(p=>p.n>0&&p.types.length).sort((a,b)=>a.name.localeCompare(b.name,"ko")||b.n-a.n);
+const percentage=(p,t,key)=>Number.isFinite(t[key])?100*t[key]/p.n:null;
+const best=p=>p.types.filter(t=>t.GENP===Math.max(...p.types.map(x=>x.GENP)));
+const sortKeys=[["","순서"],["name","투수"],["team","구단"],["type","구종"],["n","투구 수"],["games","경기"],["actual","실제율"],["raw","원시 추천율"],["final","최종 추천율"],["gap","격차 (%p)"]];
+const numeric=new Set(["games","n","actual","raw","final","gap"]);
+const boards=roster.flatMap(p=>best(p).map(t=>{
+  const actual=percentage(p,t,"actual"),raw=percentage(p,t,"raw"),final=percentage(p,t,"GENP");
+  return {id:String(p.id),name:p.name,team:p.team||"—",type:label(t.code),code:t.code,n:p.n,games:p.games,actual,raw,final,gap:final-actual};
+}));
+let key="final",direction=-1,lastButton=null;
+const selected=()=>roster.find(p=>String(p.id)===$("player").value);
+const detailFields=[["actual","","실제 구사"],["raw","","원시 추천"],["G","G","구사 제한"],["GE","GE","불확실성 추가"],["GEN","GEN","표본만 추가"],["GEP","GEP","확률만 추가"],["GENP","GENP","최종 추천"]];
+const rules=[["g","구사 제한"],["e","예측 불확실성"],["n","구종 표본 수"],["p","조건부 확률"]];
+function selectPlayer(id,code){
+  $("player").value=String(id);
+  const p=selected();
+  if(!p)return;
+  $("code").innerHTML=[...p.types].sort((a,b)=>b.GENP-a.GENP||b.actual-a.actual).map(t=>option(t.code,label(t.code))).join("");
+  if(p.types.some(t=>t.code===code)) $("code").value=code;
+  update();
+}
+function update(){
+  const p=selected();
+  if(!p)return;
+  const t=p.types.find(x=>x.code===$("code").value);
+  if(!t)return;
+  const val=k=>percentage(p,t,k);
+  const actual=val("actual"),raw=val("raw"),final=val("GENP");
+  const gap=final-actual,net=final-raw;
+  $("pick").textContent=p.name+" · "+label(t.code);
+  const stats=[["평가 투구",count(p.n)+"구",(p.team||"—")+" · "+count(p.games)+"경기"],["실제 구사율",rate(actual),count(t.actual)+"구"],["최종 추천율",rate(final),count(t.GENP)+"회 1위"],["최종 − 실제",change(gap),"원시 − 실제 "+change(raw-actual)]];
+  $("stats").innerHTML=stats.map(([k,v,d],i)=>'<div><small>'+safe(k)+'</small><b class="'+(i===2?"blue":"")+'">'+safe(v)+'</b><small>'+safe(d)+'</small></div>').join("");
+  $("stages").innerHTML=detailFields.map(([field,k,name])=>{
+    const v=val(field),kind=field==="actual"?"observed":field==="GENP"?"final blue":["GEN","GEP"].includes(field)?"alt":"";
+    return '<div class="stage '+kind+'"><div>'+(k?'<strong>'+k+'</strong>':"")+name+'</div><div class="track" aria-hidden="true" style="--base:'+actual+'%"><i style="width:'+v+'%"></i></div><b>'+rate(v)+'</b><span>'+count(t[field])+'</span></div>';
+  }).join("");
+  const bound=Math.max(.01,...rules.map(([k])=>Math.abs(t[k]||0)));
+  $("factors").innerHTML=rules.map(([k,s])=>{
+    const v=t[k],len=Math.abs(v||0)/bound*50;
+    return '<div class="factor"><div><strong>'+k.toUpperCase()+'</strong>'+s+'</div><div class="track" aria-hidden="true"><i class="'+(v<0?"negative":"")+'" style="left:'+(v<0?50-len:50)+'%;width:'+len+'%"></i></div><b class="'+(v<0?"neg":v>0?"pos":"")+'">'+change(v)+'</b></div>';
+  }).join("");
+  $("net").textContent=change(net);
+  const sense=Math.abs(net)<.005?"바뀌지 않았습니다":Math.abs(gap)<Math.abs(raw-actual)?"좁아졌습니다":Math.abs(gap)>Math.abs(raw-actual)?"커졌습니다":"같습니다";
+  $("meaning").innerHTML='실제 구사율과의 격차는 <em>원시 '+change(raw-actual)+' → 최종 '+change(gap)+'</em>로, 절대 차이가 '+sense+'. 추천이 한 구종에 집중된 정도만으로 성과의 우열을 판단할 수 없습니다.';
+  highlight();
+}
+function highlight(){
+  for(const tr of $("rows").querySelectorAll("tr[data-id]"))tr.classList.toggle("selected",tr.dataset.id===$("player").value&&tr.dataset.code===$("code").value);
+}
+function rank(){
+  const min=Math.max(0,Number($("minimum").value)||0),team=$("team").value,term=$("find").value.trim().toLowerCase();
+  const list=boards.filter(r=>r.n>=min&&(!team||r.team===team)&&[r.name,r.type,r.code].some(x=>x.toLowerCase().includes(term)));
+  list.sort((a,b)=>{
+    const delta=numeric.has(key)?a[key]-b[key]:String(a[key]).localeCompare(String(b[key]),"ko");
+    return direction*delta||b.n-a.n||a.name.localeCompare(b.name,"ko")||a.code.localeCompare(b.code);
+  });
+  $("hits").textContent=count(new Set(list.map(r=>r.id)).size)+"명 · "+count(list.length)+"행";
+  for(const th of $("columns").querySelectorAll("th[data-key]")){
+    const on=th.dataset.key===key;
+    th.setAttribute("aria-sort",on?direction>0?"ascending":"descending":"none");
+    th.querySelector("span").textContent=on?direction>0?" ↑":" ↓":" ↕";
+  }
+  $("rows").innerHTML=list.map((r,i)=>'<tr data-id="'+safe(r.id)+'" data-code="'+safe(r.code)+'"><td>'+(i+1)+'</td><td><button type="button" aria-label="'+safe(r.name+" "+r.type+" 상세 보기")+'">'+safe(r.name)+'</button></td><td>'+safe(r.team)+'</td><td>'+safe(r.type)+'</td><td>'+count(r.n)+'</td><td>'+count(r.games)+'</td><td>'+rate(r.actual)+'</td><td>'+rate(r.raw)+'</td><td><span aria-hidden="true" class="spark"><i style="width:'+r.final+'%"></i></span>'+rate(r.final)+'</td><td>'+change(r.gap)+'</td></tr>').join("")||'<tr><td class="empty" colspan="10">조건에 맞는 투수가 없습니다. 최소 투구 수나 검색어를 조정하세요.</td></tr>';
+  highlight();
+}
+$("columns").innerHTML=sortKeys.map(([k,title])=>k?'<th scope="col" data-key="'+k+'"><button type="button">'+title+'<span aria-hidden="true"></span></button></th>':'<th scope="col">'+title+'</th>').join("");
+$("columns").addEventListener("click",e=>{
+  const th=e.target.closest("th[data-key]");if(!th)return;
+  const k=th.dataset.key;
+  direction=k===key?-direction:numeric.has(k)?-1:1;
+  key=k;rank();
+});
+$("rows").addEventListener("click",e=>{
+  const tr=e.target.closest("tr[data-id]");if(!tr)return;
+  lastButton=tr.querySelector("button");
+  $("back").classList.add("active");
+  selectPlayer(tr.dataset.id,tr.dataset.code);
+  $("pick").focus({preventScroll:true});
+  $("detail").scrollIntoView({block:"start"});
+});
+$("back").addEventListener("click",()=>{
+  if(lastButton&&lastButton.isConnected){lastButton.focus({preventScroll:true});lastButton.scrollIntoView({block:"center"});}
+  else $("list").scrollIntoView({block:"start"});
+});
+$("player").addEventListener("change",()=>selectPlayer($("player").value));
+$("code").addEventListener("change",update);
+for(const id of ["minimum","find","team"])$(id).addEventListener("input",rank);
+$("reset").addEventListener("click",()=>{
+  $("minimum").value="500";$("team").value="";$("find").value="";key="final";direction=-1;rank();
+});
+$("intro").textContent="시간순 검증에서 평가한 "+count(roster.reduce((sum,p)=>sum+p.n,0))+"구를 기준으로 실제 구사율과 모델의 1순위 추천율을 비교합니다.";
+$("team").innerHTML=option("","전체")+[...new Set(boards.map(r=>r.team))].sort().map(t=>option(t,t)).join("");
+$("player").innerHTML=roster.map(p=>option(p.id,p.name+" · "+(p.team||"—")+" · "+count(p.n)+"구")).join("");
+const initial=roster.find(p=>String(p.id)==="64001"&&p.name==="고영표")||roster.find(p=>p.name==="고영표")||roster[0];
+if(initial)selectPlayer(initial.id,"CH");
+rank();
+</script>
+</body>
+</html>

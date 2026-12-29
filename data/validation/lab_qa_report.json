@@ -1,6 +1,6 @@
 {
-  "passed": 71,
-  "total": 71,
+  "passed": 80,
+  "total": 80,
   "results": [
     {
       "check": "01_ks_pitches_count",
@@ -105,7 +105,7 @@
     {
       "check": "21_strict_static_and_dist",
       "status": "PASS",
-      "detail": "JSON files=27, public / dist / HTTP"
+      "detail": "JSON files=33, public / dist / HTTP"
     },
     {
       "check": "22_game_all_pitches_and_candidates",
@@ -356,6 +356,51 @@
       "check": "71_triad_player_links",
       "status": "PASS",
       "detail": "pitcher, catcher and batter keys, all KS links and season splits"
+    },
+    {
+      "check": "72_v72_static",
+      "status": "PASS",
+      "detail": "strict public and built v7.2 JSON"
+    },
+    {
+      "check": "73_v72_partitions",
+      "status": "PASS",
+      "detail": "O/NO, P/NP, D/I, four cells and v7.0/v7.1 archives"
+    },
+    {
+      "check": "74_v72_outcomes",
+      "status": "PASS",
+      "detail": "30 groups, RV, swings, balls, strikes, terminal PA and AB/OB denominators"
+    },
+    {
+      "check": "75_v72_details",
+      "status": "PASS",
+      "detail": "rank partitions, probability bins, JSON and CSV subgroups"
+    },
+    {
+      "check": "76_v72_sensitivity",
+      "status": "PASS",
+      "detail": "51 cutoffs, eligible ranks, overlap and context exports"
+    },
+    {
+      "check": "77_v72_tests",
+      "status": "PASS",
+      "detail": "1134 tests, raw effects, slopes, covariance, t intervals and Holm"
+    },
+    {
+      "check": "78_v72_adjustment",
+      "status": "PASS",
+      "detail": "18 independently partialled RV contrasts with and without pitch type"
+    },
+    {
+      "check": "79_v72_players",
+      "status": "PASS",
+      "detail": "897 cohort/player rows and pitch links for all three roles"
+    },
+    {
+      "check": "80_v72_ks_types",
+      "status": "PASS",
+      "detail": "KS pitch log and 1532 pitcher-type rows, top choices vs probability"
     }
   ]
 }

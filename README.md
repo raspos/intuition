@@ -1,10 +1,26 @@
-# INTUITION LAB 7.0 — 2026 KBO 한국시리즈 볼배합 연구 플랫폼 (`databrew`)
+# INTUITION LAB 7.2 — 2026 KBO 한국시리즈 볼배합 연구 플랫폼 (`databrew`)
 
 **무엇을 던져야 하는가. 무엇을 던질 것인가. 실제로 무엇을 던졌는가.**
 
 [SUMMARY](https://raspos.github.io/intuition/) · [GAME LAB](https://raspos.github.io/intuition/?tab=game) · [PLAYER LAB](https://raspos.github.io/intuition/?tab=player) · [METHOD](https://raspos.github.io/intuition/?tab=method)
 
-## 세 집단으로 본 투구 선택
+## 7.2 · 같은 투구를 세 번 비교한다
+
+M5가 추천한 공, X2가 예상한 공, 두 모델 중 하나 이상과 일치한 공을 각각 나머지 공과 비교한다. 2026 정규시즌 720경기 221,538구에서 시간순으로 생성한 예측을 그대로 사용했다. 6~10월 유효 표본은 455경기 138,780구다. 한국시리즈 5경기는 학습과 모델 선정에 쓰지 않았다.
+
+| 실험 | 정규 일치 | KS 출전 투수의 정규 일치 | KS 일치 | KS 불일치 | KS 실제 RV / 100구 · 일치 → 불일치 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| OPTIMIZATION | 50,930 | 7,313 | 539 | 1,053 | −1.038 → +0.625 |
+| PATTERN | 65,641 | 9,552 | 756 | 836 | +0.651 → −0.470 |
+| DATA vs INTUITION | 83,725 | 12,599 | 993 | 599 | +0.050 → +0.082 |
+
+한국시리즈에서 두 모델이 모두 맞힌 302구는 각각의 일치군에 포함된다. 통합 실험에서만 한 번 센다. 실제 RV는 공격팀 기준이며 낮을수록 투수에게 유리하다. 세 실험 모두 KS에서 차이의 경기 군집 95% 구간이 0을 포함했다. INTUITION은 선수의 심리적 직관이나 판단 오류를 측정한 값이 아니다.
+
+[7.2 연구 보고서](docs/V72_RESEARCH_SUMMARY.md) · [통계 검정](docs/V72_STATISTICAL_TESTS.csv) · [KS 투구별 원장](docs/V72_KS_PITCHES.csv) · [추천 쏠림](docs/concentration/README.md) · [재현과 인수인계](docs/HANDOVER.md#handover-v72)
+
+## 이전 연구 · 7.1 중첩 성과와 7.0 구성비
+
+[7.1 중간 연구](docs/overlap/README.md)에서 공통 투구를 두 모델 성과에 모두 반영했다. 아래 표는 공통 일치를 최적화에 먼저 배정했던 7.0 기록이다.
 
 2026년 정규시즌 720경기 221,538구를 시간순으로 사용했다. 6~10월 평가 139,735구 중 사전 후보 외 954구와 구종 미기록 1구는 분류하지 않았다. KS는 학습과 선정에서 제외한 연구 평가셋이다.
 

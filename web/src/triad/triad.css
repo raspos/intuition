@@ -108,8 +108,8 @@
 .tri-method summary{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:1.09rem;padding:18px 2px;list-style:none}
 .tri-method summary::-webkit-details-marker{display:none}
 .tri-method summary::after{content:"+";color:var(--blue);font-size:1.4rem}
-.tri-method details[open] summary::after{content:"−"}
-.tri-method details[open] summary{color:var(--blue)}
+.tri-method details[open]>summary::after{content:"−"}
+.tri-method details[open]>summary{color:var(--blue)}
 .tri-body{padding:0 0 24px;display:grid;gap:12px;min-width:0;grid-template-columns:100%}
 .tri-body p{font-size:.96rem;line-height:1.8}
 .tri-body select,.tri-body .tri-toggle{width:fit-content}

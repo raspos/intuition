@@ -1,0 +1,13 @@
+﻿panel,rule,all_pitches,n,games,pitchers,supports,raw_switched,Ko_n,Ko_CH
+predictions,raw,1592,1592,5,25,1164,0,132,107
+predictions,G,1592,1592,5,25,1388,270,132,109
+predictions,GE,1592,1592,5,25,1389,292,132,107
+predictions,GEN,1592,1592,5,25,1446,438,132,114
+predictions,GEP,1592,1592,5,25,1459,489,132,116
+predictions,GENP,1592,1592,5,25,1490,584,132,119
+evaluation,raw,1592,1592,5,25,1164,0,132,107
+evaluation,G,1592,1592,5,25,1388,270,132,109
+evaluation,GE,1592,1592,5,25,1389,292,132,107
+evaluation,GEN,1592,1592,5,25,1446,438,132,114
+evaluation,GEP,1592,1592,5,25,1459,489,132,116
+evaluation,GENP,1592,1592,5,25,1490,584,132,119

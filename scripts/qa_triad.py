@@ -230,3 +230,5 @@ def verify_triad(eng,check,strict_json,client):
                 counts = partition.loc[sid,GROUPS].tolist() if sid in partition.index else [0,0,0]
                 ok &= item["n"]==sum(counts) and item["counts"]==counts
     check("71_triad_player_links",bool(ok),"pitcher, catcher and batter keys, all KS links and season splits")
+    from qa_v72 import verify_v72
+    verify_v72(d,c,check,strict_json)

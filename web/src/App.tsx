@@ -36,7 +36,7 @@ function query(r:Route){
 }
 const cache=new Map<string,Promise<any>>();
 function load(name:string){
-  if(!cache.has(name))cache.set(name,fetch("./static-data/triad_"+name+".json?v=7.0-triad").then(r=>{
+  if(!cache.has(name))cache.set(name,fetch("./static-data/"+(name.startsWith("game_")?"triad_":"v72_")+name+".json?v=7.2").then(r=>{
     if(!r.ok)throw Error(String(r.status));return r.json()
   }).catch(err=>{cache.delete(name);throw err}));
   return cache.get(name)!;
@@ -51,6 +51,15 @@ function useBundle(name:string){
     return ()=>{active=false};
   },[name,retry]);
   return {data:state.key===name?state.value:undefined,failed:state.key===name&&state.error,retry:()=>{set({key:""});setRetry(x=>x+1)}};
+}
+const Research=lazy(()=>import("./triad/Research").then(m=>({default:m.Research})));
+function Experiments({scope}:{scope:string}){
+ const [show,setShow]=useState(false);
+ const {data,failed,retry}=useBundle(show?"method":"");
+ return <div className="tri-method" style={{maxWidth:"100%",marginTop:"1rem"}}>
+  <details onToggle={e=>setShow(e.currentTarget.open)}><summary>조건 보정 · 세부 분석 · 민감도</summary>
+   {show&&(failed?<button className="tri-link" onClick={retry}>다시 불러오기</button>:<Suspense fallback={<p>분석표를 불러오고 있습니다.</p>}>{data?<Research scope={scope} data={data}/>:<p role="status">분석표를 불러오고 있습니다.</p>}</Suspense>)}
+  </details></div>
 }
 function usePreference(k:string,on:string,off:string,cls:string){
   const [active,flip]=useState(()=>{try{return localStorage.getItem(k)===on}catch{return false}});
@@ -82,7 +91,7 @@ export default function App(){
    if(next.tab!==r.tab||!!next.archive!==!!r.archive)window.scrollTo(0,0);
  }
  useEffect(()=>{const pop=()=>set(current());window.addEventListener("popstate",pop);return ()=>window.removeEventListener("popstate",pop)},[]);
- useEffect(()=>{document.title=tabs[r.tab]+" · INTUITION LAB · 2026 한국시리즈"},[r.tab]);
+ useEffect(()=>{document.title=tabs[r.tab]+" · INTUITION LAB 7.2 · 2026 한국시리즈"},[r.tab]);
  const onPitch=(game:number,id:string)=>nav({tab:"game",game,id},r.tab==="game");
  const onPlayer=(role:Role,player:string)=>nav({tab:"player",role,player},r.tab==="player");
  const loading=<p className="tri-load" role="status">기록을 불러오고 있습니다.</p>;
@@ -98,7 +107,7 @@ export default function App(){
    <main className="tri-width tri-main"><Suspense fallback={loading}>
     {err?<div className="tri-load" role="alert">자료를 불러오지 못했습니다. <button onClick={failed?retry:section.retry}>다시 불러오기</button></div>
      :r.archive?<><button onClick={()=>nav({tab:"method"})} className="tri-link"><ArrowLeft size={17}/> METHOD · 이전 연구 기록</button><History key={r.archive} view={r.archive as MenuId}/></>
-     :!home?loading:r.tab==="summary"?<Summary home={home} onPitch={onPitch} onPlayer={onPlayer} onArchive={()=>nav({tab:"method",archive:"summary"})}/>
+     :!home?loading:r.tab==="summary"?<Summary research={scope=><Experiments scope={scope}/>} home={home} onPitch={onPitch} onPlayer={onPlayer} onArchive={()=>nav({tab:"method",archive:"summary"})}/>
      :!section.data?loading:r.tab==="game"?<GameLab data={section.data} game={game} id={r.id} role={r.view} onRole={view=>nav({view},true)} onPitch={onPitch} onPlayer={onPlayer}/>
      :r.tab==="player"?<PlayerLab data={section.data} role={r.role} player={r.player} onPlayer={onPlayer} onPitch={onPitch}/>
      :<Method data={section.data} home={home} archives={archives} open={(archive:string)=>nav({tab:"method",archive})}/>}
