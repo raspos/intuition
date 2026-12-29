@@ -511,3 +511,32 @@ __pycache__/  *.pyc  .venv/  venv/  web/node_modules/  web/dist/  .DS_Store  Thu
 ### SUMMARY 게시판
 
 마지막 메뉴에서 날짜 내림차순으로 요약을 보여 준다. 같은 날의 공개 글은 web/src/pages/SummaryBoard.tsx의 published 배열 순서대로 표시한다. 새 공개 글은 해당 배열에 고유 ID, 기록일, 버전, 제목, 본문과 함께 추가하고 재배포한다. 개인 기록은 사이트의 localStorage에만 저장되며 JSON을 내보내거나 가져올 수 있다. 브라우저 데이터를 지우면 개인 기록이 사라질 수 있다.
+
+## 부록 G. 2026-12-29 v7.0 STRATEGY LAB
+
+### 이번 연구에서 바뀐 점
+
+- v6 복구 기준은 main `1ad5875`, Pages `9edc290`과 태그 `v6.0-stable`, `v6.0-pages`다. 프로젝트와 나란히 둔 `intuition-backups/v6.0_20261229_232012`에 처리 파일 34개와 SHA256.csv가 있다. v7 실행 후 기존 파일의 해시 불일치는 0건이다. 외부 백업·원천·정규시즌 투구별 파일은 커밋하지 않는다.
+- [희소 추천 분해](v6_policy/README.md)는 정규시즌만 재실행한 별도 작업이다. `data/processed/v6_policy/reg_20261229_231113`에서 기존 M5와 1위 일치를 확인했다. 구사 가능성·불확실성·표본·확률을 분리했다. 실제 비중에 맞춰 운영 계수를 조정하지 않았다.
+- M6는 당일 노출·조합과 타자의 예측 가능성, M7은 혼합 배분, M8은 최대 두 공을 연구한다. [연구 결론](V7_RESEARCH_SUMMARY.md)과 [검증 방법](V7_MODEL_VALIDATION.md)을 먼저 읽는다. M6~M8은 운영 전환 보류다. 단일 추천 화면은 기존 M5다. KS는 학습 미포함이며 여러 차례 검토한 연구 자료다. 다음 실험의 관측 지지 기준과 모형 선택 절차도 정규시즌에서 정한다.
+- 7개 탭은 `web/src/pages/Strategy*.tsx`에 있다. 연구용 메뉴는 `?dataset=KS2026&tab=strategy`다. 날짜별 SUMMARY는 맨 뒤에 유지한다. 밝은 모드의 표·차트·툴팁·필터 대비와 16/18px 전환을 확인한다. 개인 게시글은 브라우저별 저장이다.
+
+### 재현과 배포
+
+기존 계산 폴더는 `data/processed/v7/strategy_01`이다. 월별 fit, 후보, 투구, info, stack, KS 전의 regular_validated.json을 보존한다. 후보 산출 전에 v6 원장과 각 월의 v6 파일이 필요하다. 새 실행은 아직 존재하지 않는 이름을 사용한다. report는 공통 경로에 결과를 내므로 직전 보고서와 정적 산출물을 먼저 백업한다.
+
+```powershell
+python scripts/intuition_v7.py regular --run strategy_02
+python scripts/intuition_v7.py validate --run strategy_02
+python scripts/v7_invariance.py --run strategy_02
+python scripts/intuition_v7.py ks --run strategy_02
+python scripts/intuition_v7.py report --run strategy_02
+python scripts/export_static_bundle.py
+npm.cmd --prefix web run build
+python scripts/qa_verify.py
+```
+
+- 표준 QA는 기존 공개 기준인 `strategy_01`과 대조한다. 새 기준으로 교체할 때는 `scripts/qa_v7.py`의 기준 실행명도 검토한다. 정규 검증 이전에는 KS 실행을 차단하고 report에서 정규 점수와 정책 추정을 재대조한다. v7 공개 전 QA 61/61 통과를 확인했다.
+- API는 `/api/research/v7` 및 `/api/research/v7/game/{game}`이다. v7_summary.json과 v7_game_1.json~v7_game_5.json만 새로 추가한다. 정적 JSON은 _sanitize와 allow_nan=False를 유지한다. GitHub에는 집계표와 KS 연구 결과만 올린다.
+- 기존 배포 방식대로 main 푸시 후 web/dist의 내용을 .nojekyll과 함께 임시 저장소에서 gh-pages에 올린다. 직전 원격 SHA를 지정한 force-with-lease를 사용한다. Pages 빌드의 커밋과 built 상태를 확인한 뒤 라이브에서 검증한다.
+- 지지 범위 부족과 후속 가치를 보완하기 전에는 3구·전체 타석 전략으로 확장하지 않는다. 숨은 사인, 부상, 목표 코스, 타자 의도는 검증되지 않았다. 블라인드 실험은 부록 C의 계획만 보존한다.

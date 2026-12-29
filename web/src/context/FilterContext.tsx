@@ -9,6 +9,7 @@ import {
 
 export type MenuId =
   | "decision"
+  | "strategy"
   | "summary"
   | "overview"
   | "game"
@@ -90,7 +91,7 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const qs = new URLSearchParams(window.location.search);
     const m = qs.get("tab") as MenuId | null;
     const valid: MenuId[] = [
-      "decision", "summary", "overview", "game", "sequence", "pitcher", "batter", "catcher",
+      "decision", "strategy", "summary", "overview", "game", "sequence", "pitcher", "batter", "catcher",
       "model", "data", "perspective", "experiment", "casebook", "duel",
     ];
     return m && valid.includes(m) ? m : "decision";

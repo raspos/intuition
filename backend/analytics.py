@@ -1682,5 +1682,15 @@ class IntuitionDataEngine:
             raise ValueError("Expected a KS game from 1 to 5")
         return _research_bundle(f"v6/v6_game_{game}.json")
 
+    @staticmethod
+    def get_v7_research() -> dict[str, Any]:
+        return _research_bundle("v7/v7_summary.json")
+
+    @staticmethod
+    def get_v7_game(game: int) -> dict[str, Any]:
+        if game not in range(1, 6):
+            raise ValueError("Expected a KS game from 1 to 5")
+        return _research_bundle(f"v7/v7_game_{game}.json")
+
     def get_wf_research(self) -> dict[str, Any]:
         return _research_bundle("walk_forward_bundle.json")

@@ -1,6 +1,6 @@
 {
-  "passed": 50,
-  "total": 50,
+  "passed": 61,
+  "total": 61,
   "results": [
     {
       "check": "01_ks_pitches_count",
@@ -105,7 +105,7 @@
     {
       "check": "21_strict_static_and_dist",
       "status": "PASS",
-      "detail": "JSON files=13, public / dist / HTTP"
+      "detail": "JSON files=19, public / dist / HTTP"
     },
     {
       "check": "22_game_all_pitches_and_candidates",
@@ -251,6 +251,61 @@
       "check": "50_v6_observed_rv_re_and_calibration",
       "status": "PASS",
       "detail": "binary predictions=36"
+    },
+    {
+      "check": "51_v7_api_export_build",
+      "status": "PASS",
+      "detail": "API + strict JSON + public + dist, 5 games, 1592 pitches"
+    },
+    {
+      "check": "52_v7_ks_archive_candidates",
+      "status": "PASS",
+      "detail": "KS=1592, candidates=9793, v3 DATA=390"
+    },
+    {
+      "check": "53_v7_player_and_casebook",
+      "status": "PASS",
+      "detail": "pitchers=25, KS cases=1592"
+    },
+    {
+      "check": "54_v7_frozen_folds",
+      "status": "PASS",
+      "detail": "5 OOF + KS, historical cutoffs, v6 archive, pre-KS estimates"
+    },
+    {
+      "check": "55_v7_candidate_probabilities",
+      "status": "PASS",
+      "detail": "B1–B8 + S1–S5, 732288 candidates"
+    },
+    {
+      "check": "56_v7_policy_mass",
+      "status": "PASS",
+      "detail": "S1–S5 definitions, eligibility, support and M6/M8 ranks"
+    },
+    {
+      "check": "57_v7_two_pitch_tree",
+      "status": "PASS",
+      "detail": "M8 transition probabilities, counts, continuation and intervals"
+    },
+    {
+      "check": "61_v7_pitcher_checks",
+      "status": "PASS",
+      "detail": "25 pitchers, regular + KS, RV, pairs, B8"
+    },
+    {
+      "check": "58_v7_out_of_time",
+      "status": "PASS",
+      "detail": "regular=138780, KS=1592, B1–B8, RV and 2-pitch RV"
+    },
+    {
+      "check": "59_v7_event_scores",
+      "status": "PASS",
+      "detail": "11 outcomes × 3 cohorts, ECE + Brier"
+    },
+    {
+      "check": "60_v7_regular_policy",
+      "status": "PASS",
+      "detail": "n=138780, pairs=138336, 44 policies × caps, IPW/DR/ESS"
     }
   ]
 }

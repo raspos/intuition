@@ -1,13 +1,21 @@
-# INTUITION LAB 6.0 — 2026 KBO 한국시리즈 볼배합 연구 플랫폼 (`databrew`)
+# INTUITION LAB 7.0 — 2026 KBO 한국시리즈 볼배합 연구 플랫폼 (`databrew`)
 
 > **데이터 야구(DATA)와 직관 야구(INTUITION)는 2026 한국시리즈에서 어떤 차이를 보였는가?**
 
 - **라이브 연구 플랫폼**: https://raspos.github.io/intuition/
-- **버전**: `intuition-lab-v6.0.0` (기준 평가 모델: `v3.0.0-720G-8LVL-ADAPT`)
+- **버전**: `intuition-lab-v7.0.0` (기준 평가 모델: `v3.0.0-720G-8LVL-ADAPT`)
 
 ## 데이터 규모 (엄격한 시간순 누출 차단)
 - **2026 KBO 정규시즌 전체**: **720경기 · 221,538구** (10개 구단, `2026-03-28 ~ 2026-10-12`, 구종 미기록 1구, PTS 99.961%)
 - **2026 KBO 한국시리즈 (삼성 vs KT)**: **5경기 · 1,592구 · 413 PA** (`2026-11-03 ~ 2026-11-08`, v3 DATA 390구 / INTUITION 1,202구)
+
+## v7.0 볼배합 전략 연구
+
+[STRATEGY LAB](https://raspos.github.io/intuition/?dataset=KS2026&tab=strategy)에서 구종별 조합 가치, 2구 트리, 반복 노출과 타자 반응, 혼합 전략, 모델 검증, 정보 대결, 인터뷰 후보를 비교한다. 25명의 정규시즌·한국시리즈 지표를 구분한다.
+
+정규시즌 실제 투구의 RV 예측에서 M6가 M4를 개선하지 못했다. M7은 관측 지지가 부족했고 M8은 후속 한 공을 추가한 이득을 확인하지 못했다. M6~M8은 연구용이며 기존 추천 화면을 유지한다.
+
+[연구 요약](docs/V7_RESEARCH_SUMMARY.md) · [모형과 정규시즌 검증](docs/V7_MODEL_VALIDATION.md) · [KS 사례집](docs/V7_CASEBOOK.md) · [희소 구종 억제 요인](docs/v6_policy/README.md) · [인수인계](docs/HANDOVER.md)
 
 ## v6.0 경기 제약과 추천 검증
 

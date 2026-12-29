@@ -12,6 +12,7 @@ import { DataPage } from "./pages/DataPage";
 import { PerspectivePage } from "./pages/PerspectivePage";
 import { ExperimentPage } from "./pages/ExperimentPage";
 import { CasebookPage } from "./pages/CasebookPage";
+import { StrategyPage } from "./pages/StrategyPage";
 import { DecisionPage } from "./pages/DecisionPage";
 import { DuelPage } from "./pages/DuelPage";
 import { SummaryBoard } from "./pages/SummaryBoard";
@@ -26,6 +27,7 @@ const LabShell: React.FC = () => {
       <Sidebar collapsed={collapsed} onCollapse={() => setCollapsed(value => !value)} />
       <main className="flex-1 min-w-0">
         <div className="max-w-[1640px] mx-auto px-4 py-5 md:px-6 md:py-7 lg:px-8 xl:px-10 xl:py-8">
+          {menu === "strategy" && <StrategyPage />}
           {menu === "decision" && <DecisionPage />}
           {menu === "overview" && <OverviewPage />}
           {menu === "duel" && <DuelPage />}

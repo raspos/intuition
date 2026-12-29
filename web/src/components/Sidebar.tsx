@@ -1,7 +1,7 @@
 import React from "react";
 import {
   Activity, BarChart3, Bookmark, BrainCircuit, Crosshair, Database,
-  Eye, FileText, FlaskConical, GitBranch, ListChecks, Menu, Moon,
+  Eye, FileText, FlaskConical, GitBranch, ListChecks, Menu, Network, Moon,
   PanelLeftClose, PanelLeftOpen, Shield, Sun, Swords, User, X,
   type LucideIcon,
 } from "lucide-react";
@@ -13,6 +13,7 @@ const NAV_GROUPS: { group: string; items: Entry[] }[] = [
     group: "볼배합 연구",
     items: [
       { id: "decision", label: "추천 검증", icon: ListChecks, english: "DECISION" },
+      { id: "strategy", label: "볼배합 전략", icon: Network, english: "STRATEGY LAB" },
       { id: "perspective", label: "세 가지 관점", icon: Eye, english: "PERSPECTIVE" },
       { id: "experiment", label: "데이터와 직관", icon: FlaskConical, english: "EXPERIMENT" },
       { id: "duel", label: "타자와의 대결", icon: Swords, english: "DUEL" },
@@ -118,7 +119,7 @@ export const Sidebar: React.FC<Props> = ({ collapsed, onCollapse }) => {
 
   const tools = (compact: boolean) => (
     <div className={`flex shrink-0 items-center border-t border-slate-200 px-3 py-2 dark:border-[#29374e] ${compact ? "flex-col gap-1" : "gap-1.5"}`}>
-      {!compact && <span className="mr-auto pl-2 text-xs font-bold text-slate-500 dark:text-slate-400">databrew · v6.0</span>}
+      {!compact && <span className="mr-auto pl-2 text-xs font-bold text-slate-500 dark:text-slate-400">databrew · v7.0</span>}
       <button aria-pressed={largeFont} title={largeFont ? "기본 글자 16px" : "큰 글자 18px"} onClick={toggleLargeFont}
         className={`${button} text-sm font-bold ${largeFont ? "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200" : ""}`}>
         {largeFont ? "가-" : "가+"}

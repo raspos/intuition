@@ -204,6 +204,15 @@ def main():
             if len(ids) != len(expected) or set(ids) != expected:
                 raise ValueError(f"V6 export does not match KS game {game}")
         write_json(f"v6_game_{game}.json", bundle)
+    write_json("v7_summary.json", eng.get_v7_research())
+    for game in range(1, 6):
+        bundle = eng.get_v7_game(game)
+        if bundle:
+            expected = set(eng.df_ks.loc[eng.df_ks.series_game.eq(game), "raw_record_id"])
+            ids = [pitch["raw_record_id"] for pitch in bundle["pitches"]]
+            if len(ids) != len(expected) or set(ids) != expected:
+                raise ValueError(f"V7 export does not match KS game {game}")
+        write_json(f"v7_game_{game}.json", bundle)
     print("=== Static bundle export complete! ===")
 
 

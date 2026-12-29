@@ -466,6 +466,16 @@ def research_v6_game(game: int = ApiPath(..., ge=1, le=5)):
     return IntuitionDataEngine.get_v6_game(game)
 
 
+@app.get("/api/research/v7")
+def research_v7():
+    return IntuitionDataEngine.get_v7_research()
+
+
+@app.get("/api/research/v7/game/{game}")
+def research_v7_game(game: int = ApiPath(..., ge=1, le=5)):
+    return IntuitionDataEngine.get_v7_game(game)
+
+
 @app.get("/api/research/wf")
 def research_wf():
     return get_engine().get_wf_research()

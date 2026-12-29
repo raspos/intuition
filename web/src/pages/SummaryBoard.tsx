@@ -14,6 +14,10 @@ const muted = "text-sm text-slate-600 dark:text-slate-300";
 
 // Frozen research summaries. Insert subsequent publications here, newest first within a day.
 const published: Post[] = [
+  { id: "v7", date: "2026-12-29", version: "v7.0", title: "좋은 공과 좋은 볼배합은 어떻게 다를까?",
+    body: "정규시즌 6~10월에 구종의 단독 가치와 앞선 공을 반영한 가치를 비교했습니다. 이어지는 한 공까지 예측한 M8의 오차는 다음 공의 기여를 0으로 둔 기준과 비슷했습니다.\n\n혼합 전략은 실제로 관측된 선택이 부족해 효과의 우열을 판단하기 어렵습니다. 기존 추천을 유지하고, 한국시리즈 25명 투수의 사례를 연구용으로 제공합니다." },
+  { id: "v6policy", date: "2026-12-29", version: "v6.0 보충", title: "희소 구종 추천율이 0.27%로 낮아진 이유",
+    body: "정규시즌 공통 131,406구에서 직전 월까지 사용률이 5% 미만인 구종의 추천 비중은 M5 기대 RV만 적용하면 15.05%, 구사 가능성 기준을 적용하면 4.53%였습니다. 오차 항까지 넣으면 4.60%, 여기에 표본 페널티만 더하면 0.96%, 선택 확률 페널티만 더하면 1.47%였습니다. 두 페널티를 모두 더하면 0.27%로 내려갔습니다.\n\n실제 구사율 2.53%는 비교용입니다. 추천을 이 비율에 맞추거나 구사율만으로 전략 효과를 판단하지 않았습니다." },
   { id: "v6", date: "2026-12-29", version: "v6.0", title: "경기 제약을 반영한 구종 추천과 검증",
     body: "정규시즌 공통 131,406구에서 상황 RV 예측 오차가 줄었습니다. M4에서 M5로 바꾼 추가 효과는 뚜렷하지 않았습니다.\n\n과거 사용률 5% 미만 구종의 실제 구사율은 2.53%였습니다. 기존 M1은 10.60%, M5 기대 RV만 쓰면 15.05%, 제약까지 적용하면 0.27%를 추천했습니다. 희소 구종을 지나치게 억제할 가능성이 남습니다.\n\nKS 1,592구 중 DATA는 390구에서 539구로 바뀌었습니다. 총 567구가 다른 집단으로 이동했고 949구에서 실제 구종이 1위 또는 합리적 대안에 포함됐습니다. 두 집단의 관측 성과 차이는 경기 단위 95% 구간에 0을 포함합니다." },
   { id: "v5", date: "2026-12-29", version: "v5.0", title: "정규시즌 월별 검증과 타자 관점의 정보 대결",
@@ -150,7 +154,8 @@ export function SummaryBoard() {
           </button>
           {open===p.id && <div className="min-w-0 space-y-4 px-4 pb-5 sm:px-5">
             <div className="whitespace-pre-wrap break-words leading-relaxed">{p.body}</div>
-            {p.id==="v6" && <button className={primary} onClick={()=>setMenu("decision")}>구종 추천 비교 열기 <ArrowRight size={16}/></button>}
+            {p.id==="v7" && <button className={primary} onClick={()=>setMenu("strategy")}>볼배합 전략 열기 <ArrowRight size={16}/></button>}
+            {(p.id==="v6" || p.id==="v6policy") && <button className={primary} onClick={()=>setMenu("decision")}>구종 추천 비교 열기 <ArrowRight size={16}/></button>}
             {p.id==="v5" && <><button className={primary} onClick={()=>setMenu("duel")}>정보 대결 열기 <ArrowRight size={16}/></button><WalkForwardPanel/></>}
             {p.id==="v4" && <ResearchSummaryPage/>}
             {!p.version && <div className="flex flex-wrap items-center gap-2">
