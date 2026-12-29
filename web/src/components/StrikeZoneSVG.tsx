@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { getPitchColor, PITCH_RESULT_LABELS } from "../constants/pitches";
+import { getPitchColor, getPitchTextColor, PITCH_RESULT_LABELS } from "../constants/pitches";
 
 export interface PitchPoint {
   raw_record_id: string;
@@ -248,8 +248,9 @@ export const StrikeZoneSVG: React.FC<StrikeZoneSVGProps> = ({
           ))}
 
           {/* Batter stance indicator */}
-          <g opacity={0.45}>
+          <g>
             <rect
+              opacity={0.6}
               x={batterSide === "left" ? 12 : W - 52}
               y={mapZ(szTop) - 10}
               width={40}
@@ -360,10 +361,11 @@ export const StrikeZoneSVG: React.FC<StrikeZoneSVGProps> = ({
                   x={cx}
                   y={cy + 3.5}
                   textAnchor="middle"
+                  fill={p.pitch_result === "ball" ? undefined : getPitchTextColor(p.pitch_type)}
                   className={`text-xs font-mono font-bold pointer-events-none ${
                     p.pitch_result === "ball"
                       ? "fill-slate-800 dark:fill-slate-100"
-                      : "fill-white"
+                      : ""
                   }`}
                 >
                   {p.pa_pitch_seq}

@@ -8,6 +8,7 @@ import {
   fmtNum,
   fmtRate,
   getPitchColor,
+  getPitchTextColor,
   MODEL_CATEGORY_META,
   PITCH_RESULT_LABELS,
 } from "../constants/pitches";
@@ -363,7 +364,7 @@ export const GamePage: React.FC = () => {
                   >
                     <span className="w-2 h-2 rounded-full" style={{ backgroundColor: getPitchColor(p.pitch_type) }} />
                     <span>#{p.pa_pitch_seq} {p.pitch_type}</span>
-                    <span className="opacity-75">{p.speed_kmh}</span>
+                    <span className="font-medium">{p.speed_kmh}</span>
                   </button>
                 );
               })}
@@ -381,7 +382,7 @@ export const GamePage: React.FC = () => {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded font-bold text-white text-xs" style={{ backgroundColor: getPitchColor(selP.pitch_type) }}>
+                    <span className="px-2 py-0.5 rounded font-bold text-xs" style={{ backgroundColor: getPitchColor(selP.pitch_type), color: getPitchTextColor(selP.pitch_type) }}>
                       {selP.pitch_type}
                     </span>
                     <span className="font-mono font-bold text-sm">{selP.speed_kmh} km/h</span>

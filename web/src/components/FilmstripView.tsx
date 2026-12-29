@@ -173,7 +173,7 @@ export const FilmstripView: React.FC<FilmstripViewProps> = ({
               <div className="flex justify-between text-slate-400">
                 <span>추천:{recType || "—"}</span>
                 {cat && (
-                  <span style={{ color: MODEL_CATEGORY_META[cat]?.color }} className="font-bold">
+                  <span data-category={cat} className="pitch-category font-bold">
                     {MODEL_CATEGORY_META[cat]?.short}
                   </span>
                 )}

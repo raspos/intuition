@@ -25,8 +25,20 @@ export const ChartCard: React.FC<ChartCardProps> = ({
   const handleSavePng = () => {
     const svg = containerRef.current?.querySelector("svg");
     if (!svg) return;
-    const serializer = new XMLSerializer();
-    const svgStr = serializer.serializeToString(svg);
+    // An SVG loaded as an image has no access to the page's theme or font rules.
+    const dark = document.documentElement.classList.contains("dark");
+    const copy = svg.cloneNode(true) as SVGSVGElement;
+    const selector = 'text, .recharts-errorBar line, [stroke^="var("]';
+    const originals = svg.querySelectorAll(selector);
+    copy.querySelectorAll<SVGElement>(selector).forEach((node, i) => {
+      const visual = getComputedStyle(originals[i]);
+      node.style.fill = visual.fill;
+      node.style.stroke = visual.stroke;
+      node.style.fontFamily = visual.fontFamily;
+      node.style.fontSize = visual.fontSize;
+      node.style.fontWeight = visual.fontWeight;
+    });
+    const svgStr = new XMLSerializer().serializeToString(copy);
     const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
     const url = URL.createObjectURL(svgBlob);
     const img = new Image();
@@ -38,7 +50,7 @@ export const ChartCard: React.FC<ChartCardProps> = ({
       canvas.height = Math.max(260, rect.height) * scale;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      ctx.fillStyle = document.documentElement.classList.contains("dark") ? "#161f30" : "#ffffff";
+      ctx.fillStyle = dark ? "#161f30" : "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.scale(scale, scale);
       ctx.drawImage(img, 0, 0, rect.width, rect.height);

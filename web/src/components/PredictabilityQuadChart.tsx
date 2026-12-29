@@ -119,7 +119,7 @@ export const PredictabilityQuadChart: React.FC<{
                 <Cell
                   key={p.name}
                   fill={getPitchColor(p.name)}
-                  stroke={p.isActual ? "#ffffff" : p.isBest ? "#10b981" : "none"}
+                  stroke={p.isActual ? "var(--chart-error)" : p.isBest ? "#10b981" : "none"}
                   strokeWidth={p.isActual ? 3 : p.isBest ? 2.5 : 0}
                 />
               ))}
@@ -133,7 +133,7 @@ export const PredictabilityQuadChart: React.FC<{
           <span
             key={p.name}
             className={`px-1.5 py-0.5 rounded border ${
-              p.isActual ? "border-white text-white font-bold bg-sky-500/20" : "border-slate-700"
+              p.isActual ? "border-sky-700 text-sky-950 dark:border-white dark:text-white font-bold bg-sky-500/20" : "border-slate-700"
             }`}
           >
             {p.name} {p.prob}%

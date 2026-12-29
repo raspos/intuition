@@ -89,7 +89,7 @@ export const Sidebar: React.FC<Props> = ({ collapsed, onCollapse }) => {
                 aria-current={active ? "page" : undefined}
                 aria-label={`${label}${english ? " " + english : ""}${count ? " " + count + "건" : ""}`}
                 onClick={() => { drawer.current?.close(); setMenu(id); }}
-                className={`group my-0.5 flex w-full items-center rounded-[0.7rem] transition-colors focus-visible:outline-offset-1 focus-visible:outline-[#2458ed] ${compact ? "h-11 justify-center" : "min-h-11 gap-2.5 px-3 lg:min-h-[2.375rem]"} ${active
+                className={`group my-0.5 flex w-full items-center rounded-[0.7rem] focus-visible:outline-offset-1 focus-visible:outline-[#2458ed] ${compact ? "h-11 justify-center" : "min-h-11 gap-2.5 px-3 lg:min-h-[2.375rem]"} ${active
                   ? "bg-[#2458ed] text-white shadow-sm"
                   : "hover:bg-[#eaf0ff] hover:text-[#164bda] dark:hover:bg-[#223354] dark:hover:text-white"}`}
               >

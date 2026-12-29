@@ -1,0 +1,55 @@
+/* Recharts sets presentation attributes on axes and inline colors on legends.
+   Keep series swatches distinct from the ink used to read their labels. */
+:root {
+  --chart-label: #34445e;
+  --chart-blue: #075c97;
+  --chart-amber: #874000;
+  --chart-error: #15233b;
+}
+
+:root.dark {
+  --chart-label: #c3d2e8;
+  --chart-blue: #7dd3fc;
+  --chart-amber: #fcd34d;
+  --chart-error: #f8fafc;
+}
+
+.recharts-cartesian-axis .recharts-cartesian-axis-tick-value,
+.recharts-cartesian-axis .recharts-label,
+svg text.fill-slate-400,
+svg text.fill-slate-500 {
+  fill: var(--chart-label);
+  font-weight: 500;
+}
+
+.recharts-cartesian-axis .recharts-cartesian-axis-tick-value[fill="#38bdf8"],
+svg text.fill-sky-400 {
+  fill: var(--chart-blue);
+}
+
+svg text.fill-amber-400 {
+  fill: var(--chart-amber);
+}
+
+.recharts-legend-wrapper .recharts-legend-item-text {
+  color: var(--chart-label) !important;
+  font-weight: 600;
+}
+
+.recharts-errorBar line {
+  stroke: var(--chart-error);
+}
+
+/* The custom and built-in tooltips both use a dark surface in either theme. */
+.recharts-tooltip-wrapper :is(strong, p, .recharts-tooltip-label, .recharts-tooltip-item) {
+  color: #f8fafc !important;
+}
+.recharts-tooltip-wrapper p.text-emerald-200 { color: #a7f3d0 !important; }
+.recharts-tooltip-wrapper p.text-sky-200 { color: #bae6fd !important; }
+
+.pitch-category { color: var(--chart-label); }
+.pitch-category[data-category="aligned"] { color: #046448; }
+.pitch-category[data-category="uncertain"] { color: var(--chart-amber); }
+.pitch-category[data-category="divergent"] { color: #a0143c; }
+.dark .pitch-category[data-category="aligned"] { color: #6ee7b7; }
+.dark .pitch-category[data-category="divergent"] { color: #fda4af; }

@@ -163,7 +163,7 @@ export function DecisionPage() {
         <h1 className="mt-2 text-[1.7rem] font-extrabold leading-tight tracking-tight sm:text-[2rem]">볼배합 의사결정</h1>
       </div>
       <div className={muted+" flex items-center gap-2 font-semibold"}>
-        <span>삼성 vs KT</span><span className="opacity-40">/</span>
+        <span>삼성 vs KT</span><span aria-hidden="true">/</span>
         <span>{count(pitches.length)}구</span><span className="rounded-md bg-blue-100 px-2 py-1 font-mono text-xs font-bold text-blue-800 dark:bg-blue-500/20 dark:text-blue-200">v{result?.version||"6.0"}</span>
       </div>
     </header>

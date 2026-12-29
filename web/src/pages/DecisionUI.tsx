@@ -9,8 +9,8 @@ export const number = (v: Numeric, places = 4, plus = false) =>
 export const count = (v: Numeric) => number(v, 0);
 export const rv = (v: Numeric) => number(v, 4, true);
 export const pct = (v: Numeric, places = 1) => v == null || !Number.isFinite(v) ? "—" : number(v, places) + "%";
-export const muted = "text-sm leading-relaxed text-[#53647b] dark:text-slate-300";
-export const small = "text-xs font-medium leading-relaxed text-[#55677f] dark:text-slate-400";
+export const muted = "text-sm font-medium leading-relaxed text-[#354a65] dark:text-slate-300";
+export const small = "text-[0.8125rem] font-medium leading-relaxed text-[#344864] dark:text-slate-400";
 export const accent = "text-[#2458ed] dark:text-[#8eb5ff]";
 const focus = " focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2458ed] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900";
 export const btn = "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-[#d9e0eb] bg-white px-3.5 py-2 text-sm font-semibold text-[#122442] transition-colors hover:border-[#2458ed] hover:text-[#2458ed] disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700" + focus;

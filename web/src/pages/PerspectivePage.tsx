@@ -23,6 +23,7 @@ import {
   fmtNum,
   fmtRate,
   getPitchColor,
+  getPitchTextColor,
   MODEL_CATEGORY_META,
   PITCH_RESULT_LABELS,
 } from "../constants/pitches";
@@ -320,7 +321,7 @@ export const PerspectivePage: React.FC = () => {
               </span>
             </div>
             <div className="flex items-center gap-2 font-mono text-xs">
-              <span className="px-2 py-0.5 rounded font-bold text-white" style={{ backgroundColor: getPitchColor(p.pitch_type) }}>
+              <span className="px-2 py-0.5 rounded font-bold" style={{ backgroundColor: getPitchColor(p.pitch_type), color: getPitchTextColor(p.pitch_type) }}>
                 실제: {p.pitch_type} {p.speed_kmh}km/h
               </span>
               <span className="text-slate-300">{p.pitch_result_text}</span>

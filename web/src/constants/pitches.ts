@@ -77,6 +77,11 @@ export function getPitchColor(pt?: string | null): string {
   return PITCH_COLORS[pt] || "#64748b";
 }
 
+// All named pitch swatches take dark ink. The darker fallback needs white.
+export function getPitchTextColor(pt?: string | null): string {
+  return pt && PITCH_COLORS[pt] ? "#020617" : "#ffffff";
+}
+
 export function fmtRate(m?: { pct: number | null; num: number; den: number } | null): string {
   if (!m || m.pct === null || m.pct === undefined || m.den === 0) return "— (0/0)";
   return `${m.pct.toFixed(1)}% (${m.num}/${m.den})`;

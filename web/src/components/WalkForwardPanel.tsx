@@ -47,7 +47,7 @@ function Stack({r}:{r:Row}) {
         {r[k+"_pct"]>12 ? fmt(r[k+"_pct"],1)+"%" : ""}</div>)}
     </div>
     <div className={"flex gap-x-4 gap-y-1 flex-wrap tabular-nums "+tiny}>{Object.keys(names).map((k,i)=><span key={k}>
-      <span style={{color:colors[i]}}>●</span> {names[k]} {fmt(r[k],0)} · {pct(r[k+"_pct"])}</span>)}</div>
+      <span aria-hidden="true" className="inline-block size-2.5 rounded-full border border-slate-700/40 dark:border-slate-200/40" style={{backgroundColor:colors[i]}}/> {names[k]} {fmt(r[k],0)} · {pct(r[k+"_pct"])}</span>)}</div>
   </div>
 }
 export function WalkForwardPanel(){
