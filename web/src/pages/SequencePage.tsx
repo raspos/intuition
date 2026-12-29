@@ -46,7 +46,7 @@ export const SequencePage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">06 · SEQUENCE</div>
+          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">07 · SEQUENCE</div>
           <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
             연속 투구 볼배합 · 전환 행렬 · 코스 전환 분석
           </h1>

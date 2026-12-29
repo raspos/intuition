@@ -171,6 +171,62 @@ def main():
         f"benchmark_models={len(bm4.get('models', []))}, rank={p_v3.get('v3_actual_rank')}, n_eff={p_v3.get('v3_effective_sample_n')}, rel={p_v3.get('v3_reliability_tier')}",
     )
 
+    # 14. V4.0 Empirical Research Bundle, Exact Partitions, P1-P4, Bootstrap & 12 Cases
+    v4_resp = client.get("/api/research/v4")
+    v4j = v4_resp.json() if v4_resp.status_code == 200 else {}
+    dvi_groups = v4j.get("data_vs_intuition", {}).get("groups", {})
+    n_data = dvi_groups.get("DATA", {}).get("n", 0)
+    n_int = dvi_groups.get("INTUITION", {}).get("n", 0)
+    rank_sum = sum(g.get("n", 0) for g in v4j.get("intuition_subsegments", {}).get("by_rank", []))
+    gap_sum = sum(g.get("n", 0) for g in v4j.get("intuition_subsegments", {}).get("by_gap", []))
+    prob_sum_v4 = sum(g.get("n", 0) for g in v4j.get("batter_predictability", {}).get("bins_4", []))
+    pa_share_sum = sum(g.get("pa", 0) for g in v4j.get("pa_strategy", {}).get("by_share", []))
+    pa_put_sum = sum(g.get("pa", 0) for g in v4j.get("pa_strategy", {}).get("by_putaway", []))
+    pa_len_sum = sum(g.get("total_pa", 0) for g in v4j.get("pa_strategy", {}).get("length_bias_controlled", []))
+    parts_ok = (
+        n_data + n_int == 1592
+        and rank_sum == 1592
+        and gap_sum == 1592
+        and prob_sum_v4 == 1592
+        and pa_share_sum == 411
+        and pa_put_sum == 411
+        and pa_len_sum == 411
+    )
+    # Verify rv_residual_dist exists on every non-empty experiment group (fixes undefined mean crash)
+    exp_models = ej.get("experiment", {}).get("models", {})
+    res_dist_ok = True
+    for mk in ("model_a", "model_b", "model_c"):
+        for g in exp_models.get(mk, {}).get("groups", []):
+            if g.get("n", 0) > 0 and not isinstance(g.get("rv_residual_dist"), dict):
+                res_dist_ok = False
+    check(
+        "19_v4_research_partitions_and_no_undefined_mean",
+        v4_resp.status_code == 200 and n_data == 390 and n_int == 1202 and parts_ok and res_dist_ok,
+        f"DATA={n_data}, INTUITION={n_int}, rank={rank_sum}, gap={gap_sum}, prob={prob_sum_v4}, pa={pa_share_sum}/{pa_put_sum}/{pa_len_sum}, res_dist_ok={res_dist_ok}",
+    )
+
+    p_models = v4j.get("catcher_p1_p4", {}).get("models", [])
+    cases12 = v4j.get("representative_12_cases", {}).get("cases", [])
+    boot_aud = v4j.get("bootstrap_stability", {})
+    quad_counts = {}
+    for c in cases12:
+        q = c.get("quadrant_label", "")
+        quad_counts[q] = quad_counts.get(q, 0) + 1
+    v4_models_ok = (
+        len(p_models) == 4
+        and len(cases12) == 12
+        and len(quad_counts) == 4
+        and all(v == 3 for v in quad_counts.values())
+        and boot_aud.get("n_pitches_checked") == 1592
+        and boot_aud.get("top1_rec_agreement_pct", 0) >= 95.0
+        and len(v4j.get("catcher_fingerprint", {}).get("catchers", [])) == 4
+    )
+    check(
+        "20_v4_p1_p4_fingerprint_bootstrap_12cases",
+        v4_models_ok,
+        f"p_models={len(p_models)}, cases={len(cases12)} ({len(quad_counts)}x3), boot_agree={boot_aud.get('top1_rec_agreement_pct')}%, catchers={len(v4j.get('catcher_fingerprint', {}).get('catchers', []))}",
+    )
+
     passed = sum(1 for r in RESULTS if r["status"] == "PASS")
     print(f"\n=== QA SUMMARY: {passed}/{len(RESULTS)} PASSED ===")
     out = ROOT / "data" / "validation" / "lab_qa_report.json"

@@ -41,17 +41,30 @@ export const PredictabilityQuadChart: React.FC<{
     return <div className="p-4 text-xs text-slate-400">후보 구종 데이터가 없습니다.</div>;
   }
 
-  // Pitcher value = -exp_rv (higher = better for pitcher)
-  const pts = candidates.map((c: any) => ({
+  // Pitcher value = -exp_rv (higher = better for pitcher). Identify SINGLE best pitch (no duplicate ✓추천!)
+  let bestIdx = 0;
+  let minRawRv = Infinity;
+  candidates.forEach((c: any, idx: number) => {
+    const rv = Number(c[`${modelKey}_exp_rv`] ?? 0);
+    if (c.rank === 1 && modelKey === "c") {
+      bestIdx = idx;
+      minRawRv = -Infinity;
+    } else if (minRawRv !== -Infinity && rv < minRawRv) {
+      minRawRv = rv;
+      bestIdx = idx;
+    }
+  });
+
+  const pts = candidates.map((c: any, idx: number) => ({
     name: c.candidate_pitch_type,
     prob: c.selection_prob_pct,
     pitcherValue: Number((-c[`${modelKey}_exp_rv`] * 100).toFixed(2)), // runs saved per 100 pitches (+ is good for pitcher)
     se100: Number((c[`${modelKey}_se_rv`] * 100).toFixed(2)),
     isActual: c.is_actual,
+    isBest: idx === bestIdx,
     n: c.reg_pitcher_pt_n,
   }));
 
-  const bestVal = Math.max(...pts.map((p) => p.pitcherValue));
   const avgProb = pts.reduce((a, b) => a + b.prob, 0) / pts.length;
   const avgVal = pts.reduce((a, b) => a + b.pitcherValue, 0) / pts.length;
 
@@ -98,7 +111,7 @@ export const PredictabilityQuadChart: React.FC<{
               labelFormatter={(_: any, payload: any) => {
                 const p = payload?.[0]?.payload;
                 if (!p) return "";
-                return `${p.name}${p.isActual ? " [실제 선택]" : ""}${p.pitcherValue === bestVal ? " [모델 추천]" : ""} (정규 n=${p.n})`;
+                return `${p.name}${p.isActual ? " [실제 선택]" : ""}${p.isBest ? " [모델 1순위 추천]" : ""} (정규 n=${p.n})`;
               }}
             />
             <Scatter data={pts} name="후보 구종">
@@ -106,8 +119,8 @@ export const PredictabilityQuadChart: React.FC<{
                 <Cell
                   key={p.name}
                   fill={getPitchColor(p.name)}
-                  stroke={p.isActual ? "#ffffff" : p.pitcherValue === bestVal ? "#10b981" : "none"}
-                  strokeWidth={p.isActual ? 3 : p.pitcherValue === bestVal ? 2.5 : 0}
+                  stroke={p.isActual ? "#ffffff" : p.isBest ? "#10b981" : "none"}
+                  strokeWidth={p.isActual ? 3 : p.isBest ? 2.5 : 0}
                 />
               ))}
             </Scatter>
@@ -125,7 +138,7 @@ export const PredictabilityQuadChart: React.FC<{
           >
             {p.name} {p.prob}%
             {p.isActual && " ★실제"}
-            {p.pitcherValue === bestVal && " ✓추천"}
+            {p.isBest && " ✓추천"}
           </span>
         ))}
       </div>

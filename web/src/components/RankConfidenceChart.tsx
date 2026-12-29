@@ -186,9 +186,9 @@ export const TwoAxisPanel: React.FC<{ pitch: any }> = ({ pitch }) => {
       {/* AXIS A: Model Position */}
       <div className="p-3.5 rounded-xl bg-white dark:bg-[#161f30] border border-slate-200 dark:border-[#27354d] space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-mono font-bold text-sky-400">축 A · 모델 내 위치 (720G v3)</span>
+          <span className="text-xs font-mono font-bold text-sky-400">축 A · 모델 내 위치 (720G v3/v4)</span>
           <span className={`px-2 py-0.5 rounded text-xs font-bold ${isTop1 ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"}`}>
-            {isTop1 ? "1순위 일치" : `${pitch.v3_actual_rank}순위 / ${pitch.v3_n_candidates}구종`}
+            {isTop1 ? "DATA · 1순위 일치" : `INTUITION · ${pitch.v3_actual_rank}순위/${pitch.v3_n_candidates}`}
           </span>
         </div>
         <div className="grid grid-cols-2 gap-2 font-mono text-xs">
@@ -237,7 +237,7 @@ export const TwoAxisPanel: React.FC<{ pitch: any }> = ({ pitch }) => {
             </div>
           </div>
           <div className="p-2 rounded bg-slate-50 dark:bg-[#1c273b]">
-            <div className="text-slate-400">사후 P(실제≤추천)</div>
+            <div className="text-slate-400">부트스트랩 비율(실제≤추천)</div>
             <div className="text-sm font-bold text-indigo-300 mt-0.5">
               {pitch.v3_prob_actual_better != null ? `${(pitch.v3_prob_actual_better * 100).toFixed(1)}%` : "—"}
             </div>

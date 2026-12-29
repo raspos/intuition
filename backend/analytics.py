@@ -138,9 +138,11 @@ class IntuitionDataEngine:
         v2_exp_p = PROC_DIR / "v2_experiment.json"
         v2_traj_p = PROC_DIR / "v2_reg_trajectories.json"
         v2_cb_p = PROC_DIR / "v2_casebook_auto.json"
+        v4_res_p = PROC_DIR / "v4_research_bundle.json"
         self.v2_experiment = json.loads(v2_exp_p.read_text(encoding="utf-8")) if v2_exp_p.exists() else {}
         self.v2_reg_trajectories = json.loads(v2_traj_p.read_text(encoding="utf-8")) if v2_traj_p.exists() else {}
         self.v2_casebook_auto = json.loads(v2_cb_p.read_text(encoding="utf-8")) if v2_cb_p.exists() else []
+        self.v4_research = json.loads(v4_res_p.read_text(encoding="utf-8")) if v4_res_p.exists() else {}
 
         # Filter option catalogs
         self.filter_options = self._build_filter_options()
@@ -1343,6 +1345,7 @@ class IntuitionDataEngine:
             "v3_batter_vuln_rv", "v3_seq2_rv_lift", "v3_seq3_rv_lift", "v3_catcher_seq_rv",
             "v3_flight_time_diff_ms",
             "m272_rec_type", "m272_actual_exp_rv", "m272_se_diff", "m272_actual_rank", "m272_rv_gap",
+            "v4_p1_prob", "v4_p2_prob", "v4_p3_prob", "v4_p4_prob", "v4_catcher_shift_pp",
         ]
         avail = [c for c in cols if c in df.columns]
         # Replace NaN/inf with None cleanly via pandas json roundtrip or dict clean
@@ -1455,6 +1458,9 @@ class IntuitionDataEngine:
                 "flight_time_diff_ms": c.get("flight_time_diff_ms"),
                 "m272_exp_rv": c.get("m272_exp_rv"),
                 "m272_se_rv": c.get("m272_se_rv"),
+                "v4_p1_prob_pct": c.get("v4_p1_prob_pct"),
+                "v4_p3_prob_pct": c.get("v4_p3_prob_pct"),
+                "v4_catcher_shift_pp": c.get("v4_catcher_shift_pp"),
             })
 
         # --- 2) CATCHER PERSPECTIVE (Inter-pitch sequencing & transitions) ---
@@ -1643,4 +1649,10 @@ class IntuitionDataEngine:
         return {
             "total": len(self.v2_casebook_auto),
             "cases": self.v2_casebook_auto,
+        }
+
+    def get_v4_research(self) -> dict[str, Any]:
+        return {
+            **self.v4_research,
+            "model_metrics": self.model_metrics,
         }

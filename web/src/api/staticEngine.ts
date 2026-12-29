@@ -23,7 +23,7 @@ async function loadStore(): Promise<StaticStore> {
   if (!storePromise) {
     storePromise = (async () => {
       const base = import.meta.env.BASE_URL || "./";
-      const v = "3.0.0";
+      const v = "4.0.0";
       const [ksPitches, ksCandidates, meta, reg, v2] = await Promise.all([
         fetch(`${base}static-data/ks_pitches.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
         fetch(`${base}static-data/ks_candidates.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
@@ -1103,6 +1103,9 @@ export async function handleStaticApi(path: string, params?: URLSearchParams): P
         flight_time_diff_ms: c.flight_time_diff_ms,
         m272_exp_rv: c.m272_exp_rv,
         m272_se_rv: c.m272_se_rv,
+        v4_p1_prob_pct: c.v4_p1_prob_pct,
+        v4_p3_prob_pct: c.v4_p3_prob_pct,
+        v4_catcher_shift_pp: c.v4_catcher_shift_pp,
       };
     });
 
@@ -1232,6 +1235,13 @@ export async function handleStaticApi(path: string, params?: URLSearchParams): P
   if (path === "/api/casebook/auto") {
     const cases = s.v2?.casebook_auto || [];
     return { total: cases.length, cases };
+  }
+
+  if (path === "/api/research/v4") {
+    return {
+      ...(s.v2?.v4_research || {}),
+      model_metrics: s.meta?.model_metrics || {},
+    };
   }
 
   throw new Error(`Unknown static API path: ${path}`);

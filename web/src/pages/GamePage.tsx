@@ -132,7 +132,7 @@ export const GamePage: React.FC = () => {
       <div className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg p-3 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs font-mono uppercase tracking-widest text-sky-500 mr-1">05 · GAME</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-sky-500 mr-1">06 · GAME</span>
             {(options?.games || [1, 2, 3, 4, 5].map((n) => ({ series_game: n }))).map((g: any) => {
               const active = seriesGame === g.series_game;
               return (

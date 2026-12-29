@@ -46,7 +46,7 @@ export const PitcherPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">07 · PITCHER</div>
+          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">08 · PITCHER</div>
           <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
             투수별 정규시즌 vs 한국시리즈 비교 연구
           </h1>

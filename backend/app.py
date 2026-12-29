@@ -446,6 +446,11 @@ def casebook_auto():
     return get_engine().get_casebook_auto()
 
 
+@app.get("/api/research/v4")
+def research_v4():
+    return get_engine().get_v4_research()
+
+
 # Serve built frontend bundle if present
 WEB_DIST = ROOT / "web" / "dist"
 if WEB_DIST.exists():

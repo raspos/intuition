@@ -19,7 +19,12 @@ export const CatcherPage: React.FC = () => {
   const { filters, jumpToDataWithFilter } = useLab();
   const [catcherId, setCatcherId] = useState<string>(filters.catcher_id || "");
   const [data, setData] = useState<any>(null);
+  const [v4, setV4] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    apiGet<any>("/api/research/v4").then(setV4).catch(console.error);
+  }, []);
 
   useEffect(() => {
     setLoading(true);
@@ -43,17 +48,79 @@ export const CatcherPage: React.FC = () => {
   return (
     <div className="space-y-4">
       <div>
-        <div className="text-xs font-mono uppercase tracking-widest text-sky-500">09 · CATCHER</div>
+        <div className="text-xs font-mono uppercase tracking-widest text-sky-500">10 · CATCHER</div>
         <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
-          포수별 실제 볼배합 패턴 · 위기 상황 · 동일 투수 비교
+          CATCHER FINGERPRINT · 포수 선택 확률 모델 (P1~P4) · 동일 투수 비교
         </h1>
       </div>
 
       <CollapsibleNote title="포수 분석 해석 주의 보기 (인과 단정 금지)">
         <p>
-          {data.caveat} 단순 포수별 평균 차이는 등판 투수진 구성·상대 타선·경기 상황의 차이를 포함하므로, 하단의 <strong>동일 투수 기준 포수별 비교</strong>를 함께 검토해야 합니다.
+          {data.caveat} 단순 포수별 평균 차이는 등판 투수진 구성·상대 타선·경기 상황의 차이를 포함하므로, 하단의 <strong>동일 투수 기준 포수별 비교</strong> 및 <strong>조건 보정(OLS)</strong> 결과를 함께 검토해야 합니다.
         </p>
       </CollapsibleNote>
+
+      {/* SECTION 6: CATCHER FINGERPRINT TABLE (All 4 KS Catchers: KS vs 720G Reg) */}
+      {v4?.catcher_fingerprint?.catchers?.length > 0 && (
+        <ChartCard
+          title="CATCHER FINGERPRINT — 한국시리즈 포수 4인 볼배합 지문 (KS vs 720G 정규시즌)"
+          subtitle="초구·결정구 변화구 비중, 연속 구사율, 구속차·코스 이동, 2S 유인구(존밖%), 득점권 변화, DATA 일치율, INTUITION 성과, 예측 가능성"
+          filename="catcher_fingerprint_v4"
+        >
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm font-mono tabular-nums whitespace-nowrap">
+              <thead className="border-b border-slate-200 dark:border-slate-700 text-xs text-slate-400">
+                <tr>
+                  <th className="py-2 px-2">포수 (팀)</th>
+                  <th className="py-2 px-2 text-right">KS / 정규</th>
+                  <th className="py-2 px-2 text-right">초구변화%</th>
+                  <th className="py-2 px-2 text-right">결정구변화%</th>
+                  <th className="py-2 px-2 text-right">연속구사%</th>
+                  <th className="py-2 px-2 text-right">평균|Δ구속|</th>
+                  <th className="py-2 px-2 text-right">2S존밖(유인구)%</th>
+                  <th className="py-2 px-2 text-right">RISP변화Δ</th>
+                  <th className="py-2 px-2 text-right">DATA일치%</th>
+                  <th className="py-2 px-2 text-right">INTU RV / 헛스윙</th>
+                  <th className="py-2 px-2 text-right">평균 선택확률</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                {v4.catcher_fingerprint.catchers.map((c: any) => (
+                  <tr key={c.catcher_id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td className="py-2 px-2 font-sans font-bold text-slate-900 dark:text-white">{c.catcher_name} ({c.team})</td>
+                    <td className="py-2 px-2 text-right">{c.ks.n} / <span className="text-slate-400">{c.reg720.n.toLocaleString()}</span></td>
+                    <td className="py-2 px-2 text-right">{c.ks.first_pitch_brk.pct}% <span className="text-xs text-slate-400">({c.reg720.first_pitch_brk.pct}%)</span></td>
+                    <td className="py-2 px-2 text-right">{c.ks.putaway_brk.pct}% <span className="text-xs text-slate-400">({c.reg720.putaway_brk.pct}%)</span></td>
+                    <td className="py-2 px-2 text-right">{c.ks.repeat_rate.pct}% <span className="text-xs text-slate-400">({c.reg720.repeat_rate.pct}%)</span></td>
+                    <td className="py-2 px-2 text-right">{c.ks.mean_abs_speed_diff_kmh} <span className="text-xs text-slate-400">({c.reg720.mean_abs_speed_diff_kmh})</span></td>
+                    <td className="py-2 px-2 text-right text-amber-300">{c.ks.out_of_zone_2s.pct}% <span className="text-xs text-slate-400">({c.reg720.out_of_zone_2s.pct}%)</span></td>
+                    <td className="py-2 px-2 text-right">{c.ks.risp_brk_diff_pp != null ? `${c.ks.risp_brk_diff_pp > 0 ? "+" : ""}${c.ks.risp_brk_diff_pp}%p` : "—"}</td>
+                    <td className="py-2 px-2 text-right text-emerald-400 font-bold">{c.ks.data_match_rate.pct}%</td>
+                    <td className="py-2 px-2 text-right">
+                      <span className={c.ks.intuition_avg_rv < 0 ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>{c.ks.intuition_avg_rv}</span>
+                      <span className="text-xs text-slate-400"> / {c.ks.intuition_whiff.pct}%</span>
+                    </td>
+                    <td className="py-2 px-2 text-right text-sky-400">{c.ks.mean_sel_prob_pct}% (S {c.ks.mean_surprise})</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {/* Within-team condition-adjusted catcher OLS */}
+          {v4.catcher_fingerprint.condition_adjusted_within_team && (
+            <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700/70 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs font-mono">
+              {Object.entries(v4.catcher_fingerprint.condition_adjusted_within_team).map(([tm, v]: any) => (
+                <div key={tm} className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#1c273b]">
+                  <div className="font-sans font-bold text-slate-900 dark:text-white">{v.comparison} (n={v.n?.toLocaleString()})</div>
+                  <div className="text-slate-300 mt-1">
+                    변화구 비중 차이: <strong>{v.brk_rate_diff_pp > 0 ? "+" : ""}{v.brk_rate_diff_pp}%p</strong> (p={v.brk_p_value}) · RV 차이: {v.rv_diff > 0 ? "+" : ""}{v.rv_diff} (p={v.rv_p_value})
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </ChartCard>
+      )}
 
       {/* All 4 KS Catchers Selector Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">

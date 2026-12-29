@@ -1,6 +1,6 @@
 {
-  "passed": 18,
-  "total": 18,
+  "passed": 20,
+  "total": 20,
   "results": [
     {
       "check": "01_ks_pitches_count",
@@ -91,6 +91,16 @@
       "check": "18_v3_720g_benchmark_and_two_axis",
       "status": "PASS",
       "detail": "benchmark_models=4, rank=4.0, n_eff=335.0, rel=충분 (높음)"
+    },
+    {
+      "check": "19_v4_research_partitions_and_no_undefined_mean",
+      "status": "PASS",
+      "detail": "DATA=390, INTUITION=1202, rank=1592, gap=1592, prob=1592, pa=411/411/411, res_dist_ok=True"
+    },
+    {
+      "check": "20_v4_p1_p4_fingerprint_bootstrap_12cases",
+      "status": "PASS",
+      "detail": "p_models=4, cases=12 (4x3), boot_agree=99.12%, catchers=4"
     }
   ]
 }

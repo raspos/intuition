@@ -61,15 +61,63 @@ export const ModelPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">10 · MODEL</div>
+          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">11 · MODEL</div>
           <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
-            720경기 계층 모델 검증 · 272G vs 720G 비교
+            720경기 계층 모델 · P1~P4 포수 선택 모델 · 안정성 검증
           </h1>
         </div>
         <div className="text-sm font-mono text-slate-400">
-          {m.model_version} · 정규 {m.data_splits.full_reg_games || 720}G ({(m.data_splits.full_reg_n || m.data_splits.train_n).toLocaleString()}구)
+          {m.model_version} · 기준 {m.base_model_version || "v3.0.0-720G"} · 정규 {m.data_splits.full_reg_games || 720}G ({(m.data_splits.full_reg_n || m.data_splits.train_n).toLocaleString()}구)
         </div>
       </div>
+
+      {/* SECTION 5 & 12: P1-P4 Catcher Selection Models + Bootstrap Stability (M=15 vs M=50) */}
+      {m.v4_catcher_p1_p4 && (
+        <ChartCard
+          title="포수 선택 확률 모델 확장 비교 (P1 투수 → P2 +포수 → P3 +배터리 → P4 +상황·당일)"
+          subtitle={m.v4_catcher_p1_p4.caveat}
+          filename="model_v4_p1_p4"
+        >
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm font-mono tabular-nums whitespace-nowrap">
+              <thead className="border-b border-slate-200 dark:border-slate-700 text-xs text-slate-400">
+                <tr>
+                  <th className="py-2 px-2">모델</th>
+                  <th className="py-2 px-2 text-right">Val 720G LL</th>
+                  <th className="py-2 px-2 text-right">Val 720G Brier</th>
+                  <th className="py-2 px-2 text-right">Val 720G Top-1</th>
+                  <th className="py-2 px-2 text-right">Val 720G ECE</th>
+                  <th className="py-2 px-2 text-right">KS LL</th>
+                  <th className="py-2 px-2 text-right">KS Brier</th>
+                  <th className="py-2 px-2 text-right">KS Top-1</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                {m.v4_catcher_p1_p4.models.map((r: any) => (
+                  <tr key={r.key} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td className="py-2 px-2 font-sans font-bold text-slate-900 dark:text-white">{r.name}</td>
+                    <td className={`py-2 px-2 text-right ${r.key === m.v4_catcher_p1_p4.best_val_720g_logloss ? "text-emerald-400 font-bold" : ""}`}>{r.val_720g_logloss}</td>
+                    <td className="py-2 px-2 text-right">{r.val_720g_brier}</td>
+                    <td className="py-2 px-2 text-right">{r.val_720g_top1_pct}%</td>
+                    <td className="py-2 px-2 text-right text-sky-400">{r.val_720g_ece}</td>
+                    <td className={`py-2 px-2 text-right ${r.key === m.v4_catcher_p1_p4.best_ks_logloss ? "text-amber-300 font-bold" : ""}`}>{r.ks_logloss}</td>
+                    <td className="py-2 px-2 text-right">{r.ks_brier}</td>
+                    <td className="py-2 px-2 text-right">{r.ks_top1_pct}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {m.v4_bootstrap_stability && (
+            <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+              <span>
+                <strong className="text-sky-400">부트스트랩 안정성 점검 (M=15 vs M=50):</strong> 1순위 일치율 <strong>{m.v4_bootstrap_stability.top1_rec_agreement_pct}%</strong> · SE_diff 상관 <strong>r={m.v4_bootstrap_stability.boot_se_diff_corr_r}</strong> (MAD {m.v4_bootstrap_stability.boot_se_diff_mad})
+              </span>
+              <span className="text-slate-400">학습 내 4-Fold OOF(과적합 방지) ≠ 시간순 검증(성능 평가)</span>
+            </div>
+          )}
+        </ChartCard>
+      )}
 
       {/* SECTION 5: 4-MODEL CHRONOLOGICAL BENCHMARK (272G vs 720G Flat vs 720G 8-Level Hier vs 720G Adaptive) */}
       {m.v3_four_model_benchmark && (

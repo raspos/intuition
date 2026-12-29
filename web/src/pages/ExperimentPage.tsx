@@ -43,6 +43,7 @@ export const ExperimentPage: React.FC = () => {
   const mk = filters.model_key;
   const expM = data.experiment?.by_model?.[mk];
   const v3ks = data.experiment?.v3_ks_outcomes;
+  const v4r = data.experiment?.v4_research;
   const shift272 = data.experiment?.shift_272_vs_720;
   const groups = expM?.groups || {};
   const adj = expM?.condition_adjusted_divergent_vs_aligned || {};
@@ -81,7 +82,7 @@ export const ExperimentPage: React.FC = () => {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <div className="text-xs font-mono uppercase tracking-widest text-indigo-400 font-bold">
-            02 · EXPERIMENT — 모델 일치·불일치 실제 성과 & 타석 단위 연구
+            03 · EXPERIMENT — DATA vs INTUITION 실제 성과 & 타석 단위 연구
           </div>
           <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
             정량 모델과 다른 선택은 실제로 어떤 결과를 가져왔는가?
@@ -427,7 +428,7 @@ export const ExperimentPage: React.FC = () => {
                           <span className="text-xs text-slate-400">[{fmtNum(g.rv_dist.ci_lo, 4)}, {fmtNum(g.rv_dist.ci_hi, 4)}]</span>
                         </td>
                         <td className="py-2 px-2 text-right">
-                          {fmtNum(g.rv_residual_dist.mean, 4)}
+                          {fmtNum(g.rv_residual_dist?.mean ?? g.residual_dist?.mean, 4)}
                         </td>
                         <td className="py-2 px-2 text-right text-amber-400">{fmtNum(g.mean_surprise, 2)}</td>
                       </tr>
@@ -613,11 +614,46 @@ export const ExperimentPage: React.FC = () => {
       {/* TAB 3: SECTION 10 PA-LEVEL FULL SEQUENCE STUDY                 */}
       {/* ============================================================== */}
       {subTab === "pa_study" && (
-        <ChartCard
-          title="타석 단위 전체 볼배합 유형별 실제 성과 비교 (한국시리즈 투구 타석 411 PA)"
-          subtitle="투구 단위 기대값의 단순 합산을 최적 전체 볼배합이라고 주장하지 않으며, 순차적 동적 최적화는 별도 실험 모델 영역으로 구분합니다"
-          filename="experiment_pa_study"
-        >
+        <div className="space-y-4">
+          {v4r?.pa_strategy?.length_bias_controlled && (
+            <ChartCard
+              title="타석 길이 편향 통제 비교 (1~2구 / 3~4구 / 5구 이상 · 411 투구 타석)"
+              subtitle={v4r.pa_strategy.caveat}
+              filename="experiment_pa_length_bias"
+            >
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm font-mono tabular-nums whitespace-nowrap">
+                  <thead className="border-b border-slate-200 dark:border-slate-700 text-xs text-slate-400">
+                    <tr>
+                      <th className="py-2 px-2">타석 길이</th>
+                      <th className="py-2 px-2 text-right">전체 PA</th>
+                      <th className="py-2 px-2 text-right">DATA 비중↑ (PA · OPS · RV)</th>
+                      <th className="py-2 px-2 text-right">INTU 비중↑ (PA · OPS · RV)</th>
+                      <th className="py-2 px-2 text-right">결정구 DATA (PA · 삼진% · OPS)</th>
+                      <th className="py-2 px-2 text-right">결정구 INTU (PA · 삼진% · OPS)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    {v4r.pa_strategy.length_bias_controlled.map((row: any) => (
+                      <tr key={row.len_bin}>
+                        <td className="py-2 px-2 font-sans font-bold text-slate-900 dark:text-white">{row.len_bin}</td>
+                        <td className="py-2 px-2 text-right font-bold">{row.total_pa}</td>
+                        <td className="py-2 px-2 text-right">{row.data_heavy.pa}PA · {row.data_heavy.ops ?? "—"} · {fmtNum(row.data_heavy.mean_pa_rv, 3)}</td>
+                        <td className="py-2 px-2 text-right">{row.intuition_heavy.pa}PA · {row.intuition_heavy.ops ?? "—"} · {fmtNum(row.intuition_heavy.mean_pa_rv, 3)}</td>
+                        <td className="py-2 px-2 text-right text-emerald-400">{row.putaway_data.pa}PA · K {row.putaway_data.so_rate?.pct ?? "—"}% · {row.putaway_data.ops ?? "—"}</td>
+                        <td className="py-2 px-2 text-right text-sky-400">{row.putaway_intuition.pa}PA · K {row.putaway_intuition.so_rate?.pct ?? "—"}% · {row.putaway_intuition.ops ?? "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </ChartCard>
+          )}
+          <ChartCard
+            title="타석 단위 전체 볼배합 유형별 실제 성과 비교 (한국시리즈 투구 타석 411 PA)"
+            subtitle="투구 단위 기대값의 단순 합산을 최적 전체 볼배합이라고 주장하지 않으며, 순차적 동적 최적화는 별도 실험 모델 영역으로 구분합니다"
+            filename="experiment_pa_study"
+          >
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm font-mono tabular-nums">
               <thead className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-400">
@@ -652,7 +688,8 @@ export const ExperimentPage: React.FC = () => {
               </tbody>
             </table>
           </div>
-        </ChartCard>
+          </ChartCard>
+        </div>
       )}
     </div>
   );

@@ -1,0 +1,5 @@
+﻿catcher_id,catcher_name,team,ks_n,reg720_n,ks_first_pitch_brk_pct,reg_first_pitch_brk_pct,ks_putaway_brk_pct,reg_putaway_brk_pct,ks_repeat_pct,reg_repeat_pct,ks_top_transition,ks_mean_abs_spd_diff,reg_mean_abs_spd_diff,ks_mean_abs_dx_cm,ks_mean_abs_dz_cm,ks_ooz_2s_pct,reg_ooz_2s_pct,ks_risp_brk_diff_pp,ks_data_match_pct,ks_intuition_n,ks_intuition_avg_rv,ks_intuition_whiff_pct,ks_mean_sel_prob_pct,ks_mean_surprise
+63722,한승택,KT,709,14186,31.9,39.9,50.0,55.7,46.4,39.0,직구→직구 (15.6%),6.9,8.0,26.1,35.3,71.1,67.4,7.0,30.7,491,0.0114,19.2,38.4,1.114
+68089,조대현,KT,103,3228,32.0,38.9,23.1,48.5,32.1,39.9,투심→투심 (19.2%),7.3,7.0,36.7,27.0,56.7,64.6,-10.3,20.4,82,-0.026,26.5,33.8,1.344
+69442,김도환,SS,235,5257,42.6,43.4,59.4,49.6,43.3,36.4,직구→직구 (13.9%),7.2,8.7,29.2,37.4,74.6,67.4,-3.4,25.1,176,-0.0035,17.9,38.0,1.165
+74540,강민호,SS,545,10927,42.7,43.4,44.0,50.6,34.3,36.3,직구→직구 (10.4%),6.6,8.5,26.4,31.9,55.6,66.1,-16.3,16.9,453,-0.016,21.4,28.5,1.399

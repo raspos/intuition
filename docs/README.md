@@ -1,51 +1,30 @@
-# INTUITION PROJECT — 2026 KBO 한국시리즈 투구 데이터 파이프라인
+# INTUITION LAB 4.0 — 문서 및 데이터 파이프라인 안내
 
-## 1. 프로젝트 목적
-2026년 KBO 한국시리즈(삼성 라이온즈 vs kt wiz, 1~5차전) 전 경기의 투구 단위 원천 데이터와, 동일 선수들의 2026년 정규시즌 비교 참조 데이터(한국시리즈 이전 경기 한정)를 수집·정규화·검증한다.
+- **플랫폼 버전**: `intuition-lab-v4.0.0` (기준 평가 모델: `v3.0.0-720G-8LVL-ADAPT`)
+- **라이브 플랫폼**: https://raspos.github.io/intuition/
 
-본 단계는 모델링이나 웹사이트 제작이 아닌 **볼배합 분석을 위한 원천 데이터 수집과 품질 검증**에 집중한다.
+## 1. 데이터 범위 (시간순 누출 엄격 차단)
+- **2026 KBO 정규시즌 전체 (`720경기 · 221,538구`)**: 10개 구단 전 경기 (`2026-03-28 ~ 2026-10-12`, 구종/구속/포수 100.0%, PTS 99.961%)
+- **기존 비교 기준 (`272경기 · 84,439구`)**: 삼성·KT 관련 경기 (v1/v2 벤치마크 대조용 보존)
+- **2026 KBO 한국시리즈 (`5경기 · 1,592구 · 413 PA`)**: 삼성 vs KT (`2026-11-03 ~ 2026-11-08`, 투구 발생 411 PA + 자동 고의4구 2 PA)
 
-## 2. 프로젝트 철학
-이 프로젝트는 데이터와 직관의 우열을 가리는 실험이 아니다. 직관 역시 경험과 관찰을 통해 축적된 데이터의 일종이다. 정량 모델의 추천과 다른 구종을 선택했다고 해서 그 선택을 직관, 실수 또는 비합리적 판단으로 분류하지 않는다.
+## 2. 문서 목록
+- [`RESEARCH_SUMMARY.md`](RESEARCH_SUMMARY.md) — 미팅용 10단계 연구 요약 보고서 (Q1~Q6 실증 결과, 유의·미지지 결과 병기)
+- [`CASEBOOK.md`](CASEBOOK.md) — 한국시리즈 대표 사례 12선 (4유형 × 3건) 및 선수 인터뷰 질문
+- [`MODEL_VALIDATION_REPORT.md`](MODEL_VALIDATION_REPORT.md) — 272G vs 720G 4종 모델, P1~P4 포수 선택 모델, 부트스트랩(`M=15 vs M=50`) 안정성 검증
+- [`METRICS_AND_MODELS.md`](METRICS_AND_MODELS.md) — DATA/INTUITION 조작적 정의, 8계층 모델, 군집 SE 방법론 및 주요 지표 정의서
+- [`DATA_QUALITY_REPORT.md`](DATA_QUALITY_REPORT.md) — KS 5G 및 정규시즌 720G 최종 데이터 검증 보고서
+- [`DATA_VS_INTUITION_RESULTS.csv`](DATA_VS_INTUITION_RESULTS.csv) — DATA vs INTUITION 및 순위별 전수 비교 결과표
+- [`CATCHER_FINGERPRINT.csv`](CATCHER_FINGERPRINT.csv) — 한국시리즈 포수 4명(강민호·김도환·조대현·한승택) 볼배합 지문표
+- [`DATA_COLLECTION_REPORT.md`](DATA_COLLECTION_REPORT.md) / [`SOURCE_MANIFEST.md`](SOURCE_MANIFEST.md) — 원천 데이터 수집 경위 및 매니페스트
 
-향후 분석에서는 다음 세 유형을 구분한다.
-- **A. 정량적 기대값과 일치하는 선택**
-- **B. 정량적 기대값과 다른 선택** (당일 구위, 타자의 반응, 배터리 경험, 노림수 등 정량 모델이 포착하지 못한 현장 정보가 반영됐을 수 있음)
-- **C. 데이터 부족으로 평가하기 어려운 선택**
-
-실제 선택의 의도는 선수 인터뷰 등 별도 근거 없이 확정하지 않는다.
-
-## 3. 디렉터리 구조
-```text
-intuition/
-├── data/
-│   ├── raw/                        # 원천 API JSON (가공 데이터와 분리 보존)
-│   │   ├── ks2026/                 # 한국시리즈 5경기 이닝별 relay + record JSON
-│   │   └── regular_season_2026/    # 2026 정규시즌 삼성·KT 272경기 relay JSON.gz
-│   ├── processed/                  # 가공 Parquet/CSV 사본
-│   ├── validation/                 # 박스스코어·볼카운트·포수 교체 감사 결과
-│   ├── ks2026_pitches.csv          # 한국시리즈 투구 단위 데이터 (1,592행)
-│   ├── ks2026_pitches.parquet      # 한국시리즈 투구 단위 데이터 (Parquet)
-│   ├── ks2026_plate_appearances.csv# 타석 단위 레코드 (413행, 자동 고의4구 포함)
-│   ├── ks2026_game_metadata.csv    # 5경기 메타데이터 및 박스스코어 대조표
-│   ├── regular_season_reference.parquet # 2026 정규시즌 비교 참조 (272경기, 84,439행)
-│   ├── player_mapping.csv          # KS 출전 58명 ↔ E-WAR 프로필 ↔ 정규시즌 연결표
-│   └── data_dictionary.json        # 컬럼 정의, 좌표계, 결측/누출 방지 정책
-├── scripts/
-│   ├── collect.py                  # 원천 데이터 수집기 (TLS 1.2 + Origin 헤더)
-│   ├── normalize.py                # 정규화 및 물리 무브먼트·포수 추적 파이프라인
-│   └── validate.py                 # 공식 박스스코어·카운트·PTS·연결률 전수 검증기
-└── docs/
-    ├── README.md
-    ├── DATA_COLLECTION_REPORT.md
-    ├── DATA_QUALITY_REPORT.md
-    └── SOURCE_MANIFEST.md
-```
-
-## 4. 재현 실행 방법
+## 3. 재현 파이프라인
 ```bash
-python scripts/collect.py     # 원천 JSON 수집 (이미 저장된 정규시즌 경기는 캐시 재사용)
-python scripts/normalize.py   # KS + 정규시즌 정규화 및 매핑/사전 생성
-python scripts/validate.py    # 전수 교차 검증 및 validation/ 리포트 출력
+python scripts/collect_reg720.py         # 2026 정규시즌 전체 720경기 원천 JSON 확보 (기존 캐시·E-WAR 재사용)
+python scripts/normalize_reg720.py       # 720G 정규화 및 검증 리포트(reg720_validation.json) 생성
+python scripts/intuition_v3_720g_models.py  # 720G 8계층 기대가치 모델 + 4종 벤치마크
+python scripts/intuition_v4_research.py  # DATA vs INTUITION 전수 분석, P1~P4 포수 모델, 12선 사례 및 문서 생성
+python scripts/export_static_bundle.py   # 정적 JSON 번들 생성 (allow_nan=False 검증)
+python scripts/qa_verify.py              # 20개 항목 자동 품질 검증
 ```
-운영 중인 E-WAR 프로젝트(`_Projects/e-war`)와 기존 데이터는 읽기 전용 참조만 수행하며 일체 수정하지 않는다.
+운영 중인 E-WAR 프로젝트(`_Projects/e-war`)와 원천 데이터(`data/raw/`)는 읽기 전용 참조만 수행하며 일체 수정하지 않습니다.

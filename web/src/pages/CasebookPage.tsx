@@ -18,14 +18,19 @@ const AUTO_CATS = [
 
 export const CasebookPage: React.FC = () => {
   const { savedCases, saveCaseEntry, removeCaseEntry, jumpToPerspective } = useLab();
-  const [subTab, setSubTab] = useState<"auto" | "archive">("auto");
+  const [subTab, setSubTab] = useState<"rep12" | "auto" | "archive">("rep12");
   const [catFilter, setCatFilter] = useState("all");
+  const [quadFilter, setQuadFilter] = useState("all");
   const [autoData, setAutoData] = useState<any[]>([]);
+  const [rep12, setRep12] = useState<any>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   useEffect(() => {
     apiGet<any>("/api/casebook/auto")
       .then((res) => setAutoData(res.cases || []))
+      .catch(console.error);
+    apiGet<any>("/api/research/v4")
+      .then((res) => setRep12(res?.representative_12_cases || null))
       .catch(console.error);
   }, []);
 
@@ -144,25 +149,31 @@ export const CasebookPage: React.FC = () => {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <div className="text-xs font-mono uppercase tracking-widest text-indigo-400 font-bold">
-            03 · CASEBOOK — 연구 사례 아카이브
+            04 · CASEBOOK — 대표 사례 12선 & 연구 사례 아카이브
           </div>
           <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
-            FACT · MODEL · INTERPRETATION 구분 연구 사례 보관함
+            FACT · MODEL · INTERPRETATION 연구 사례 보관함
           </h1>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex items-center bg-slate-100 dark:bg-[#0f1623] p-0.5 rounded border border-slate-200 dark:border-slate-800 text-xs font-mono">
+          <div className="flex items-center bg-slate-100 dark:bg-[#161f30] p-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-mono">
+            <button
+              onClick={() => setSubTab("rep12")}
+              className={`px-3 py-1 rounded ${subTab === "rep12" ? "bg-indigo-600 text-white font-bold" : "text-slate-400"}`}
+            >
+              대표 사례 12선
+            </button>
             <button
               onClick={() => setSubTab("auto")}
               className={`px-3 py-1 rounded ${subTab === "auto" ? "bg-sky-600 text-white font-bold" : "text-slate-400"}`}
             >
-              자동 후보 추천 ({autoData.length})
+              자동 후보 ({autoData.length})
             </button>
             <button
               onClick={() => setSubTab("archive")}
               className={`px-3 py-1 rounded ${subTab === "archive" ? "bg-amber-600 text-white font-bold" : "text-slate-400"}`}
             >
-              내 연구 보관함 ({savedCases.length})
+              내 보관함 ({savedCases.length})
             </button>
           </div>
           {savedCases.length > 0 && (
@@ -177,6 +188,88 @@ export const CasebookPage: React.FC = () => {
           )}
         </div>
       </div>
+
+      {/* REPRESENTATIVE 12 CASES (4 Quadrants x 3) */}
+      {subTab === "rep12" && rep12 && (
+        <div className="space-y-3">
+          <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#161f30] border border-slate-200 dark:border-[#27354d] text-xs text-slate-300 leading-relaxed">
+            <strong className="text-sky-400">선정 기준 공개:</strong> {rep12.selection_criteria}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {[
+              ["all", "전체 12선"],
+              ["data_good", "DATA · 호성과 (3)"],
+              ["data_bad", "DATA · 불리 (3)"],
+              ["intuition_good", "INTUITION · 호성과 (3)"],
+              ["intuition_bad", "INTUITION · 불리 (3)"],
+            ].map(([k, lbl]) => (
+              <button
+                key={k}
+                onClick={() => setQuadFilter(k)}
+                className={`px-3 py-1.5 rounded-lg border text-xs font-bold transition ${
+                  quadFilter === k
+                    ? "bg-indigo-600 border-indigo-500 text-white"
+                    : "bg-white dark:bg-[#161f30] border-slate-200 dark:border-slate-700 text-slate-400"
+                }`}
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            {(rep12.cases || [])
+              .filter((c: any) => quadFilter === "all" || c.quadrant_key === quadFilter)
+              .map((c: any) => {
+                const isData = c.quadrant_key.startsWith("data");
+                const isGood = c.quadrant_key.endsWith("good");
+                return (
+                  <div key={c.case_id} className="p-4 rounded-xl bg-white dark:bg-[#161f30] border border-slate-200 dark:border-[#27354d] space-y-2.5 text-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`px-2 py-0.5 rounded text-xs font-mono font-bold ${isData ? "bg-emerald-500/20 text-emerald-300" : "bg-sky-500/20 text-sky-300"}`}>
+                        사례 #{c.case_no} · {c.quadrant_label}
+                      </span>
+                      <span className="text-xs font-mono text-slate-400">
+                        {c.series_game}차전 {c.inning_str} · {c.score_str}
+                      </span>
+                    </div>
+                    <div className="font-bold text-base text-slate-900 dark:text-white">
+                      P {c.pitcher_name}({c.pitcher_throws}) / C {c.catcher_name} vs B {c.batter_name}({c.batter_bats})
+                    </div>
+                    <div className="text-xs font-mono text-slate-400">{c.situation_str} · {c.pa_result_text}</div>
+                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#1c273b] font-mono text-xs space-y-1">
+                      <div>
+                        실제: <strong className="text-white">{c.actual_pitch} {c.speed_kmh}km/h</strong> ({c.pitch_result_text}) ·{" "}
+                        <span className={isGood ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>RV {c.actual_rv > 0 ? "+" : ""}{c.actual_rv}</span>
+                      </div>
+                      <div>
+                        모델: 1순위 <strong className="text-emerald-400">{c.model_rec_pitch}</strong> · 실제 {c.actual_rank}/{c.n_candidates}위 (ΔRV +{c.rv_gap}, SE ±{c.se_diff}, n_eff={c.n_eff})
+                      </div>
+                      <div>
+                        3관점: 선택확률 {c.selection_prob_pct}% (S={c.surprise_index}) · 포수변화(P1→P3) {c.p1_prob_pct}%→{c.p3_prob_pct}% ({c.catcher_shift_pp > 0 ? "+" : ""}{c.catcher_shift_pp}%p)
+                      </div>
+                      <div className="text-slate-400 truncate" title={c.pa_sequence}>
+                        타석 시퀀스: {c.pa_sequence}
+                      </div>
+                    </div>
+                    <div className="space-y-1 text-xs text-slate-300">
+                      <div className="font-bold text-amber-300">후속 인터뷰 질문</div>
+                      <p>1. {c.interview_questions?.[0]}</p>
+                      <p>2. {c.interview_questions?.[1]}</p>
+                    </div>
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        onClick={() => jumpToPerspective(c.raw_record_id)}
+                        className="flex-1 h-8 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center justify-center gap-1"
+                      >
+                        <Eye className="w-3.5 h-3.5" /> 3관점 분석 열기
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+        </div>
+      )}
 
       {/* AUTO RECOMMENDED CANDIDATES */}
       {subTab === "auto" && (

@@ -7,6 +7,7 @@ import {
   Crosshair,
   Database,
   Eye,
+  FileText,
   FlaskConical,
   GitBranch,
   Moon,
@@ -23,32 +24,33 @@ const NAV_GROUPS: Array<{
   {
     group: "다중 관점 연구",
     items: [
-      { id: "perspective", num: "01", label: "PERSPECTIVE", sub: "투수·포수·타자 3관점", icon: <Eye className="w-4 h-4" /> },
-      { id: "experiment", num: "02", label: "EXPERIMENT", sub: "일치·불일치 성과/타석", icon: <FlaskConical className="w-4 h-4" /> },
-      { id: "casebook", num: "03", label: "CASEBOOK", sub: "연구 사례 보관함", icon: <Bookmark className="w-4 h-4" /> },
+      { id: "summary", num: "01", label: "SUMMARY", sub: "미팅용 연구 요약", icon: <FileText className="w-4 h-4" /> },
+      { id: "perspective", num: "02", label: "PERSPECTIVE", sub: "투수·포수·타자 3관점", icon: <Eye className="w-4 h-4" /> },
+      { id: "experiment", num: "03", label: "EXPERIMENT", sub: "DATA vs INTUITION", icon: <FlaskConical className="w-4 h-4" /> },
+      { id: "casebook", num: "04", label: "CASEBOOK", sub: "대표 사례 12선·보관함", icon: <Bookmark className="w-4 h-4" /> },
     ],
   },
   {
     group: "경기 · 현황",
     items: [
-      { id: "overview", num: "04", label: "OVERVIEW", sub: "전체 연구 현황", icon: <BarChart3 className="w-4 h-4" /> },
-      { id: "game", num: "05", label: "GAME", sub: "경기별 투구 탐색", icon: <Crosshair className="w-4 h-4" /> },
+      { id: "overview", num: "05", label: "OVERVIEW", sub: "전체 연구 현황", icon: <BarChart3 className="w-4 h-4" /> },
+      { id: "game", num: "06", label: "GAME", sub: "경기별 투구 탐색", icon: <Crosshair className="w-4 h-4" /> },
     ],
   },
   {
     group: "볼배합 · 선수",
     items: [
-      { id: "sequence", num: "06", label: "SEQUENCE", sub: "볼배합 · 전환 행렬", icon: <GitBranch className="w-4 h-4" /> },
-      { id: "pitcher", num: "07", label: "PITCHER", sub: "투수 분석", icon: <Activity className="w-4 h-4" /> },
-      { id: "batter", num: "08", label: "BATTER", sub: "타자 분석", icon: <User className="w-4 h-4" /> },
-      { id: "catcher", num: "09", label: "CATCHER", sub: "포수 분석", icon: <Shield className="w-4 h-4" /> },
+      { id: "sequence", num: "07", label: "SEQUENCE", sub: "볼배합 · 전환 행렬", icon: <GitBranch className="w-4 h-4" /> },
+      { id: "pitcher", num: "08", label: "PITCHER", sub: "투수 분석", icon: <Activity className="w-4 h-4" /> },
+      { id: "batter", num: "09", label: "BATTER", sub: "타자 분석", icon: <User className="w-4 h-4" /> },
+      { id: "catcher", num: "10", label: "CATCHER", sub: "포수 지문·P1~P4", icon: <Shield className="w-4 h-4" /> },
     ],
   },
   {
     group: "모델 · 원천",
     items: [
-      { id: "model", num: "10", label: "MODEL", sub: "720G 계층 모델 검증", icon: <BrainCircuit className="w-4 h-4" /> },
-      { id: "data", num: "11", label: "DATA", sub: "원천 데이터 · CSV", icon: <Database className="w-4 h-4" /> },
+      { id: "model", num: "11", label: "MODEL", sub: "720G·P1~P4 검증", icon: <BrainCircuit className="w-4 h-4" /> },
+      { id: "data", num: "12", label: "DATA", sub: "원천 데이터 · CSV", icon: <Database className="w-4 h-4" /> },
     ],
   },
 ];
@@ -62,7 +64,7 @@ export const Sidebar: React.FC = () => {
         <div>
           <div className="flex items-center gap-1.5">
             <span className="text-xs font-mono font-bold tracking-wider uppercase text-sky-500">databrew</span>
-            <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">v3.0</span>
+            <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">v4.0</span>
           </div>
           <div className="text-base font-black tracking-tight text-slate-900 dark:text-white leading-tight mt-0.5">
             INTUITION LAB
@@ -90,9 +92,9 @@ export const Sidebar: React.FC = () => {
         </div>
       </div>
 
-      <nav className="flex lg:flex-col overflow-x-auto lg:overflow-y-auto p-2.5 gap-2 lg:gap-3 flex-1">
+      <nav className="flex lg:flex-col overflow-x-auto lg:overflow-y-auto p-2.5 gap-2 lg:gap-2.5 flex-1">
         {NAV_GROUPS.map((g) => (
-          <div key={g.group} className="flex lg:flex-col gap-1 shrink-0">
+          <div key={g.group} className="flex lg:flex-col gap-0.5 shrink-0">
             <div className="hidden lg:block px-2.5 text-xs font-semibold tracking-wide text-slate-400 mb-0.5">
               {g.group}
             </div>
@@ -102,7 +104,7 @@ export const Sidebar: React.FC = () => {
                 <button
                   key={item.id}
                   onClick={() => setMenu(item.id)}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition whitespace-nowrap lg:whitespace-normal shrink-0 ${
+                  className={`flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition whitespace-nowrap lg:whitespace-normal shrink-0 ${
                     active
                       ? "bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/35 font-semibold"
                       : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 border border-transparent"
@@ -138,7 +140,7 @@ export const Sidebar: React.FC = () => {
         </div>
         <div className="flex justify-between">
           <span>MODEL</span>
-          <span className="text-emerald-400 font-semibold">v3.0 · 8-LVL</span>
+          <span className="text-emerald-400 font-semibold">v4.0 · 720G</span>
         </div>
       </div>
     </aside>

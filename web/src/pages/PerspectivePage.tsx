@@ -147,7 +147,7 @@ export const PerspectivePage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="text-xs font-mono uppercase tracking-widest text-indigo-400 font-bold">
-              01 · PERSPECTIVE — 하나의 공, 세 개의 관점
+              02 · PERSPECTIVE — 하나의 공, 세 개의 관점
             </div>
             <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
               투수 · 포수 · 타자 다중 관점 볼배합 연구실
@@ -380,7 +380,12 @@ export const PerspectivePage: React.FC = () => {
                               <div key={c.candidate_pitch_code} className={`flex items-center justify-between px-2 py-1 rounded text-xs font-mono ${c.is_actual ? "bg-sky-500/15 border border-sky-400/50" : "bg-slate-50 dark:bg-[#1c273b]"}`}>
                                 <span className="font-sans font-bold">{c.candidate_pitch_type} {c.is_actual ? "★" : ""}</span>
                                 <span className="text-slate-400">
-                                  2구Δ {c.seq2_rv_lift != null ? `${c.seq2_rv_lift > 0 ? "+" : ""}${(c.seq2_rv_lift * 100).toFixed(2)}` : "—"} · 구속차 {c.exp_speed_diff != null ? `${c.exp_speed_diff > 0 ? "+" : ""}${c.exp_speed_diff}` : "—"}
+                                  2구Δ {c.seq2_rv_lift != null ? `${c.seq2_rv_lift > 0 ? "+" : ""}${(c.seq2_rv_lift * 100).toFixed(2)}` : "—"}
+                                  {c.v4_catcher_shift_pp != null && (
+                                    <span className="ml-1.5 text-amber-300">
+                                      · 포수Δ {c.v4_catcher_shift_pp > 0 ? "+" : ""}{c.v4_catcher_shift_pp}%p
+                                    </span>
+                                  )}
                                 </span>
                                 <span className={(c.catcher_seq_rv ?? 0) < 0 ? "text-emerald-400 font-bold" : "text-rose-400"}>
                                   {c.catcher_seq_rv != null ? Number(c.catcher_seq_rv).toFixed(4) : "—"}

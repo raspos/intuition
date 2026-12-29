@@ -189,6 +189,7 @@ def main():
         "reg_trajectories": eng.v2_reg_trajectories,
         "casebook_auto": eng.v2_casebook_auto,
         "reg_follow_by_pitcher": reg_follow_by_pitcher,
+        "v4_research": eng.v4_research,
     }
     write_json("v2_bundle.json", v2_bundle)
     print("=== Static bundle export complete! ===")
