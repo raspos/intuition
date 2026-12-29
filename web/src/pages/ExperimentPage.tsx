@@ -24,7 +24,7 @@ import { fmtNum, fmtRate, MODEL_CATEGORY_META } from "../constants/pitches";
 export const ExperimentPage: React.FC = () => {
   const { filters, updateFilters, jumpToPerspective } = useLab();
   const [data, setData] = useState<any>(null);
-  const [subTab, setSubTab] = useState<"outcomes" | "pitchmap" | "pa_study">("outcomes");
+  const [subTab, setSubTab] = useState<"v3_study" | "outcomes" | "pitchmap" | "pa_study">("v3_study");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -42,6 +42,8 @@ export const ExperimentPage: React.FC = () => {
 
   const mk = filters.model_key;
   const expM = data.experiment?.by_model?.[mk];
+  const v3ks = data.experiment?.v3_ks_outcomes;
+  const shift272 = data.experiment?.shift_272_vs_720;
   const groups = expM?.groups || {};
   const adj = expM?.condition_adjusted_divergent_vs_aligned || {};
   const surpRows = expM?.surprise_vs_outcome || [];
@@ -101,16 +103,17 @@ export const ExperimentPage: React.FC = () => {
           </div>
 
           {/* Focused Sub-tabs to prevent overload */}
-          <div className="flex items-center bg-slate-100 dark:bg-[#0f1623] p-0.5 rounded border border-slate-200 dark:border-slate-800 text-xs font-mono">
+          <div className="flex flex-wrap items-center bg-slate-100 dark:bg-[#161f30] p-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-mono">
             {[
-              ["outcomes", "일치·불일치 성과 (단순/보정)"],
-              ["pitchmap", `전체 투구 지도 (${mapPoints.length}구)`],
-              ["pa_study", "타석 단위 볼배합 (7유형)"],
+              ["v3_study", "720G 순위·ΔRV·확률별"],
+              ["outcomes", "일치·불일치 (보정)"],
+              ["pitchmap", `투구 지도 (${mapPoints.length}구)`],
+              ["pa_study", "타석 볼배합 (7유형)"],
             ].map(([id, lbl]) => (
               <button
                 key={id}
                 onClick={() => setSubTab(id as any)}
-                className={`px-2.5 py-1 rounded ${subTab === id ? "bg-sky-600 text-white font-bold" : "text-slate-400"}`}
+                className={`px-3 py-1.5 rounded-md ${subTab === id ? "bg-sky-600 text-white font-bold" : "text-slate-400 hover:text-white"}`}
               >
                 {lbl}
               </button>
@@ -126,6 +129,252 @@ export const ExperimentPage: React.FC = () => {
       </CollapsibleNote>
 
       <FilterBar filteredCount={data.filtered_n} totalLabel="KS 평가 투구" />
+
+      {/* ============================================================== */}
+      {/* TAB 0: SECTION 6 — 720G v3.0 RANK / ΔRV / PROB / 3-PERSPECTIVE */}
+      {/* ============================================================== */}
+      {subTab === "v3_study" && v3ks && (
+        <div className="space-y-4">
+          {/* Top-1 Match vs Non-Match + Condition-Adjusted Summary */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <ChartCard
+              title="실제 선택 순위별 실제 성과 (720G 8계층 모델 · KS 1,592구)"
+              subtitle="실제 관측 성과(FACT)이며 반사실적 추정치와 분리 표기 · 음수 RV가 투수 유리"
+              filename="exp_v3_by_rank"
+              className="lg:col-span-7"
+            >
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm font-mono tabular-nums whitespace-nowrap">
+                  <thead className="border-b border-slate-200 dark:border-slate-700 text-xs text-slate-400">
+                    <tr>
+                      <th className="py-2 px-2">모델 내 순위</th>
+                      <th className="py-2 px-2 text-right">n</th>
+                      <th className="py-2 px-2 text-right">헛스윙률</th>
+                      <th className="py-2 px-2 text-right">스트라이크율</th>
+                      <th className="py-2 px-2 text-right">실제 RV [95% CI]</th>
+                      <th className="py-2 px-2 text-right">평균 선택확률</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    {(v3ks.by_rank || []).map((r: any) => (
+                      <tr key={r.label} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                        <td className="py-2 px-2 font-sans font-bold text-slate-900 dark:text-white">{r.label}</td>
+                        <td className="py-2 px-2 text-right font-bold">{r.n}</td>
+                        <td className="py-2 px-2 text-right text-sky-400">{fmtRate(r.whiff_rate)}</td>
+                        <td className="py-2 px-2 text-right">{fmtRate(r.strike_rate)}</td>
+                        <td className="py-2 px-2 text-right">
+                          <span className={r.rv_dist?.mean < 0 ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>
+                            {fmtNum(r.rv_dist?.mean, 4)}
+                          </span>{" "}
+                          <span className="text-xs text-slate-400">
+                            [{fmtNum(r.rv_dist?.ci_lo, 4)}, {fmtNum(r.rv_dist?.ci_hi, 4)}]
+                          </span>
+                        </td>
+                        <td className="py-2 px-2 text-right text-amber-300">{r.mean_sel_prob_pct ?? "—"}%</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </ChartCard>
+
+            <ChartCard
+              title="축 B 추정 신뢰도 등급별 실제 성과 (전 투구 포함)"
+              subtitle="불확실하거나 표본이 적은 투구도 제외하지 않고 신뢰도 등급별로 분리 관찰"
+              filename="exp_v3_by_reliability"
+              className="lg:col-span-5"
+            >
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm font-mono tabular-nums whitespace-nowrap">
+                  <thead className="border-b border-slate-200 dark:border-slate-700 text-xs text-slate-400">
+                    <tr>
+                      <th className="py-2 px-2">신뢰도 등급</th>
+                      <th className="py-2 px-2 text-right">n</th>
+                      <th className="py-2 px-2 text-right">평균 n_eff</th>
+                      <th className="py-2 px-2 text-right">헛스윙률</th>
+                      <th className="py-2 px-2 text-right">실제 RV</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    {(v3ks.by_reliability || []).map((r: any) => (
+                      <tr key={r.label}>
+                        <td className="py-2 px-2 font-sans font-bold text-slate-900 dark:text-white">{r.label}</td>
+                        <td className="py-2 px-2 text-right font-bold">{r.n}</td>
+                        <td className="py-2 px-2 text-right text-sky-400">{r.mean_n_eff ?? "—"}</td>
+                        <td className="py-2 px-2 text-right">{fmtRate(r.whiff_rate)}</td>
+                        <td className="py-2 px-2 text-right">{fmtNum(r.rv_dist?.mean, 4)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </ChartCard>
+          </div>
+
+          {/* Expected RV Gap Bins + Selection Probability Bins */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <ChartCard
+              title="기대 성과 차이(ΔRV) 구간별 실제 성과"
+              subtitle="최우선 추천 대비 기대 RV 차이가 클수록 실제 관측 성과가 달라지는지 검증"
+              filename="exp_v3_by_gap"
+            >
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm font-mono tabular-nums whitespace-nowrap">
+                  <thead className="border-b border-slate-200 dark:border-slate-700 text-xs text-slate-400">
+                    <tr>
+                      <th className="py-2 px-2">기대 RV 차이 구간</th>
+                      <th className="py-2 px-2 text-right">n</th>
+                      <th className="py-2 px-2 text-right">헛스윙률</th>
+                      <th className="py-2 px-2 text-right">실제 RV [95% CI]</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    {(v3ks.by_gap || []).map((r: any) => (
+                      <tr key={r.label}>
+                        <td className="py-2 px-2 font-sans font-bold">{r.label}</td>
+                        <td className="py-2 px-2 text-right">{r.n}</td>
+                        <td className="py-2 px-2 text-right text-sky-400">{fmtRate(r.whiff_rate)}</td>
+                        <td className="py-2 px-2 text-right">
+                          {fmtNum(r.rv_dist?.mean, 4)}{" "}
+                          <span className="text-xs text-slate-400">[{fmtNum(r.rv_dist?.ci_lo, 4)}, {fmtNum(r.rv_dist?.ci_hi, 4)}]</span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </ChartCard>
+
+            <ChartCard
+              title="구종 선택 확률 구간별 실제 성과 (720G 보정 모델)"
+              subtitle="선택 확률은 과거 패턴 추정치이며 타자 심리가 아님"
+              filename="exp_v3_by_sel_prob"
+            >
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm font-mono tabular-nums whitespace-nowrap">
+                  <thead className="border-b border-slate-200 dark:border-slate-700 text-xs text-slate-400">
+                    <tr>
+                      <th className="py-2 px-2">선택 확률 구간</th>
+                      <th className="py-2 px-2 text-right">n</th>
+                      <th className="py-2 px-2 text-right">헛스윙률</th>
+                      <th className="py-2 px-2 text-right">실제 RV [95% CI]</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    {(v3ks.by_sel_prob || []).map((r: any) => (
+                      <tr key={r.label}>
+                        <td className="py-2 px-2 font-sans font-bold">{r.label}</td>
+                        <td className="py-2 px-2 text-right">{r.n}</td>
+                        <td className="py-2 px-2 text-right text-amber-300">{fmtRate(r.whiff_rate)}</td>
+                        <td className="py-2 px-2 text-right">
+                          {fmtNum(r.rv_dist?.mean, 4)}{" "}
+                          <span className="text-xs text-slate-400">[{fmtNum(r.rv_dist?.ci_lo, 4)}, {fmtNum(r.rv_dist?.ci_hi, 4)}]</span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </ChartCard>
+          </div>
+
+          {/* 3-Perspective Independent Summaries + 272G -> 720G Pitcher Shift */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <ChartCard
+              title="포수 관점 시퀀스 리프트 & 투수 구위 군집별 성과"
+              subtitle="세 관점의 결과를 단일 점수로 합산하지 않고 독립 검증"
+              filename="exp_v3_perspectives"
+            >
+              <div className="space-y-4">
+                <div>
+                  <div className="text-xs font-mono font-bold text-indigo-300 mb-1.5">포수 관점 · 2구 시퀀스 RV 리프트별 성과</div>
+                  <table className="w-full text-left text-sm font-mono tabular-nums">
+                    <thead className="border-b border-slate-200 dark:border-slate-700 text-xs text-slate-400">
+                      <tr>
+                        <th className="py-1.5 px-2">시퀀스 구분</th>
+                        <th className="py-1.5 px-2 text-right">n</th>
+                        <th className="py-1.5 px-2 text-right">헛스윙률</th>
+                        <th className="py-1.5 px-2 text-right">실제 RV</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                      {(v3ks.perspectives?.catcher_seq_summary || []).map((r: any) => (
+                        <tr key={r.label}>
+                          <td className="py-1.5 px-2 font-sans font-bold">{r.label}</td>
+                          <td className="py-1.5 px-2 text-right">{r.n}</td>
+                          <td className="py-1.5 px-2 text-right text-sky-400">{fmtRate(r.whiff_rate)}</td>
+                          <td className="py-1.5 px-2 text-right">{fmtNum(r.rv_dist?.mean, 4)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div>
+                  <div className="text-xs font-mono font-bold text-sky-300 mb-1.5">투수 관점 · Level 3 구위 군집별 KS 성과</div>
+                  <table className="w-full text-left text-sm font-mono tabular-nums">
+                    <thead className="border-b border-slate-200 dark:border-slate-700 text-xs text-slate-400">
+                      <tr>
+                        <th className="py-1.5 px-2">구위 군집</th>
+                        <th className="py-1.5 px-2 text-right">n</th>
+                        <th className="py-1.5 px-2 text-right">헛스윙률</th>
+                        <th className="py-1.5 px-2 text-right">실제 RV</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                      {(v3ks.perspectives?.pitcher_clusters || []).map((r: any) => (
+                        <tr key={r.label}>
+                          <td className="py-1.5 px-2 font-sans font-bold">{r.label}</td>
+                          <td className="py-1.5 px-2 text-right">{r.n}</td>
+                          <td className="py-1.5 px-2 text-right">{fmtRate(r.whiff_rate)}</td>
+                          <td className="py-1.5 px-2 text-right">{fmtNum(r.rv_dist?.mean, 4)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </ChartCard>
+
+            {shift272?.by_pitcher?.length > 0 && (
+              <ChartCard
+                title="272경기 vs 720경기 모델 투수별 추정 불확실성 변화"
+                subtitle="720경기 확장 + 8계층 축소 추정 적용 전후 투수별 SE_diff 및 추천 구종 변경 건수"
+                filename="exp_v3_shift_272_720"
+              >
+                <div className="overflow-x-auto max-h-[320px] overflow-y-auto">
+                  <table className="w-full text-left text-sm font-mono tabular-nums whitespace-nowrap">
+                    <thead className="sticky top-0 bg-white dark:bg-[#161f30] border-b border-slate-200 dark:border-slate-700 text-xs text-slate-400">
+                      <tr>
+                        <th className="py-2 px-2">투수</th>
+                        <th className="py-2 px-2 text-right">KS구</th>
+                        <th className="py-2 px-2 text-right">SE(272→720)</th>
+                        <th className="py-2 px-2 text-right">변화%</th>
+                        <th className="py-2 px-2 text-right">추천변경</th>
+                        <th className="py-2 px-2 text-right">평균 n_eff</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                      {shift272.by_pitcher.slice(0, 14).map((r: any) => (
+                        <tr key={r.pitcher_id}>
+                          <td className="py-1.5 px-2 font-sans font-bold">{r.pitcher_name} <span className="text-xs text-slate-400">({r.team})</span></td>
+                          <td className="py-1.5 px-2 text-right">{r.ks_n}</td>
+                          <td className="py-1.5 px-2 text-right text-xs">{r.se_diff_272} → {r.se_diff_720}</td>
+                          <td className={`py-1.5 px-2 text-right font-bold ${r.se_change_pct < 0 ? "text-emerald-400" : "text-amber-300"}`}>
+                            {r.se_change_pct > 0 ? "+" : ""}{r.se_change_pct}%
+                          </td>
+                          <td className="py-1.5 px-2 text-right">{r.rec_changed_n}</td>
+                          <td className="py-1.5 px-2 text-right text-sky-400">{r.mean_n_eff}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </ChartCard>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* ============================================================== */}
       {/* TAB 1: OUTCOMES BY ALIGNMENT GROUP (SIMPLE + CONDITION-ADJUSTED) */}

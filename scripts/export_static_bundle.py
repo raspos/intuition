@@ -123,7 +123,7 @@ def main():
         }
 
     reg_precomputed = {
-        "reg_total_games": 272,
+        "reg_total_games": int(eng.df_reg["game_id"].nunique()),
         "reg_total_pitches": len(eng.df_reg),
         "overview_reg_pitch_mix": {
             r["pitch_type"]: {"reg_n": r["reg_n"], "reg_usage_pct": r["reg_usage_pct"], "reg_avg_speed": r["reg_avg_speed"]}

@@ -15,6 +15,7 @@ import { StrikeZoneSVG } from "../components/StrikeZoneSVG";
 import { FilmstripView } from "../components/FilmstripView";
 import { TrajectoryOverlaySVG } from "../components/TrajectoryOverlaySVG";
 import { PredictabilityQuadChart, SelectionProbTimeline } from "../components/PredictabilityQuadChart";
+import { RankConfidenceChart, TwoAxisPanel } from "../components/RankConfidenceChart";
 import { ChartCard } from "../components/ChartCard";
 import { CollapsibleNote } from "../components/CollapsibleNote";
 import {
@@ -314,58 +315,31 @@ export const PerspectivePage: React.FC = () => {
           {viewMode === "compare" && (
             <div className="space-y-3">
               <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
-                {/* COL 1: PITCHER PERSPECTIVE */}
+                {/* COL 1: PITCHER PERSPECTIVE (Independent Rank + 95% CI + 272G vs 720G Shift) */}
                 <ChartCard
                   title="투수의 관점"
-                  subtitle={`정규시즌 ${pv.reg_pitches_total}구 · 당일 직전 ${pv.today_pitches_before}구 기준 (투구 전 정보만 사용 · 성과와 심리적 자신감 구분)`}
+                  subtitle={`720G 8계층 모델 · 구위 군집: ${p.v3_stuff_cluster_label || "—"} · 정규시즌 ${pv.reg_pitches_total}구 · 당일 직전 ${pv.today_pitches_before}구 기준`}
                   filename={`persp_pitcher_${p.game_pitch_seq}`}
                 >
-                  <div className="space-y-2 text-sm">
-                    <div className="space-y-2 max-h-[360px] overflow-y-auto pr-1">
-                      {[...pv.repertoire_cards]
-                        .sort((a: any, b: any) => a[`${mk}_exp_rv`] - b[`${mk}_exp_rv`])
-                        .map((c: any) => (
-                          <div
-                            key={c.pitch_type_code}
-                            className={`p-2.5 rounded-lg border ${
-                              c.is_actual
-                                ? "bg-sky-500/15 border-sky-400"
-                                : "bg-slate-50 dark:bg-[#1c273b] border-slate-200 dark:border-slate-700/70"
-                            }`}
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="font-bold flex items-center gap-1.5 text-sm">
-                                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: getPitchColor(c.pitch_type) }} />
-                                {c.pitch_type}
-                                {c.is_actual && <span className="text-xs px-1.5 py-0.5 rounded bg-sky-500 text-white">실제</span>}
-                              </span>
-                              <span className="font-mono text-sm">
-                                RV <strong>{c[`${mk}_exp_rv`].toFixed(4)}</strong>
-                                <span className="text-slate-400 text-xs"> ±{c[`${mk}_se_rv`].toFixed(4)}</span>
-                              </span>
-                            </div>
-                            <div className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1 font-mono text-xs text-slate-400">
-                              <span>정규 {c.reg_usage_pct}% (n={c.reg_n})</span>
-                              <span>당일 {c.today_n}구 ({c.today_avg_speed ?? "—"})</span>
-                              <span>구속Δ {c.speed_delta_today != null ? `${c.speed_delta_today > 0 ? "+" : ""}${c.speed_delta_today}` : "—"}</span>
-                              <span>무브 H:{c.pfx_x_delta_today ?? "—"} V:{c.pfx_z_delta_today ?? "—"}</span>
-                              <span>Whiff {(c.c_whiff_prob * 100).toFixed(1)}%</span>
-                              <span>Str {(c.c_strike_prob * 100).toFixed(1)}%</span>
-                            </div>
-                          </div>
-                        ))}
-                    </div>
+                  <div className="space-y-3">
+                    {p.v3_stuff_cluster_label && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400">
+                        <span>군집: <strong className="text-sky-300 font-sans">{p.v3_stuff_cluster_label}</strong></span>
+                        <span>당일 직전 {pv.today_pitches_before}구 · H2H {p.v3_h2h_sample_n ?? 0}구</span>
+                      </div>
+                    )}
+                    <RankConfidenceChart candidates={bv.candidates} show272Shift={true} />
                   </div>
                 </ChartCard>
 
-                {/* COL 2: CATCHER PERSPECTIVE */}
+                {/* COL 2: CATCHER PERSPECTIVE (Independent 2/3-Pitch Sequence Lift + Transitions) */}
                 <ChartCard
                   title="포수의 관점"
-                  subtitle={`직전 맥락: ${cv.prev_pitch_context} · 실제 위치≠요구 위치, 단독 결정 단정 금지`}
+                  subtitle={`직전 맥락: ${cv.prev_pitch_context} · 720G 2구·3구 시퀀스 리프트 · 실제 위치≠요구 위치, 단독 결정 단정 금지`}
                   filename={`persp_catcher_${p.game_pitch_seq}`}
                 >
-                  <div className="space-y-2.5 text-sm">
-                    <div className="space-y-1.5 max-h-[240px] overflow-y-auto">
+                  <div className="space-y-3 text-sm">
+                    <div className="space-y-1.5 max-h-[220px] overflow-y-auto">
                       {cv.pa_transitions.map((t: any) => (
                         <button
                           key={t.raw_record_id}
@@ -391,6 +365,32 @@ export const PerspectivePage: React.FC = () => {
                         </button>
                       ))}
                     </div>
+
+                    {/* Independent Catcher Sequence Model (2-pitch & 3-pitch lift) */}
+                    {bv.candidates?.some((c: any) => c.catcher_seq_rv != null) && (
+                      <div className="border-t border-slate-200 dark:border-slate-700/70 pt-2.5 space-y-1.5">
+                        <div className="text-xs font-mono text-indigo-300 font-bold">
+                          후속 구종 시퀀스 가치 (2구·3구 리프트 · 720G)
+                        </div>
+                        <div className="space-y-1">
+                          {[...bv.candidates]
+                            .sort((a: any, b: any) => (a.catcher_seq_rv ?? 0) - (b.catcher_seq_rv ?? 0))
+                            .slice(0, 4)
+                            .map((c: any) => (
+                              <div key={c.candidate_pitch_code} className={`flex items-center justify-between px-2 py-1 rounded text-xs font-mono ${c.is_actual ? "bg-sky-500/15 border border-sky-400/50" : "bg-slate-50 dark:bg-[#1c273b]"}`}>
+                                <span className="font-sans font-bold">{c.candidate_pitch_type} {c.is_actual ? "★" : ""}</span>
+                                <span className="text-slate-400">
+                                  2구Δ {c.seq2_rv_lift != null ? `${c.seq2_rv_lift > 0 ? "+" : ""}${(c.seq2_rv_lift * 100).toFixed(2)}` : "—"} · 구속차 {c.exp_speed_diff != null ? `${c.exp_speed_diff > 0 ? "+" : ""}${c.exp_speed_diff}` : "—"}
+                                </span>
+                                <span className={(c.catcher_seq_rv ?? 0) < 0 ? "text-emerald-400 font-bold" : "text-rose-400"}>
+                                  {c.catcher_seq_rv != null ? Number(c.catcher_seq_rv).toFixed(4) : "—"}
+                                </span>
+                              </div>
+                            ))}
+                        </div>
+                      </div>
+                    )}
+
                     <div className="border-t border-slate-200 dark:border-slate-700/70 pt-2">
                       <div className="text-xs font-mono text-slate-400 mb-1.5">
                         정규시즌 후속 구종 ({cv.prev_pitch_context})
@@ -406,17 +406,41 @@ export const PerspectivePage: React.FC = () => {
                   </div>
                 </ChartCard>
 
-                {/* COL 3: BATTER PERSPECTIVE */}
+                {/* COL 3: BATTER PERSPECTIVE (720G Selection Prob + Zone Predictability + Flight-Time Diff) */}
                 <ChartCard
                   title="타자의 관점"
-                  subtitle="관측 패턴 기반 확률 추정(합=100%) · 타자 실제 생각 단정 금지"
+                  subtitle="720G 관측 패턴 기반 선택 확률(합=100%) · 존 진입 확률 · 직구 대비 홈 도달시간차(ms) · 타자 실제 생각 단정 금지"
                   filename={`persp_batter_${p.game_pitch_seq}`}
                 >
-                  <PredictabilityQuadChart
-                    candidates={bv.candidates}
-                    modelKey={mk}
-                    surpriseIndex={bv.surprise_index}
-                  />
+                  <div className="space-y-3">
+                    <PredictabilityQuadChart
+                      candidates={bv.candidates}
+                      modelKey={mk}
+                      surpriseIndex={bv.surprise_index}
+                    />
+                    {bv.candidates?.some((c: any) => c.zone_prob != null || c.flight_time_diff_ms != null) && (
+                      <div className="border-t border-slate-200 dark:border-slate-700/70 pt-2.5 space-y-1.5">
+                        <div className="text-xs font-mono text-amber-300 font-bold">
+                          존 예측 가능성 & 홈 도달시간차 (직구 대비)
+                        </div>
+                        <div className="grid grid-cols-2 gap-1.5 font-mono text-xs">
+                          {[...bv.candidates]
+                            .sort((a: any, b: any) => (b.selection_prob_pct ?? 0) - (a.selection_prob_pct ?? 0))
+                            .slice(0, 4)
+                            .map((c: any) => (
+                              <div key={c.candidate_pitch_code} className={`p-1.5 rounded ${c.is_actual ? "bg-sky-500/15 border border-sky-400/50" : "bg-slate-50 dark:bg-[#1c273b]"}`}>
+                                <div className="font-sans font-bold text-slate-900 dark:text-white">
+                                  {c.candidate_pitch_type} {c.selection_prob_pct != null ? `${c.selection_prob_pct}%` : ""}
+                                </div>
+                                <div className="text-slate-400 mt-0.5">
+                                  존 {c.zone_prob != null ? `${(c.zone_prob * 100).toFixed(0)}%` : "—"} · {c.flight_time_diff_ms != null ? `${c.flight_time_diff_ms > 0 ? "+" : ""}${c.flight_time_diff_ms}ms` : "—"}
+                                </div>
+                              </div>
+                            ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </ChartCard>
               </div>
 
@@ -462,35 +486,8 @@ export const PerspectivePage: React.FC = () => {
                 )}
               </ChartCard>
 
-              {/* BOTTOM: MODEL A/B/C COMPARISON BAR (Not forced into a single score!) */}
-              <div className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg p-3 grid grid-cols-1 md:grid-cols-4 gap-3 text-xs font-mono">
-                {(["a", "b", "c"] as const).map((k) => {
-                  const cat = p[`model_${k}_category`];
-                  return (
-                    <div key={k} className="p-2.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-800 space-y-1">
-                      <div className="flex justify-between items-center">
-                        <span className="font-bold text-slate-400">MODEL {k.toUpperCase()}</span>
-                        {cat && (
-                          <span className={`px-1.5 py-0.2 rounded border text-xs ${MODEL_CATEGORY_META[cat]?.badgeClass}`}>
-                            {MODEL_CATEGORY_META[cat]?.short}
-                          </span>
-                        )}
-                      </div>
-                      <div>추천: <strong className="text-emerald-400">{p[`model_${k}_rec_type`]}</strong> (실제: <strong>{p.pitch_type}</strong>)</div>
-                      <div className="text-xs text-slate-400">
-                        ΔRV: +{fmtNum(p[`model_${k}_rv_diff`], 4)} (공분산 SE ±{fmtNum(p[`model_${k}_se_diff`], 4)})
-                      </div>
-                    </div>
-                  );
-                })}
-                <div className="p-2.5 rounded bg-sky-500/10 border border-sky-500/30 space-y-1">
-                  <div className="font-bold text-sky-400">실제 관측 성과 (FACT)</div>
-                  <div>실제 RV: <strong className={p.pitch_rv < 0 ? "text-emerald-400" : "text-rose-400"}>{fmtNum(p.pitch_rv, 4)}</strong></div>
-                  <div className="text-xs text-slate-300">
-                    선택확률 {p.selection_prob_actual != null ? `${(p.selection_prob_actual * 100).toFixed(1)}%` : "—"} · Surprise {fmtNum(p.surprise_index, 2)}
-                  </div>
-                </div>
-              </div>
+              {/* BOTTOM: TWO-AXIS INDEPENDENT UNCERTAINTY & 272G->720G SHIFT PANEL */}
+              <TwoAxisPanel pitch={p} />
             </div>
           )}
 

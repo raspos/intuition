@@ -1,0 +1,45 @@
+{
+  "validated_at": "2026-12-29T19:45:00.319149+09:00",
+  "games_count": 720,
+  "total_pitches": 221538,
+  "date_range": [
+    "2026-03-28",
+    "2026-10-12"
+  ],
+  "strict_leak_free_before_ks": true,
+  "duplicate_raw_record_ids_removed": 0,
+  "parse_errors": [],
+  "teams_count": 10,
+  "unique_pitchers": 296,
+  "unique_batters": 291,
+  "unique_catchers": 44,
+  "ks_linkage": {
+    "ks_players_total": 58,
+    "ks_players_linked": 58,
+    "ks_linkage_rate_pct": 100.0,
+    "ks_pitchers_linked": "25/25",
+    "ks_batters_linked": "33/33",
+    "ks_catchers_linked": "4/4"
+  },
+  "coverage_pct": {
+    "pitch_type": 100.0,
+    "speed_kmh": 100.0,
+    "plate_x_ft": 99.961,
+    "plate_z_ft": 99.961,
+    "pfx_x_cm": 99.961,
+    "pfx_z_cm": 99.961,
+    "release_x_ft": 99.961,
+    "catcher_id": 100.0,
+    "pitcher_throws": 100.0,
+    "batter_bats": 100.0
+  },
+  "missingness_pct": {
+    "pitch_type": 0.0,
+    "speed_kmh": 0.0,
+    "plate_x_ft": 0.039,
+    "plate_z_ft": 0.039,
+    "pfx_x_cm": 0.039,
+    "pfx_z_cm": 0.039,
+    "catcher_id": 0.0
+  }
+}

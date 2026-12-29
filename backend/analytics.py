@@ -686,7 +686,7 @@ class IntuitionDataEngine:
             pa_patterns = []
             if not d.empty:
                 pa_seqs = d.sort_values(["pa_id", "pa_pitch_seq"]).groupby("pa_id").agg(
-                    pattern=("pitch_type", lambda s: " → ".join(s.tolist())),
+                    pattern=("pitch_type", lambda s: " → ".join(s.fillna("미상").astype(str).tolist())),
                     pitches=("pa_pitch_seq", "size"),
                     outcome=("pa_outcome_category", "last"),
                 ).reset_index()
@@ -1333,6 +1333,15 @@ class IntuitionDataEngine:
             "model_c_rec_rv", "model_c_actual_rv", "model_c_se_diff", "model_c_rv_residual",
             "model_a_rv_residual", "model_b_rv_residual",
             "selection_prob_actual", "selection_prob_top_type", "selection_prob_top", "surprise_index",
+            # v3.0 720G Two-Axis & 3-Perspective Fields
+            "v3_actual_exp_rv", "v3_actual_se_rv", "v3_actual_ci95_lo", "v3_actual_ci95_hi",
+            "v3_actual_zone_prob", "v3_is_top1_match", "v3_actual_rank", "v3_n_candidates",
+            "v3_rv_gap_from_best", "v3_rarity_tier", "v3_raw_sample_n", "v3_batter_sample_n",
+            "v3_h2h_sample_n", "v3_effective_sample_n", "v3_se_diff", "v3_prob_actual_better",
+            "v3_reliability_tier", "v3_comparable", "v3_stuff_cluster_label",
+            "v3_batter_vuln_rv", "v3_seq2_rv_lift", "v3_seq3_rv_lift", "v3_catcher_seq_rv",
+            "v3_flight_time_diff_ms",
+            "m272_rec_type", "m272_actual_exp_rv", "m272_se_diff", "m272_actual_rank", "m272_rv_gap",
         ]
         avail = [c for c in cols if c in df.columns]
         # Replace NaN/inf with None cleanly via pandas json roundtrip or dict clean
@@ -1426,6 +1435,25 @@ class IntuitionDataEngine:
                 "b_exp_rv": c["b_exp_rv"], "b_se_rv": c["b_se_rv"],
                 "c_exp_rv": c["c_exp_rv"], "c_se_rv": c["c_se_rv"],
                 "c_whiff_prob": c["c_whiff_prob"], "c_strike_prob": c["c_strike_prob"],
+                # v3 720G hierarchical & 3-perspective candidate attributes
+                "rank": c.get("rank"),
+                "ci95_lo": c.get("ci95_lo"),
+                "ci95_hi": c.get("ci95_hi"),
+                "n_eff": c.get("n_eff"),
+                "h2h_n": c.get("h2h_n"),
+                "cluster_label": c.get("cluster_label"),
+                "batter_vuln_rv": c.get("batter_vuln_rv"),
+                "seq2_rv_lift": c.get("seq2_rv_lift"),
+                "seq2_wh_lift": c.get("seq2_wh_lift"),
+                "seq2_n": c.get("seq2_n"),
+                "seq3_rv_lift": c.get("seq3_rv_lift"),
+                "seq3_n": c.get("seq3_n"),
+                "catcher_seq_rv": c.get("catcher_seq_rv"),
+                "zone_prob": c.get("zone_prob"),
+                "exp_speed_diff": c.get("exp_speed_diff"),
+                "flight_time_diff_ms": c.get("flight_time_diff_ms"),
+                "m272_exp_rv": c.get("m272_exp_rv"),
+                "m272_se_rv": c.get("m272_se_rv"),
             })
 
         # --- 2) CATCHER PERSPECTIVE (Inter-pitch sequencing & transitions) ---
@@ -1594,6 +1622,10 @@ class IntuitionDataEngine:
                 "c_diff": _safe_float(getattr(r, "model_c_rv_diff", None), 4),
                 "c_res": _safe_float(getattr(r, "model_c_rv_residual", None), 4),
                 "c_cat": getattr(r, "model_c_category", None),
+                "v3_rank": int(getattr(r, "v3_actual_rank", 1)) if pd.notna(getattr(r, "v3_actual_rank", None)) else None,
+                "v3_rel": getattr(r, "v3_reliability_tier", None),
+                "v3_se_diff": _safe_float(getattr(r, "v3_se_diff", None), 4),
+                "m272_gap": _safe_float(getattr(r, "m272_rv_gap", None), 4),
             }
             for r in df.itertuples()
         ]

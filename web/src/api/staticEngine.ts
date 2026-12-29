@@ -23,7 +23,7 @@ async function loadStore(): Promise<StaticStore> {
   if (!storePromise) {
     storePromise = (async () => {
       const base = import.meta.env.BASE_URL || "./";
-      const v = "2.0.0";
+      const v = "3.0.0";
       const [ksPitches, ksCandidates, meta, reg, v2] = await Promise.all([
         fetch(`${base}static-data/ks_pitches.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
         fetch(`${base}static-data/ks_candidates.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
@@ -1085,6 +1085,24 @@ export async function handleStaticApi(path: string, params?: URLSearchParams): P
         b_exp_rv: c.b_exp_rv, b_se_rv: c.b_se_rv,
         c_exp_rv: c.c_exp_rv, c_se_rv: c.c_se_rv,
         c_whiff_prob: c.c_whiff_prob, c_strike_prob: c.c_strike_prob,
+        rank: c.rank,
+        ci95_lo: c.ci95_lo,
+        ci95_hi: c.ci95_hi,
+        n_eff: c.n_eff,
+        h2h_n: c.h2h_n,
+        cluster_label: c.cluster_label,
+        batter_vuln_rv: c.batter_vuln_rv,
+        seq2_rv_lift: c.seq2_rv_lift,
+        seq2_wh_lift: c.seq2_wh_lift,
+        seq2_n: c.seq2_n,
+        seq3_rv_lift: c.seq3_rv_lift,
+        seq3_n: c.seq3_n,
+        catcher_seq_rv: c.catcher_seq_rv,
+        zone_prob: c.zone_prob,
+        exp_speed_diff: c.exp_speed_diff,
+        flight_time_diff_ms: c.flight_time_diff_ms,
+        m272_exp_rv: c.m272_exp_rv,
+        m272_se_rv: c.m272_se_rv,
       };
     });
 
@@ -1203,6 +1221,10 @@ export async function handleStaticApi(path: string, params?: URLSearchParams): P
       a_diff: round(r.model_a_rv_diff, 4), a_res: round(r.model_a_rv_residual, 4), a_cat: r.model_a_category,
       b_diff: round(r.model_b_rv_diff, 4), b_res: round(r.model_b_rv_residual, 4), b_cat: r.model_b_category,
       c_diff: round(r.model_c_rv_diff, 4), c_res: round(r.model_c_rv_residual, 4), c_cat: r.model_c_category,
+      v3_rank: r.v3_actual_rank ?? null,
+      v3_rel: r.v3_reliability_tier ?? null,
+      v3_se_diff: round(r.v3_se_diff, 4),
+      m272_gap: round(r.m272_rv_gap, 4),
     }));
     return { filtered_n: rows.length, experiment: s.v2?.experiment || {}, pitch_map };
   }

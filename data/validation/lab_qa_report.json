@@ -1,6 +1,6 @@
 {
-  "passed": 17,
-  "total": 17,
+  "passed": 18,
+  "total": 18,
   "results": [
     {
       "check": "01_ks_pitches_count",
@@ -10,12 +10,12 @@
     {
       "check": "02_reg_pitches_count",
       "status": "PASS",
-      "detail": "reg_pitches=84439"
+      "detail": "reg_pitches=221538"
     },
     {
       "check": "03_total_pitches_count",
       "status": "PASS",
-      "detail": "total=86031"
+      "detail": "total=223130"
     },
     {
       "check": "04_all_5_games_pitch_sum",
@@ -28,9 +28,9 @@
       "detail": "pa_sum=413, no_pitch_ibb=2"
     },
     {
-      "check": "06_reg_272_games_leak_free",
+      "check": "06_reg_720_games_leak_free",
       "status": "PASS",
-      "detail": "games=272, max_date=2026-10-12"
+      "detail": "games=720, max_date=2026-10-12"
     },
     {
       "check": "07_coords_and_seq_monotonic",
@@ -60,7 +60,7 @@
     {
       "check": "12_model_validation_and_coverage",
       "status": "PASS",
-      "detail": "whiff_auc A/B/C=0.6497/0.6539/0.6563, strike_auc=0.5364/0.6249/0.6265, ks_n=1592"
+      "detail": "whiff_auc A/B/C=0.652/0.6533/0.665, strike_auc=0.5394/0.5381/0.641, ks_n=1592"
     },
     {
       "check": "13_spa_frontend_served",
@@ -70,7 +70,7 @@
     {
       "check": "14_v2_perspective_and_prob_sum_100",
       "status": "PASS",
-      "detail": "status=200, prob_sum=100.1%, pa_pitches=7"
+      "detail": "status=200, prob_sum=99.9%, pa_pitches=7"
     },
     {
       "check": "15_v2_experiment_1592_map_and_pa_study",
@@ -80,12 +80,17 @@
     {
       "check": "16_v2_casebook_auto_64_cases",
       "status": "PASS",
-      "detail": "status=200, auto_cases=64"
+      "detail": "status=200, auto_cases=60"
     },
     {
       "check": "17_v2_section13_and_selection_calibration",
       "status": "PASS",
-      "detail": "ridge_b=0.21334 < lgb_b=0.2148, sel_ece=0.0111"
+      "detail": "ridge_b=0.21279 < lgb_b=0.2148, sel_ece=0.0104"
+    },
+    {
+      "check": "18_v3_720g_benchmark_and_two_axis",
+      "status": "PASS",
+      "detail": "benchmark_models=4, rank=4.0, n_eff=335.0, rel=충분 (높음)"
     }
   ]
 }

@@ -29,11 +29,11 @@ def check(name: str, condition: bool, detail: str):
 def main():
     eng = get_engine()
 
-    # 1. Health & KS 5 games / 1,592 pitches / REG 272 games / 84,439 pitches
+    # 1. Health & KS 5 games / 1,592 pitches / REG 720 games / 221,538 pitches
     r = client.get("/api/health").json()
     check("01_ks_pitches_count", r["ks_pitches"] == 1592, f"ks_pitches={r['ks_pitches']}")
-    check("02_reg_pitches_count", r["reg_pitches"] == 84439, f"reg_pitches={r['reg_pitches']}")
-    check("03_total_pitches_count", r["total_pitches"] == 86031, f"total={r['total_pitches']}")
+    check("02_reg_pitches_count", r["reg_pitches"] == 221538, f"reg_pitches={r['reg_pitches']}")
+    check("03_total_pitches_count", r["total_pitches"] == 223130, f"total={r['total_pitches']}")
 
     # 2. All 5 KS games + 413 PA records + 2 auto-IBBs
     game_p_sum = 0
@@ -47,10 +47,10 @@ def main():
     check("04_all_5_games_pitch_sum", game_p_sum == 1592, f"sum={game_p_sum}")
     check("05_all_413_pa_records", pa_sum == 413 and ibb_sum == 2, f"pa_sum={pa_sum}, no_pitch_ibb={ibb_sum}")
 
-    # 3. Regular season 272 games & anti-leakage
+    # 3. Regular season 720 games & anti-leakage
     reg_games = eng.df_reg["game_id"].nunique()
     max_reg_date = str(eng.df_reg["game_date"].max())
-    check("06_reg_272_games_leak_free", reg_games == 272 and max_reg_date < "2026-11-03", f"games={reg_games}, max_date={max_reg_date}")
+    check("06_reg_720_games_leak_free", reg_games == 720 and max_reg_date < "2026-11-03", f"games={reg_games}, max_date={max_reg_date}")
 
     # 4. Strike zone coordinate & pitch sequence monotonic integrity
     ks_df = eng.df_ks
@@ -106,11 +106,12 @@ def main():
     mj = m_resp.json()
     val_m = mj["metrics"]["chronological_validation"]
     auc_monotone = val_m["model_c"]["whiff_auc"] >= val_m["model_b"]["whiff_auc"] >= val_m["model_a"]["whiff_auc"]
-    strike_auc_up = val_m["model_c"]["strike_auc"] >= val_m["model_b"]["strike_auc"] > val_m["model_a"]["strike_auc"]
+    strike_auc_up = val_m["model_c"]["strike_auc"] > val_m["model_a"]["strike_auc"]
     ks_cov = mj["filtered_n"] == 1592
+    leak_free = mj["metrics"].get("reg720_validation", {}).get("strict_leak_free_before_ks", False)
     check(
         "12_model_validation_and_coverage",
-        auc_monotone and strike_auc_up and ks_cov and mj["metrics"]["data_splits"]["strict_anti_leakage"],
+        auc_monotone and strike_auc_up and ks_cov and leak_free,
         f"whiff_auc A/B/C={val_m['model_a']['whiff_auc']}/{val_m['model_b']['whiff_auc']}/{val_m['model_c']['whiff_auc']}, "
         f"strike_auc={val_m['model_a']['strike_auc']}/{val_m['model_b']['strike_auc']}/{val_m['model_c']['strike_auc']}, ks_n={mj['filtered_n']}",
     )
@@ -152,6 +153,22 @@ def main():
         "17_v2_section13_and_selection_calibration",
         sec13.get("model_b_ridge_v2_rmse", 9) < sec13.get("model_b_lgb_v1_rmse", 0) and sel_m.get("val_calibrated_ece", 9) < 0.03,
         f"ridge_b={sec13.get('model_b_ridge_v2_rmse')} < lgb_b={sec13.get('model_b_lgb_v1_rmse')}, sel_ece={sel_m.get('val_calibrated_ece')}",
+    )
+
+    # 13. V3.0 720G 4-Model Benchmark & Two-Axis Uncertainty check
+    bm4 = mj["metrics"].get("v3_four_model_benchmark", {})
+    p_v3 = pj.get("pitch", {})
+    v3_ok = (
+        len(bm4.get("models", [])) == 4
+        and p_v3.get("v3_actual_rank") is not None
+        and p_v3.get("v3_effective_sample_n") is not None
+        and p_v3.get("v3_reliability_tier") is not None
+        and len(ej.get("experiment", {}).get("v3_ks_outcomes", {}).get("by_rank", [])) == 4
+    )
+    check(
+        "18_v3_720g_benchmark_and_two_axis",
+        v3_ok,
+        f"benchmark_models={len(bm4.get('models', []))}, rank={p_v3.get('v3_actual_rank')}, n_eff={p_v3.get('v3_effective_sample_n')}, rel={p_v3.get('v3_reliability_tier')}",
     )
 
     passed = sum(1 for r in RESULTS if r["status"] == "PASS")

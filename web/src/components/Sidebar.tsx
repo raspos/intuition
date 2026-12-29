@@ -62,7 +62,7 @@ export const Sidebar: React.FC = () => {
         <div>
           <div className="flex items-center gap-1.5">
             <span className="text-xs font-mono font-bold tracking-wider uppercase text-sky-500">databrew</span>
-            <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">v2.0</span>
+            <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">v3.0</span>
           </div>
           <div className="text-base font-black tracking-tight text-slate-900 dark:text-white leading-tight mt-0.5">
             INTUITION LAB
@@ -134,11 +134,11 @@ export const Sidebar: React.FC = () => {
         </div>
         <div className="flex justify-between">
           <span>REG 2026</span>
-          <span className="text-slate-800 dark:text-slate-200 font-semibold">272G · 84,439P</span>
+          <span className="text-slate-800 dark:text-slate-200 font-semibold">720G · 221,538P</span>
         </div>
         <div className="flex justify-between">
           <span>MODEL</span>
-          <span className="text-emerald-400 font-semibold">v2.0 · COV-SE</span>
+          <span className="text-emerald-400 font-semibold">v3.0 · 8-LVL</span>
         </div>
       </div>
     </aside>

@@ -63,13 +63,132 @@ export const ModelPage: React.FC = () => {
         <div>
           <div className="text-xs font-mono uppercase tracking-widest text-sky-500">07 · MODEL</div>
           <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
-            정량 모델 비교 (Model A 정적 · Model B 상황 · Model C 적응형)
+            720경기 계층 모델 검증 · 272G vs 720G 비교
           </h1>
         </div>
         <div className="text-sm font-mono text-slate-400">
-          {m.model_version}
+          {m.model_version} · 정규 {m.data_splits.full_reg_games || 720}G ({(m.data_splits.full_reg_n || m.data_splits.train_n).toLocaleString()}구)
         </div>
       </div>
+
+      {/* SECTION 5: 4-MODEL CHRONOLOGICAL BENCHMARK (272G vs 720G Flat vs 720G 8-Level Hier vs 720G Adaptive) */}
+      {m.v3_four_model_benchmark && (
+        <ChartCard
+          title="기존 272G vs 신규 720G 4종 모델 동일 검증 비교"
+          subtitle={`${m.v3_four_model_benchmark.eval_set_label} · 복잡한 모델이 항상 우수하다고 가정하지 않고 지표별 최우수 모델(★)을 독립 선정`}
+          filename="model_v3_four_model_benchmark"
+        >
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm font-mono tabular-nums whitespace-nowrap">
+              <thead className="border-b border-slate-200 dark:border-slate-700 text-xs text-slate-400">
+                <tr>
+                  <th className="py-2 px-2.5">모델 (학습 투구)</th>
+                  <th className="py-2 px-2 text-right">RV RMSE</th>
+                  <th className="py-2 px-2 text-right">RV MAE</th>
+                  <th className="py-2 px-2 text-right">Whiff AUC</th>
+                  <th className="py-2 px-2 text-right">Strike AUC</th>
+                  <th className="py-2 px-2 text-right">Whiff ECE</th>
+                  <th className="py-2 px-2 text-right">선택 LL / Brier</th>
+                  <th className="py-2 px-2 text-right">평균 순위</th>
+                  <th className="py-2 px-2 text-right">비교가능%</th>
+                  <th className="py-2 px-2 text-right">표본부족%</th>
+                  <th className="py-2 px-2 text-right">SE_diff (vs272)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                {m.v3_four_model_benchmark.models.map((row: any) => {
+                  const best = m.v3_four_model_benchmark.best_by_metric || {};
+                  const star = (metric: string) => best[metric] === row.key;
+                  return (
+                    <tr key={row.key} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <td className="py-2.5 px-2.5 font-sans font-bold text-slate-900 dark:text-white">
+                        {row.name}
+                        <span className="ml-1.5 text-xs font-mono text-slate-400">({row.train_n.toLocaleString()})</span>
+                      </td>
+                      <td className={`py-2.5 px-2 text-right ${star("rv_rmse") ? "text-emerald-400 font-bold" : ""}`}>
+                        {row.rv_rmse}{star("rv_rmse") ? " ★" : ""}
+                      </td>
+                      <td className={`py-2.5 px-2 text-right ${star("rv_mae") ? "text-emerald-400 font-bold" : ""}`}>
+                        {row.rv_mae}{star("rv_mae") ? " ★" : ""}
+                      </td>
+                      <td className={`py-2.5 px-2 text-right ${star("whiff_auc") ? "text-sky-400 font-bold" : ""}`}>
+                        {row.whiff_auc}{star("whiff_auc") ? " ★" : ""}
+                      </td>
+                      <td className={`py-2.5 px-2 text-right ${star("strike_auc") ? "text-emerald-400 font-bold" : ""}`}>
+                        {row.strike_auc}{star("strike_auc") ? " ★" : ""}
+                      </td>
+                      <td className={`py-2.5 px-2 text-right ${star("whiff_ece") ? "text-sky-400 font-bold" : ""}`}>
+                        {row.whiff_ece}{star("whiff_ece") ? " ★" : ""}
+                      </td>
+                      <td className={`py-2.5 px-2 text-right ${star("selection_logloss") ? "text-amber-300 font-bold" : ""}`}>
+                        {row.selection_logloss} / {row.selection_brier}{star("selection_logloss") ? " ★" : ""}
+                      </td>
+                      <td className={`py-2.5 px-2 text-right ${star("mean_actual_rank") ? "text-emerald-400 font-bold" : ""}`}>
+                        {row.mean_actual_rank}위
+                      </td>
+                      <td className="py-2.5 px-2 text-right">{row.comparable_rate_pct}%</td>
+                      <td className="py-2.5 px-2 text-right">{row.low_sample_rate_pct}%</td>
+                      <td className={`py-2.5 px-2 text-right ${star("mean_se_diff") ? "text-emerald-400 font-bold" : ""}`}>
+                        {row.mean_se_diff} ({row.se_diff_change_vs_272_pct > 0 ? "+" : ""}{row.se_diff_change_vs_272_pct}%)
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* 272G vs 720G KS Shift Summary Strip + Stuff Clusters */}
+          {m.v3_four_model_benchmark.shift_272_vs_720_ks && (
+            <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700/70 grid grid-cols-2 lg:grid-cols-5 gap-2.5 font-mono text-xs">
+              {(() => {
+                const sh = m.v3_four_model_benchmark.shift_272_vs_720_ks;
+                return (
+                  <>
+                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#1c273b]">
+                      <div className="text-slate-400">KS 추천 구종 변경</div>
+                      <div className="text-base font-bold text-amber-300 mt-0.5">{sh.rec_changed_count}구 ({sh.rec_changed_pct}%)</div>
+                    </div>
+                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#1c273b]">
+                      <div className="text-slate-400">KS 추정 SE_diff 변화</div>
+                      <div className="text-base font-bold text-emerald-400 mt-0.5">{sh.mean_se_diff_272} → {sh.mean_se_diff_720} ({sh.se_diff_change_pct > 0 ? "+" : ""}{sh.se_diff_change_pct}%)</div>
+                    </div>
+                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#1c273b]">
+                      <div className="text-slate-400">KS 95% CI 폭 변화</div>
+                      <div className="text-base font-bold text-sky-400 mt-0.5">{sh.ci_width_change_pct > 0 ? "+" : ""}{sh.ci_width_change_pct}%</div>
+                    </div>
+                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#1c273b]">
+                      <div className="text-slate-400">KS 평균 실제 순위</div>
+                      <div className="text-base font-bold text-white mt-0.5">{sh.mean_actual_rank_272} → {sh.mean_actual_rank_720}위</div>
+                    </div>
+                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#1c273b]">
+                      <div className="text-slate-400">KS 선택확률 LogLoss</div>
+                      <div className="text-base font-bold text-indigo-300 mt-0.5">{sh.ks_sel_logloss_272} → {sh.ks_sel_logloss_720}</div>
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+          )}
+
+          {m.stuff_clusters?.length > 0 && (
+            <div className="mt-3">
+              <CollapsibleNote title={`Level 3 투수 구위 군집 6개 유형 보기 (720경기 전체 ${m.reg720_validation?.unique_pitchers || 296}명)`}>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 pt-1 font-mono text-xs">
+                  {m.stuff_clusters.map((cl: any) => (
+                    <div key={cl.cluster_id} className="p-2.5 rounded-lg bg-white dark:bg-[#161f30] border border-slate-200 dark:border-slate-700">
+                      <div className="font-sans font-bold text-sm text-sky-400">{cl.label} ({cl.n_pitchers}명)</div>
+                      <div className="text-slate-400 mt-1">
+                        직구 {cl.avg_fb_spd}km/h · IVB {cl.avg_fb_ivb}cm · 릴리스Z {cl.avg_rel_z}ft · 존 {cl.avg_zone_pct}%
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CollapsibleNote>
+            </div>
+          )}
+        </ChartCard>
+      )}
 
       <CollapsibleNote title="연구 철학 · 해석 원칙 보기">
         <p>
