@@ -124,10 +124,11 @@ class IntuitionDataEngine:
         self.val_summary = json.loads((VAL_DIR / "validation_summary.json").read_text(encoding="utf-8"))
         self.data_dict = json.loads((DATA_DIR / "data_dictionary.json").read_text(encoding="utf-8"))
 
-        # Pre-index candidates by raw_record_id for O(1) GAME inspector lookup
+        # Pre-index candidates by raw_record_id for O(1) GAME inspector lookup (strictly JSON-safe null for NaN)
         self.cand_by_raw_id: dict[str, list[dict]] = {}
-        for rid, grp in self.df_model_cand.groupby("raw_record_id", sort=False):
-            self.cand_by_raw_id[rid] = grp.to_dict(orient="records")
+        cand_clean = json.loads(self.df_model_cand.to_json(orient="records", force_ascii=False))
+        for rec in cand_clean:
+            self.cand_by_raw_id.setdefault(rec["raw_record_id"], []).append(rec)
 
         # Pre-load pitcher/catcher boxscore reconciliations & catcher timeline
         self.catcher_timeline = pd.read_csv(VAL_DIR / "catcher_timeline_audit.csv").to_dict(orient="records")

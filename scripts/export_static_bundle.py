@@ -18,9 +18,21 @@ from analytics import FilterParams, IntuitionDataEngine
 OUT_DIR = ROOT / "web" / "public" / "static-data"
 
 
+def _sanitize(obj):
+    import math
+    if isinstance(obj, float):
+        return None if (math.isnan(obj) or math.isinf(obj)) else obj
+    if isinstance(obj, dict):
+        return {k: _sanitize(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_sanitize(v) for v in obj]
+    return obj
+
+
 def write_json(name: str, obj):
     path = OUT_DIR / name
-    txt = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+    clean = _sanitize(obj)
+    txt = json.dumps(clean, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     path.write_text(txt, encoding="utf-8")
     print(f"  wrote {name:28s} {len(txt.encode('utf-8'))/1024:8.1f} KB")
 
