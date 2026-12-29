@@ -570,7 +570,7 @@ export const ExperimentPage: React.FC = () => {
                     if (!active || !payload?.length) return null;
                     const p = payload[0].payload;
                     return (
-                      <div className="bg-slate-900 border border-slate-700 rounded p-2 text-sm font-mono space-y-0.5 shadow-xl">
+                      <div className="bg-[#162033] text-slate-100 border border-slate-500 rounded-lg p-3 text-sm font-mono space-y-1 shadow-xl">
                         <div className="font-sans font-bold text-white">
                           {p.series_game}차전 {p.inning}{p.top_bot === "TOP" ? "초" : "말"} · {p.pitcher_name} vs {p.batter_name}
                         </div>
