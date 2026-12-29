@@ -35,7 +35,7 @@ export const BatterPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">05 · BATTER</div>
+          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">08 · BATTER</div>
           <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
             타자별 구종 · 코스 · 구속 구간 대응 분석
           </h1>

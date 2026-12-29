@@ -81,7 +81,7 @@ export const ExperimentPage: React.FC = () => {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <div className="text-xs font-mono uppercase tracking-widest text-indigo-400 font-bold">
-            10 · EXPERIMENT — 모델 일치·불일치 실제 성과 & 타석 단위 연구
+            02 · EXPERIMENT — 모델 일치·불일치 실제 성과 & 타석 단위 연구
           </div>
           <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
             정량 모델과 다른 선택은 실제로 어떤 결과를 가져왔는가?

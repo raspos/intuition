@@ -144,7 +144,7 @@ export const CasebookPage: React.FC = () => {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <div className="text-xs font-mono uppercase tracking-widest text-indigo-400 font-bold">
-            11 · CASEBOOK — 연구 사례 아카이브
+            03 · CASEBOOK — 연구 사례 아카이브
           </div>
           <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
             FACT · MODEL · INTERPRETATION 구분 연구 사례 보관함

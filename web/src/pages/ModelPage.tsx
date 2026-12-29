@@ -61,7 +61,7 @@ export const ModelPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">07 · MODEL</div>
+          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">10 · MODEL</div>
           <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
             720경기 계층 모델 검증 · 272G vs 720G 비교
           </h1>

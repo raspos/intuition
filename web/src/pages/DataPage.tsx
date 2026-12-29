@@ -95,7 +95,7 @@ export const DataPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">08 · DATA</div>
+          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">11 · DATA</div>
           <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
             원천 데이터 탐색 · 조건부 CSV 추출 · 데이터 사전 · 품질 검증
           </h1>

@@ -46,7 +46,7 @@ export const OverviewPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">01 · OVERVIEW</div>
+          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">04 · OVERVIEW</div>
           <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
             2026 한국시리즈 볼배합 전체 연구 현황
           </h1>

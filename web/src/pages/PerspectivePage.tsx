@@ -147,7 +147,7 @@ export const PerspectivePage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="text-xs font-mono uppercase tracking-widest text-indigo-400 font-bold">
-              09 · PERSPECTIVE — 하나의 공, 세 개의 관점
+              01 · PERSPECTIVE — 하나의 공, 세 개의 관점
             </div>
             <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
               투수 · 포수 · 타자 다중 관점 볼배합 연구실

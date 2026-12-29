@@ -21,34 +21,34 @@ const NAV_GROUPS: Array<{
   items: Array<{ id: MenuId; num: string; label: string; sub: string; icon: React.ReactNode }>;
 }> = [
   {
-    group: "다중 관점 (2.0)",
+    group: "다중 관점 연구",
     items: [
-      { id: "perspective", num: "09", label: "PERSPECTIVE", sub: "투수·포수·타자 3관점", icon: <Eye className="w-4 h-4" /> },
-      { id: "experiment", num: "10", label: "EXPERIMENT", sub: "일치·불일치 성과/타석", icon: <FlaskConical className="w-4 h-4" /> },
-      { id: "casebook", num: "11", label: "CASEBOOK", sub: "연구 사례 보관함", icon: <Bookmark className="w-4 h-4" /> },
+      { id: "perspective", num: "01", label: "PERSPECTIVE", sub: "투수·포수·타자 3관점", icon: <Eye className="w-4 h-4" /> },
+      { id: "experiment", num: "02", label: "EXPERIMENT", sub: "일치·불일치 성과/타석", icon: <FlaskConical className="w-4 h-4" /> },
+      { id: "casebook", num: "03", label: "CASEBOOK", sub: "연구 사례 보관함", icon: <Bookmark className="w-4 h-4" /> },
     ],
   },
   {
     group: "경기 · 현황",
     items: [
-      { id: "overview", num: "01", label: "OVERVIEW", sub: "전체 연구 현황", icon: <BarChart3 className="w-4 h-4" /> },
-      { id: "game", num: "02", label: "GAME", sub: "경기별 투구 탐색", icon: <Crosshair className="w-4 h-4" /> },
+      { id: "overview", num: "04", label: "OVERVIEW", sub: "전체 연구 현황", icon: <BarChart3 className="w-4 h-4" /> },
+      { id: "game", num: "05", label: "GAME", sub: "경기별 투구 탐색", icon: <Crosshair className="w-4 h-4" /> },
     ],
   },
   {
     group: "볼배합 · 선수",
     items: [
-      { id: "sequence", num: "03", label: "SEQUENCE", sub: "볼배합 · 전환 행렬", icon: <GitBranch className="w-4 h-4" /> },
-      { id: "pitcher", num: "04", label: "PITCHER", sub: "투수 분석", icon: <Activity className="w-4 h-4" /> },
-      { id: "batter", num: "05", label: "BATTER", sub: "타자 분석", icon: <User className="w-4 h-4" /> },
-      { id: "catcher", num: "06", label: "CATCHER", sub: "포수 분석", icon: <Shield className="w-4 h-4" /> },
+      { id: "sequence", num: "06", label: "SEQUENCE", sub: "볼배합 · 전환 행렬", icon: <GitBranch className="w-4 h-4" /> },
+      { id: "pitcher", num: "07", label: "PITCHER", sub: "투수 분석", icon: <Activity className="w-4 h-4" /> },
+      { id: "batter", num: "08", label: "BATTER", sub: "타자 분석", icon: <User className="w-4 h-4" /> },
+      { id: "catcher", num: "09", label: "CATCHER", sub: "포수 분석", icon: <Shield className="w-4 h-4" /> },
     ],
   },
   {
     group: "모델 · 원천",
     items: [
-      { id: "model", num: "07", label: "MODEL", sub: "A/B/C 모델 검증", icon: <BrainCircuit className="w-4 h-4" /> },
-      { id: "data", num: "08", label: "DATA", sub: "원천 데이터 · CSV", icon: <Database className="w-4 h-4" /> },
+      { id: "model", num: "10", label: "MODEL", sub: "720G 계층 모델 검증", icon: <BrainCircuit className="w-4 h-4" /> },
+      { id: "data", num: "11", label: "DATA", sub: "원천 데이터 · CSV", icon: <Database className="w-4 h-4" /> },
     ],
   },
 ];

@@ -90,7 +90,7 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       "overview", "game", "sequence", "pitcher", "batter", "catcher",
       "model", "data", "perspective", "experiment", "casebook",
     ];
-    return m && valid.includes(m) ? m : "overview";
+    return m && valid.includes(m) ? m : "perspective";
   });
 
   const [filters, setFilters] = useState<GlobalFilters>(() =>

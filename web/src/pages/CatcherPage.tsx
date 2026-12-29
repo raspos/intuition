@@ -43,7 +43,7 @@ export const CatcherPage: React.FC = () => {
   return (
     <div className="space-y-4">
       <div>
-        <div className="text-xs font-mono uppercase tracking-widest text-sky-500">06 · CATCHER</div>
+        <div className="text-xs font-mono uppercase tracking-widest text-sky-500">09 · CATCHER</div>
         <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
           포수별 실제 볼배합 패턴 · 위기 상황 · 동일 투수 비교
         </h1>
