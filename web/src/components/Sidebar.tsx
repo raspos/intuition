@@ -1,157 +1,163 @@
 import React from "react";
 import {
-  ListChecks,
-  Swords,
-  Activity,
-  BarChart3,
-  Bookmark,
-  BrainCircuit,
-  Crosshair,
-  Database,
-  Eye,
-  FileText,
-  FlaskConical,
-  GitBranch,
-  Moon,
-  Shield,
-  Sun,
-  User,
+  Activity, BarChart3, Bookmark, BrainCircuit, Crosshair, Database,
+  Eye, FileText, FlaskConical, GitBranch, ListChecks, Menu, Moon,
+  PanelLeftClose, PanelLeftOpen, Shield, Sun, Swords, User, X,
+  type LucideIcon,
 } from "lucide-react";
-import { MenuId, useLab } from "../context/FilterContext";
+import { type MenuId, useLab } from "../context/FilterContext";
 
-const NAV_GROUPS: Array<{
-  group: string;
-  items: Array<{ id: MenuId; num: string; label: string; sub: string; icon: React.ReactNode }>;
-}> = [
+type Entry = { id: MenuId; label: string; icon: LucideIcon; english?: string };
+const NAV_GROUPS: { group: string; items: Entry[] }[] = [
   {
-    group: "다중 관점 연구",
+    group: "볼배합 연구",
     items: [
-      { id: "decision", num: "01", label: "DECISION", sub: "경기 제약과 추천 검증", icon: <ListChecks className="w-4 h-4" /> },
-      { id: "perspective", num: "02", label: "PERSPECTIVE", sub: "투수·포수·타자 3관점", icon: <Eye className="w-4 h-4" /> },
-      { id: "experiment", num: "03", label: "EXPERIMENT", sub: "DATA vs INTUITION", icon: <FlaskConical className="w-4 h-4" /> },
-      { id: "duel", num: "03B", label: "DUEL", sub: "타자 관점 · 정보 대결", icon: <Swords className="w-4 h-4" /> },
-      { id: "casebook", num: "04", label: "CASEBOOK", sub: "대표 사례 12선·보관함", icon: <Bookmark className="w-4 h-4" /> },
+      { id: "decision", label: "추천 검증", icon: ListChecks, english: "DECISION" },
+      { id: "perspective", label: "세 가지 관점", icon: Eye, english: "PERSPECTIVE" },
+      { id: "experiment", label: "데이터와 직관", icon: FlaskConical, english: "EXPERIMENT" },
+      { id: "duel", label: "타자와의 대결", icon: Swords, english: "DUEL" },
+      { id: "casebook", label: "사례 보관함", icon: Bookmark, english: "CASEBOOK" },
     ],
   },
   {
-    group: "경기 · 현황",
+    group: "경기와 선수",
     items: [
-      { id: "overview", num: "05", label: "OVERVIEW", sub: "전체 연구 현황", icon: <BarChart3 className="w-4 h-4" /> },
-      { id: "game", num: "06", label: "GAME", sub: "경기별 투구 탐색", icon: <Crosshair className="w-4 h-4" /> },
+      { id: "overview", label: "연구 현황", icon: BarChart3 },
+      { id: "game", label: "경기별 투구", icon: Crosshair },
+      { id: "sequence", label: "볼배합 패턴", icon: GitBranch },
+      { id: "pitcher", label: "투수 분석", icon: Activity },
+      { id: "batter", label: "타자 분석", icon: User },
+      { id: "catcher", label: "포수 분석", icon: Shield },
     ],
   },
   {
-    group: "볼배합 · 선수",
+    group: "자료실",
     items: [
-      { id: "sequence", num: "07", label: "SEQUENCE", sub: "볼배합 · 전환 행렬", icon: <GitBranch className="w-4 h-4" /> },
-      { id: "pitcher", num: "08", label: "PITCHER", sub: "투수 분석", icon: <Activity className="w-4 h-4" /> },
-      { id: "batter", num: "09", label: "BATTER", sub: "타자 분석", icon: <User className="w-4 h-4" /> },
-      { id: "catcher", num: "10", label: "CATCHER", sub: "포수 지문·P1~P4", icon: <Shield className="w-4 h-4" /> },
-    ],
-  },
-  {
-    group: "모델 · 원천",
-    items: [
-      { id: "model", num: "11", label: "MODEL", sub: "720G·P1~P4 검증", icon: <BrainCircuit className="w-4 h-4" /> },
-      { id: "data", num: "12", label: "DATA", sub: "원천 데이터 · CSV", icon: <Database className="w-4 h-4" /> },
-    ],
-  },
-  {
-    group: "연구 기록",
-    items: [
-      { id: "summary", num: "13", label: "SUMMARY", sub: "날짜별 연구 요약 게시판", icon: <FileText className="w-4 h-4" /> },
+      { id: "model", label: "모델 검증", icon: BrainCircuit },
+      { id: "data", label: "원천 데이터", icon: Database },
+      { id: "summary", label: "연구 요약", icon: FileText, english: "SUMMARY" },
     ],
   },
 ];
 
-export const Sidebar: React.FC = () => {
+const Brand = ({ compact = false }: { compact?: boolean }) => (
+  <div className="flex items-center gap-2 whitespace-nowrap">
+    <svg viewBox="0 0 40 40" className="h-9 w-9 shrink-0" aria-hidden="true">
+      <circle cx="20" cy="20" r="19" fill="#2458ed" />
+      <g transform="rotate(32 20 20)" fill="none" stroke="white" strokeLinecap="round">
+        {[0, 180].map(angle => (
+          <g key={angle} transform={`rotate(${angle} 20 20)`}>
+            <path d="M7.1 6.1 Q22 20 7.1 33.9" strokeWidth="1.65" />
+            <path d="m8.4 10.9 3.8-2.3m-.4 6.7 4.1-1.5m-3.4 6.5 4.2-.6m-5 5.2 4.1.8m-7.5 3.6 3.8 1.8" strokeWidth="1.5" />
+          </g>
+        ))}
+      </g>
+    </svg>
+    <span className={compact ? "sr-only" : "text-[1.07rem] font-black italic leading-none tracking-[-0.055em]"}>
+      INTUITION <span className="text-[#2458ed] dark:text-[#91b1ff]">LAB</span>
+    </span>
+  </div>
+);
+
+const button = "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-slate-200/60 dark:hover:bg-slate-700 focus-visible:outline-[#2458ed]";
+const surface = "bg-[#fcfdff] text-[#132443] border-slate-200 dark:bg-[#131b2b] dark:text-slate-100 dark:border-[#29374e]";
+type Props = { collapsed: boolean; onCollapse: () => void };
+
+export const Sidebar: React.FC<Props> = ({ collapsed, onCollapse }) => {
   const { menu, setMenu, darkMode, toggleDarkMode, largeFont, toggleLargeFont, savedCases } = useLab();
+  const drawer = React.useRef<HTMLDialogElement>(null);
+  React.useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const close = () => drawer.current?.close();
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, []);
+  React.useEffect(() => { drawer.current?.close(); }, [menu]);
+
+  const navigation = (compact: boolean) => (
+    <nav aria-label="연구 메뉴" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4">
+      {NAV_GROUPS.map(({ group, items }, index) => (
+        <section key={group} className={index ? "mt-4" : ""}>
+          <h2 className={compact ? "sr-only" : "px-3 pb-1.5 text-xs font-bold tracking-wide text-slate-500 dark:text-slate-400"}>{group}</h2>
+          {compact && index > 0 && <div className="mx-2 mb-3 h-px bg-slate-200 dark:bg-slate-700" />}
+          {items.map(({ id, label, icon: Icon, english }) => {
+            const active = menu === id;
+            const count = id === "casebook" && savedCases.length;
+            return (
+              <button
+                key={id}
+                aria-current={active ? "page" : undefined}
+                aria-label={`${label}${english ? " " + english : ""}${count ? " " + count + "건" : ""}`}
+                onClick={() => { drawer.current?.close(); setMenu(id); }}
+                className={`group my-0.5 flex w-full items-center rounded-[0.7rem] transition-colors focus-visible:outline-offset-1 focus-visible:outline-[#2458ed] ${compact ? "h-11 justify-center" : "min-h-11 gap-2.5 px-3 lg:min-h-[2.375rem]"} ${active
+                  ? "bg-[#2458ed] text-white shadow-sm"
+                  : "hover:bg-[#eaf0ff] hover:text-[#164bda] dark:hover:bg-[#223354] dark:hover:text-white"}`}
+              >
+                <Icon size={18} strokeWidth={active ? 2.25 : 1.8} aria-hidden="true" className={active ? "" : "opacity-75"} />
+                {compact ? (
+                  <span aria-hidden="true" className="fixed left-[4.5rem] z-50 hidden whitespace-nowrap rounded-lg bg-[#132443] px-3 py-2 text-sm font-semibold text-white shadow-lg group-hover:block group-focus-visible:block dark:bg-[#334662]">
+                    {label}
+                  </span>
+                ) : (
+                  <>
+                    <span className={`whitespace-nowrap text-[0.94rem] tracking-tight ${active ? "font-bold" : "font-semibold"}`}>{label}</span>
+                    {count ? (
+                      <span className="ml-auto rounded-full bg-slate-200 px-2 text-xs font-bold tabular-nums text-[#132443]">{count}</span>
+                    ) : english && (
+                      <span className={`ml-auto text-[0.625rem] font-semibold tracking-wide ${active ? "text-white" : "text-slate-500 dark:text-slate-400"}`}>{english}</span>
+                    )}
+                  </>
+                )}
+              </button>
+            );
+          })}
+        </section>
+      ))}
+    </nav>
+  );
+
+  const tools = (compact: boolean) => (
+    <div className={`flex shrink-0 items-center border-t border-slate-200 px-3 py-2 dark:border-[#29374e] ${compact ? "flex-col gap-1" : "gap-1.5"}`}>
+      {!compact && <span className="mr-auto pl-2 text-xs font-bold text-slate-500 dark:text-slate-400">databrew · v6.0</span>}
+      <button aria-pressed={largeFont} title={largeFont ? "기본 글자 16px" : "큰 글자 18px"} onClick={toggleLargeFont}
+        className={`${button} text-sm font-bold ${largeFont ? "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200" : ""}`}>
+        {largeFont ? "가-" : "가+"}
+      </button>
+      <button aria-label={darkMode ? "라이트 모드" : "다크 모드"} onClick={toggleDarkMode} className={button}>
+        {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+      </button>
+    </div>
+  );
 
   return (
-    <aside className="w-full lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 z-30 flex flex-col bg-white dark:bg-[#131b2b] border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-[#27354d]">
-      <div className="px-4 py-3.5 border-b border-slate-200 dark:border-[#27354d] flex items-center justify-between gap-2">
-        <div>
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-mono font-bold tracking-wider uppercase text-sky-500">databrew</span>
-            <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">v6.0</span>
-          </div>
-          <div className="text-base font-black tracking-tight text-slate-900 dark:text-white leading-tight mt-0.5">
-            INTUITION LAB
-          </div>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <button
-            onClick={toggleLargeFont}
-            title={largeFont ? "기본 글자 크기" : "큰 글자 크기"}
-            className={`px-2 py-1 rounded-md border text-xs font-bold transition ${
-              largeFont
-                ? "bg-sky-600 border-sky-500 text-white"
-                : "border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-            }`}
-          >
-            {largeFont ? "가-" : "가+"}
-          </button>
-          <button
-            onClick={toggleDarkMode}
-            title={darkMode ? "라이트 모드" : "다크 모드"}
-            className="p-1.5 rounded-md border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-          >
-            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+    <>
+      <aside className={`${surface} sticky top-0 z-30 hidden h-dvh shrink-0 flex-col border-r lg:flex ${collapsed ? "w-[4.25rem]" : "w-[16.5rem]"}`}>
+        <div className={`flex shrink-0 items-center gap-2 py-5 ${collapsed ? "flex-col" : "justify-between pl-5 pr-3"}`}>
+          <Brand compact={collapsed} />
+          <button className={button} aria-label={collapsed ? "메뉴 펼치기" : "메뉴 접기"} aria-expanded={!collapsed} onClick={onCollapse}>
+            {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
           </button>
         </div>
-      </div>
-
-      <nav className="flex lg:flex-col overflow-x-auto lg:overflow-y-auto p-2.5 gap-2 lg:gap-2.5 flex-1">
-        {NAV_GROUPS.map((g) => (
-          <div key={g.group} className="flex lg:flex-col gap-0.5 shrink-0">
-            <div className="hidden lg:block px-2.5 text-xs font-semibold tracking-wide text-slate-400 mb-0.5">
-              {g.group}
-            </div>
-            {g.items.map((item) => {
-              const active = menu === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setMenu(item.id)}
-                  className={`flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition whitespace-nowrap lg:whitespace-normal shrink-0 ${
-                    active
-                      ? "bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/35 font-semibold"
-                      : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 border border-transparent"
-                  }`}
-                >
-                  <span className={active ? "text-sky-400" : "text-slate-400"}>{item.icon}</span>
-                  <div className="leading-snug flex-1 min-w-0">
-                    <div className="text-sm font-bold tracking-tight flex items-center justify-between gap-1">
-                      <span>{item.num} {item.label}</span>
-                      {item.id === "casebook" && savedCases.length > 0 && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs">
-                          {savedCases.length}
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 hidden lg:block truncate">{item.sub}</div>
-                  </div>
-                </button>
-              );
-            })}
+        {navigation(collapsed)}
+        {tools(collapsed)}
+      </aside>
+      <header className={`${surface} flex items-center justify-between border-b px-4 py-2 lg:hidden`}>
+        <Brand />
+        <button className={button} aria-haspopup="dialog" aria-label="메뉴 열기" onClick={() => drawer.current?.showModal()}>
+          <Menu size={22} />
+        </button>
+      </header>
+      <dialog ref={drawer} aria-label="메뉴" onClick={e => { if (e.target === e.currentTarget) drawer.current?.close(); }}
+        className={`${surface} m-0 ml-auto h-dvh max-h-none w-[19rem] max-w-[94vw] border-l p-0 shadow-xl backdrop:bg-slate-950/45`}>
+        <div className="flex h-full flex-col">
+          <div className="flex shrink-0 items-center justify-between px-4 py-4">
+            <Brand />
+            <button className={button} aria-label="메뉴 닫기" onClick={() => drawer.current?.close()}><X size={21} /></button>
           </div>
-        ))}
-      </nav>
-
-      <div className="hidden lg:block px-4 py-3 border-t border-slate-200 dark:border-[#27354d] text-xs text-slate-500 dark:text-slate-400 space-y-1 font-mono">
-        <div className="flex justify-between">
-          <span>KS 2026</span>
-          <span className="text-slate-800 dark:text-slate-200 font-semibold">5G · 1,592P</span>
+          {navigation(false)}
+          {tools(false)}
         </div>
-        <div className="flex justify-between">
-          <span>REG 2026</span>
-          <span className="text-slate-800 dark:text-slate-200 font-semibold">720G · 221,538P</span>
-        </div>
-        <div className="flex justify-between">
-          <span>MODEL</span>
-          <span className="text-emerald-400 font-semibold">v6.0 · 720G</span>
-        </div>
-      </div>
-    </aside>
+      </dialog>
+    </>
   );
 };

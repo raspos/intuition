@@ -116,7 +116,9 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [options, setOptions] = useState<FilterOptions | null>(null);
   const [focusTarget, setFocusTarget] = useState<{ seriesGame?: number; paId?: string; rawRecordId?: string } | null>(null);
-  const [darkMode, setDarkMode] = useState<boolean>(true);
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    try { return localStorage.getItem("intuition_lab_theme") === "dark"; } catch { return false; }
+  });
   const [largeFont, setLargeFont] = useState<boolean>(() => {
     try {
       return localStorage.getItem("intuition_lab_large_font") === "1";
@@ -127,6 +129,7 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
+    try { localStorage.setItem("intuition_lab_theme", darkMode ? "dark" : "light"); } catch { /* session only */ }
   }, [darkMode]);
 
   useEffect(() => {

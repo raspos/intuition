@@ -18,15 +18,15 @@ import { SummaryBoard } from "./pages/SummaryBoard";
 
 const LabShell: React.FC = () => {
   const { menu } = useLab();
+  const [collapsed, setCollapsed] = React.useState(false);
   React.useEffect(() => { window.scrollTo(0, 0); }, [menu]);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#101725] text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row">
-      <Sidebar />
-      <main className="flex-1 lg:pl-64 min-w-0">
-        <div className="max-w-[1640px] mx-auto p-4 md:p-5 lg:p-6">
+    <div className="min-h-screen bg-[#f4f6f9] dark:bg-[#101725] text-[#142442] dark:text-slate-100 flex flex-col lg:flex-row">
+      <Sidebar collapsed={collapsed} onCollapse={() => setCollapsed(value => !value)} />
+      <main className="flex-1 min-w-0">
+        <div className="max-w-[1640px] mx-auto px-4 py-5 md:px-6 md:py-7 lg:px-8 xl:px-10 xl:py-8">
           {menu === "decision" && <DecisionPage />}
-          {menu === "summary" && <SummaryBoard />}
           {menu === "overview" && <OverviewPage />}
           {menu === "duel" && <DuelPage />}
           {menu === "game" && <GamePage />}
@@ -39,6 +39,7 @@ const LabShell: React.FC = () => {
           {menu === "perspective" && <PerspectivePage />}
           {menu === "experiment" && <ExperimentPage />}
           {menu === "casebook" && <CasebookPage />}
+          {menu === "summary" && <SummaryBoard />}
         </div>
       </main>
     </div>

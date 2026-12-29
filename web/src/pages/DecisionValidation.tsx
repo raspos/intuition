@@ -15,14 +15,61 @@ const groups = ["정규 리그", "정규 · KS 25명", "한국시리즈"];
 const place = (x: Row, digits = 4, prefix = "") => x[prefix+"lo"] == null || x[prefix+"hi"] == null ? "—" :
   `[${number(x[prefix+"lo"], digits, true)}, ${number(x[prefix+"hi"], digits, true)}]`;
 const model = (r: Row) => titles[r.model] || r.model;
-const selectedRow = (items: Row[], key: string) => (i: number) => items[i].model === key ? "bg-sky-500/10 font-semibold" : "";
+const selectedRow = (items: Row[], key: string) => (i: number) => items[i].model === key ? "bg-[#edf3ff] font-bold dark:bg-[#203453]" : "";
 
 function RateBar({ value }: { value: number | null }) {
   return <div className="flex items-center justify-end gap-2">
-    <div className="h-2 w-20 overflow-hidden rounded-sm bg-slate-200 dark:bg-slate-700" aria-hidden>
-      <div className="h-full bg-sky-600 dark:bg-sky-400" style={{ width: (value ?? 0) + "%" }}/>
+    <div className="h-2 w-20 overflow-hidden rounded-full bg-[#e5ebf5] dark:bg-slate-700" aria-hidden>
+      <div className="h-full rounded-full bg-[#2458ed] dark:bg-[#739fff]" style={{ width: (value ?? 0) + "%" }}/>
     </div><span className="min-w-[3.5rem]">{pct(value)}</span>
   </div>;
+}
+
+function AccuracyBoard({ paired, m5, policy, prior }: { paired: Row[]; m5: Row; policy: Row; prior?: Row }) {
+  const scale = Math.max(1e-9, ...paired.flatMap(r => [r.lo, r.hi, r.difference].filter(Number.isFinite).map(Math.abs)));
+  const pos = (v: number) => 50 + 48 * v / scale;
+  const freq: [string, number, string][] = [
+    ["실제 구사", m5.rare_actual_pct, "bg-[#122442] dark:bg-slate-300"],
+    ["기대 RV 단독", policy.raw_rare_pct, "bg-[#0a9887]"],
+    ["M5 제약 반영", m5.rare_rec_pct, "bg-[#2458ed] dark:bg-[#739fff]"],
+  ];
+  const peak = Math.max(0.01, ...freq.map(([,x]) => x).filter(Number.isFinite));
+  return <Section title="예측 오차와 희소 구종 추천" right={<span className={small}>M5 · {count(m5.n)}구</span>}>
+    <div className="grid gap-7 text-sm leading-relaxed xl:grid-cols-2">
+      <div className="min-w-0 space-y-4">
+        <h3 className="font-bold">평균제곱오차 차이 <span className={small}>· 경기 군집 95% 구간</span></h3>
+        <div className="flex justify-between text-xs font-semibold text-[#08796d] dark:text-teal-300">
+          <span>← M5 오차 감소</span><span className="text-slate-500 dark:text-slate-400">M5 오차 증가 →</span>
+        </div>
+        {paired.map(r => <div key={r.reference} className="space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 tabular-nums">
+            <b>M5 − {r.reference.toUpperCase()}</b>
+            <div><b className={accent}>{number(r.difference,6,true)}</b> <span className={small}>{place(r,6)}</span></div>
+          </div>
+          <div aria-hidden className="relative h-6 overflow-hidden rounded-md bg-[#f0f4fa] dark:bg-slate-800">
+            <span className="absolute inset-y-0 left-0 w-1/2 border-r border-slate-400 bg-teal-500/10"/>
+            {r.lo != null && r.hi != null && <span className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-[#57739b] dark:bg-slate-400"
+              style={{left: pos(r.lo)+"%", width:pos(r.hi)-pos(r.lo)+"%"}}/>}
+            {r.difference != null && <span className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2458ed] ring-2 ring-white dark:ring-slate-900"
+              style={{left:pos(r.difference)+"%"}}/>}
+          </div>
+          <p className={small}>{r.lo == null || r.hi == null ? "구간 추정 보류" : r.lo <= 0 && r.hi >= 0 ? "오차 감소가 뚜렷하지 않습니다." : r.hi < 0 ? "M5의 오차가 작았습니다." : "M5의 오차가 컸습니다."}</p>
+        </div>)}
+      </div>
+      <div className="min-w-0 space-y-4 border-t border-slate-200 pt-5 dark:border-slate-700 xl:border-l xl:border-t-0 xl:pl-7 xl:pt-0">
+        <h3 className="font-bold">희소 구종 비중 <span className={small}>· 과거 사용률 5% 미만</span></h3>
+        {freq.map(([k,v,color]) => <div key={k} className="grid grid-cols-[6rem_1fr_4.5rem] items-center gap-2">
+          <span className="font-medium">{k}</span>
+          <div aria-hidden className="h-3 rounded-sm bg-[#ebf0f8] dark:bg-slate-800">
+            <div className={"h-full rounded-sm "+color} style={{width:(v == null ? 0 : v/peak*100)+"%"}}/>
+          </div>
+          <b className="text-right tabular-nums">{pct(v,2)}</b>
+        </div>)}
+        <p>{m5.rare_rec_pct == null || m5.rare_actual_pct == null ? "비교 표본이 부족합니다." : m5.rare_rec_pct < m5.rare_actual_pct ? "제약을 적용한 뒤 실제보다 적게 추천했습니다. 희소 구종을 지나치게 억제할 가능성이 있습니다." : "제약 적용 후에도 실제 이상으로 추천했습니다."}</p>
+        <p className={small}>과거 사용률 확인 {count(m5.rare_n)}구 · 이전 월까지 이력이 없는 {count(prior?.missing_use)}구 제외</p>
+      </div>
+    </div>
+  </Section>;
 }
 
 function ModelSelect({ current, update }: { current: string; update: (s: string) => void }) {
@@ -43,7 +90,7 @@ function Outcomes({ data, keyName }: { data: Comparison; keyName: string }) {
         rows={rows.map(r => [model(r), count(r.n), count(r.data_n), count(r.intuition_n), <RateBar value={r.data_pct}/>,
           rv(r.data_rv), rv(r.intuition_rv), rv(r.diff_rv), place(r), place(r, 4, "pa_")])}/>
       <div className={muted}>DATA는 1위 일치, INTUITION은 나머지입니다. 차이는 INTUITION에서 DATA를 뺀 값입니다.</div>
-      {keyName === "ks" && legacy && <div className="rounded-lg bg-slate-100 p-3 text-sm dark:bg-slate-900">
+      {keyName === "ks" && legacy && <div className="rounded-xl border-l-4 border-[#0a9887] bg-[#eff8f7] px-5 py-4 text-sm leading-relaxed dark:bg-slate-900">
         <b>기존 v3 이분류 보존본</b> · {count(legacy.n)}구 · DATA {count(legacy.data_n)}구 / INTUITION {count(legacy.intuition_n)}구 · 기존 RV 차이 {rv(legacy.diff_rv)}
         {data.legacy_transitions?.filter(r => r.model === "m5").map(r => <p key={r.model} className="mt-2">
           KS 전체를 M5로 재분류하면 DATA {count(r.new_data_n)}구 · INTUITION {count(r.new_intuition_n)}구입니다.
@@ -54,10 +101,10 @@ function Outcomes({ data, keyName }: { data: Comparison; keyName: string }) {
       </div>}
     </Section>
     {transition && <Section title="같은 투구에서 분류가 바뀐 경우" right={<Switch labels={["M1 → M3","M1 → M4","M1 → M5"]} label="전환 비교" value={index} onChange={setIndex}/>}>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#122442] px-5 py-5 text-white sm:grid-cols-4">
         {[["공통 투구", count(transition.n) + "구"], ["추천 변경", pct(transition.rec_changed_pct)],
           ["이분류 변경", pct(transition.changed_pct)], ["DATA 비중 변화", number(transition.shift_pp, 2, true) + "%p"]].map(([k,v]) =>
-          <div key={k} className="rounded-lg bg-slate-100 p-3 dark:bg-slate-900"><div className={small}>{k}</div><b className="text-lg">{v}</b></div>)}
+          <div key={k} className="space-y-1"><div className="text-sm font-medium text-slate-300">{k}</div><b className="text-xl tabular-nums tracking-tight sm:text-2xl">{v}</b></div>)}
       </div>
       <DataTable label="모형 간 이분류 이동" headers={["M1", transition.model.toUpperCase(), "투구 수", "비중", "관측 상황 RV"]}
         rows={([["DATA","DATA","both_data"], ["DATA","INTUITION","to_intuition"],
@@ -96,28 +143,14 @@ function Validation({ data, keyName }: { data: Comparison; keyName: string }) {
   return <>
     <Switch label="검증 항목" labels={["예측 오차", "구사 가능성과 위험", "상황·투수별 추천", "기대득점 검증"]} value={tab} onChange={select}/>
     {tab === 0 && <>
-      {m5 && policy && <Section title="정확도와 희소 구종 추천을 따로 보면">
-        <div className="grid gap-4 text-sm leading-relaxed md:grid-cols-2">
-          <div>
-            <b className={accent}>실제 구종의 RV 오차</b>
-            {paired.map(r => <p key={r.reference}>M5와 {r.reference.toUpperCase()}의 평균제곱오차 차이 {number(r.difference,6,true)} · 경기 군집 95% 구간 {place(r,6)}.
-              {" "}{r.lo <= 0 && r.hi >= 0 ? "오차 감소가 뚜렷하지 않습니다." : r.hi < 0 ? "M5의 오차가 작았습니다." : "M5의 오차가 컸습니다."}</p>)}
-          </div>
-          <div>
-            <b className={accent}>과거 사용률 5% 미만</b>
-            <p>실제 {pct(m5.rare_actual_pct,2)} · 기대 RV만으로 선택 {pct(policy.raw_rare_pct,2)} · 제약 적용 {pct(m5.rare_rec_pct,2)}</p>
-            <p>{m5.rare_rec_pct < m5.rare_actual_pct ? "제약을 적용한 뒤 실제보다 적게 추천했습니다. 희소 구종을 지나치게 억제할 가능성이 있습니다." : "제약 적용 후에도 실제 이상으로 추천했습니다."}</p>
-            <p className={muted}>과거 사용률 확인 {count(m5.rare_n)}구 · 이전 월까지 이력이 없는 {count(prior?.missing_use)}구 제외</p>
-          </div>
-        </div>
-      </Section>}
+      {m5 && policy && <AccuracyBoard paired={paired} m5={m5} policy={policy} prior={prior}/>}
       <Section title="추천 일치율과 실제 구종의 상황 RV 예측 오차">
         <DataTable label="모델별 검증 결과" headers={["모델", "표본", "일치율", "RMSE", "MAE", "평균 오차", "희소 추천", "실제 희소", "공통 일치율", "공통 RMSE"]}
           rows={metrics.map(r => [model(r), count(r.n), <RateBar value={r.hit_pct}/>, number(r.rmse), number(r.mae), rv(r.bias),
             pct(r.rare_rec_pct), pct(r.rare_actual_pct), pct(r.common_hit_pct), number(r.common_rmse)])}
           rowStyle={selectedRow(metrics,"m5")}/>
         <p className={muted}>일치율만으로 추천 성과를 판단할 수 없습니다. M1의 기존 RV 기준 RMSE는 {number(metrics.find(r => r.model === "m1")?.old_rmse)}입니다.</p>
-        {policy && <div className="space-y-1 rounded-lg bg-slate-100 p-3 text-sm dark:bg-slate-900">
+        {policy && <div className="space-y-1 rounded-xl border-l-4 border-[#0a9887] bg-[#eff8f7] px-5 py-4 text-sm leading-relaxed dark:bg-slate-900">
           <b>M5 기대 RV 단독 → 제약 반영</b> · {count(policy.n)}구 중 추천 {pct(policy.changed_pct)} 변경
           <div>일치율 {pct(policy.raw_hit_pct)} → {pct(policy.hit_pct)} · 희소 추천 {pct(policy.raw_rare_pct)} → {pct(policy.rare_rec_pct)}</div>
         </div>}
@@ -183,10 +216,13 @@ export function ComparisonView({ data, outcomes }: { data: Comparison; outcomes:
   const [group, set] = useState(0);
   const keyName = ["league","ks_pitchers","ks"][group];
   const scope = data.coverage.find(r => r.group === keyName);
-  return <div className="min-w-0 space-y-4">
-    <div className="flex flex-wrap items-center justify-between gap-3">
+  return <div className="min-w-0 space-y-6">
+    <div className="flex flex-wrap items-center justify-between gap-4">
       <Switch labels={groups} label="평가 집단" value={group} onChange={set}/>
-      {scope && <p className={muted}>평가 대상 {count(scope.total)}구 · 전이 확인 {count(scope.valid)}구 · 후보 내 {count(scope.n)}구 · 공통 {count(scope.common_n)}구</p>}
+      {scope && <div className="flex flex-wrap gap-x-5 gap-y-2 tabular-nums">
+        {[["평가 대상", scope.total], ["전이 확인", scope.valid], ["후보 내", scope.n], ["공통", scope.common_n]].map(([k,v]) =>
+          <div className="flex items-baseline gap-1.5" key={k}><span className={small}>{k}</span><b className="text-sm">{count(v)}구</b></div>)}
+      </div>}
     </div>
     {outcomes ? <Outcomes data={data} keyName={keyName}/> : <Validation data={data} keyName={keyName}/>}
     <CollapsibleNote title="평가 범위와 지표 해석">

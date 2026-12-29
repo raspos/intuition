@@ -92,3 +92,84 @@ table td, table th {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.6);
 }
+
+/* Pitch comparison is sized against the remaining canvas when the rail is open. */
+html { color-scheme: light }
+html.dark { color-scheme: dark }
+button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid #527ff6;
+  outline-offset: 3px;
+}
+.decision-canvas { container-type: inline-size; color:#122442; }
+.dark .decision-canvas { color:#f1f5f9; }
+.score-strip {
+  display:grid;
+  grid-template-columns:minmax(0,1.3fr) minmax(11rem,.8fr) minmax(12rem,1fr);
+  align-items:center;
+  min-height:12rem;
+  border-radius:1.25rem;
+  color:white;
+  padding:.875rem clamp(1.25rem,3cqw,3.25rem);
+  background:
+    radial-gradient(ellipse at 85% 30%,#2a599c77,transparent 55%),
+    repeating-linear-gradient(117deg,#ffffff03 0 1px, transparent 1px 27px),
+    linear-gradient(103deg,#101f3b 12%,#143469 80%,#102d5b);
+  box-shadow:0 4px 12px #1224420c;
+}
+.score-players { padding:.6rem 0; }
+.score-players h2 { font-size:clamp(1.5rem,3.4cqw,2.125rem); font-weight:800; letter-spacing:-.04em; line-height:1.25; }
+.score-count { border-left:1px solid #ffffff30; padding:0 0 0 clamp(1rem,3.5cqw,4rem); }
+.score-field { display:flex; align-items:center; justify-content:center; flex-direction:column; }
+.score-diamond { height:9.375rem; width:100%; }
+.pick-card {
+  background:white;
+  padding:1.25rem 1.5rem;
+  border:1px solid #dce3ee;
+  border-radius:1.125rem;
+  box-shadow:0 3px 6px #12244204;
+}
+.pick-card.pick-new { border-color:#94b9ff; background:linear-gradient(150deg,#f0f6ff,white); }
+.dark .pick-card {background:#172338;border-color:#334155}
+.dark .pick-new {background:linear-gradient(150deg,#162c51,#162339);border-color:#466bad}
+.score-controls {display:flex; gap:.625rem; align-items:center; flex-wrap:wrap}
+.score-controls select {text-overflow:ellipsis; background-color:transparent; border:none; height:2.5rem; padding:0 .4rem; font-weight:600; width:100%; min-width:0;}
+.score-controls select option { background:white; color:#122442; }
+.dark .score-controls select option {background:#152239;color:#f1f5f9;}
+.score-controls label {min-width:0;}
+.score-jump {display:flex; flex:1 1 22rem; gap:.5rem; min-width:0;align-items:center}
+.score-jump button {min-height:2.5rem; padding:.5rem; background:transparent}
+.score-filter {display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap;}
+.score-tabs {display:flex; gap:1.6rem; border-bottom:1px solid #d8e0eb;}
+.dark .score-tabs { border-color:#344156; }
+.score-tabs button { padding:.8rem 0; font-size:1rem; font-weight:600; color:#60708a; border-bottom:3px solid transparent; margin-bottom:-1px;}
+.dark .score-tabs button {color:#a5b6d1}
+.score-tabs button[aria-pressed=true] { color:#2458ed; font-weight:800; border-bottom-color:#2458ed; }
+.dark .score-tabs button[aria-pressed=true] {color:#8db6ff;border-bottom-color:#8db6ff}
+@container (max-width: 46rem) {
+  .score-strip { grid-template-columns:minmax(0,1fr) minmax(7.25rem,.6fr); grid-template-rows:auto auto; padding:1rem; }
+  .score-count { grid-row:2; grid-column:1/-1; padding:.875rem 0 0; margin-top:.5rem; border:0; border-top:1px solid #ffffff33; display:flex; flex-wrap:wrap; gap:.5rem 1rem; justify-content:space-between; }
+  .score-count > div {display:flex; flex-wrap:wrap; gap:1rem}
+  .score-count > div > * {margin:0 !important;}
+  .score-count p {margin:0}
+  .score-diamond {height:auto;}
+  .score-players h2 {font-size:1.25rem;}
+  .score-players > div:nth-child(2) {gap:.65rem;}
+  .score-players > div:first-child {font-size:.75rem; column-gap:.4rem}
+  .score-players > div:first-child .font-mono {display:none;}
+  .score-tabs {gap:1rem;}
+  .score-tabs button {font-size:.875rem;}
+  .pick-card {padding:1rem;}
+  .pick-card dd {font-size:.95rem;}
+  .score-jump {flex-basis:100%; order:3}
+}
+@container (max-width: 25rem) {
+  .score-tabs {gap:.75rem;justify-content:space-between}
+  .score-tabs button {font-size:.8rem; letter-spacing:-.045em}
+  .score-strip {grid-template-columns:minmax(0,1fr) 5.25rem; padding:.8rem;}
+  .score-players > p {font-size:.775rem}
+  .score-players > div:nth-child(2) {gap:.45rem;}
+  .score-players h2 {font-size:1.125rem;}
+  .score-players > div:nth-child(2) p {font-size:.75rem;}
+  .score-players > div:nth-child(2) span {font-size:.8rem}
+  .score-field > div:last-child {font-size:.75rem}
+}

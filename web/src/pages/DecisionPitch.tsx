@@ -1,3 +1,4 @@
+import { Scoreboard, Baseball } from "./Scoreboard";
 import React, { useState } from "react";
 import { ArrowUpRight, Pin, X } from "lucide-react";
 import { CollapsibleNote } from "../components/CollapsibleNote";
@@ -179,44 +180,77 @@ export function PitchDetail({ p, saved, pin }: {
   const actual = p.candidates.find(c => c.actual);
   const pinned = saved?.raw_record_id === p.raw_record_id;
   return <>
-    <Section title={situation(p) + " · 타석 " + p.pa_pitch_seq + "구째"} right={
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={btn} onClick={() => pin(pinned ? null : p)}>
-          <Pin size={15}/>{pinned ? "비교 해제" : saved ? "기준 교체" : "비교 기준 고정"}
-        </button>
-        <button type="button" className={btn} onClick={() => { resetFilters(); jumpToGamePitch(p.series_game, p.pa_id, p.raw_record_id); }}>GAME <ArrowUpRight size={15}/></button>
-        <button type="button" className={btn} onClick={() => { resetFilters(); jumpToPerspective(p.raw_record_id); }}>PERSPECTIVE <ArrowUpRight size={15}/></button>
-      </div>}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <div className="text-lg font-bold">{p.pitcher_name} · {p.catcher_name ?? "포수 미상"} <span className={muted}>vs</span> {p.batter_name}</div>
-          <div className={muted}>{p.count_before} · {p.outs_before}사 · {bases(p)} · 수비팀 점수차 {number(p.score_diff_pitching_team, 0, true)} · 사전 기대득점 {number(p.re_before, 3)}</div>
-        </div>
-        <Switch labels={["투구 전", "실제 결과 포함"]} value={before ? 0 : 1} onChange={v => setBefore(!v)} label="관측 결과 표시"/>
+    <Scoreboard p={p} bases={bases(p)}/>
+    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+      <div className="flex items-center gap-3">
+        <h2 className="text-xl font-extrabold tracking-tight">추천 구종 비교</h2>
+        {old && next && <span className="text-sm font-semibold text-[#2458ed] dark:text-blue-300">{next.code===old.code?"추천 유지":"추천 변경"}</span>}
       </div>
-      <div className="grid gap-3 md:grid-cols-2">
-        {[old, next].map((c, i) => <div key={i} className={"space-y-2 rounded-lg border p-3 " + (i ? "border-sky-500/40 bg-sky-500/5" : "border-slate-200 dark:border-slate-700")}>
-          <div className="flex flex-wrap justify-between gap-2">
-            <strong className={i ? accent : ""}>{i ? "신규 · M5 적응형" : "기존 · 720경기 Model C"}</strong>
-            <b><PitchMark code={i ? next?.code : p.legacy}/></b>
+      <Switch labels={["투구 전", "실제 결과 포함"]} value={before ? 0 : 1} onChange={v => setBefore(!v)} label="관측 결과 표시"/>
+    </div>
+    <div className="grid gap-4 md:grid-cols-2">
+      {[old, next].map((c,i)=><article className={"pick-card"+(i?" pick-new":"")} key={i}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <Baseball color={i?"#3469f7":"#d35f43"}/>
+            <div>
+              <p className={"text-sm font-semibold "+(i?"text-[#2458ed] dark:text-blue-300":muted)}>
+                {i?"M5 · 경기 제약과 볼배합":"Model C · 기존 추천"}</p>
+              <div className="flex items-baseline gap-2">
+                <h3 className="text-2xl font-extrabold tracking-tight">{pitchName(i ? next?.code : p.legacy)}</h3>
+                <span className="font-mono text-sm text-slate-500 dark:text-slate-300">{i?next?.code:p.legacy}</span>
+              </div>
+            </div>
           </div>
-          {c ? <div className="grid grid-cols-2 gap-2 text-sm tabular-nums sm:grid-cols-3">
-            {[
-              ["M1 기대 RV", rv(c.m1)], ["M3 상황 RV", rv(c.m3)], ["M5 기대 RV", rv(c.m5)],
-              ["구사 가능성", ratio(c.prob)], ["주루 사건", ratio(c.run_event, 2)], ["실점 위험", ratio(c.score_run, 2)],
-            ].map(([title, value]) => <div key={title}><div className={small}>{title}</div><b>{value}</b></div>)}
-          </div> : <p className={muted}>투구 전 후보에서 비교할 값이 없습니다.</p>}
-        </div>)}
+          {c && <div className="text-right"><div className={muted}>구사 가능성</div>
+            <b className="text-xl tabular-nums">{ratio(c.prob)}</b></div>}
+        </div>
+        {c ? <>
+          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
+            <div className={"h-full rounded-full "+(i?"bg-[#3269f5]":"bg-[#d9765b]")} style={{width:((c.prob??0)*100)+"%"}}/>
+          </div>
+          <dl className="mt-4 grid grid-cols-3 gap-2 tabular-nums">
+            {[["M5 기대 RV",rv(c.m5)],["주루 사건",ratio(c.run_event,2)],["실점 위험",ratio(c.score_run,2)]].map(([title,v])=>
+              <div key={title}><dt className={muted}>{title}</dt><dd className="mt-1 text-base font-bold sm:text-lg">{v}</dd></div>)}
+          </dl>
+          <div className="mt-4 flex flex-wrap gap-x-5 border-t border-slate-200/70 pt-3 text-sm tabular-nums text-slate-600 dark:border-white/10 dark:text-slate-300">
+            <span>M1 기대 RV {rv(c.m1)}</span><span>M3 상황 RV {rv(c.m3)}</span>
+          </div>
+        </> : <p className={muted}>투구 전 후보에서 비교할 값이 없습니다.</p>}
+      </article>)}
+    </div>
+    <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+      <div className="flex flex-wrap items-center gap-2"><b className="mr-1">M5 대안</b>
+        {p.candidates.filter(c=>c.alt&&!c.top5).map(c=><span key={c.code} className="rounded-full border border-slate-200 bg-white px-3 py-1 font-semibold dark:border-slate-700 dark:bg-slate-800"><PitchMark code={c.code}/></span>)}
+        {!altList(p) && <span className={muted}>추가 후보 없음</span>}
       </div>
-      <div className="flex flex-wrap justify-between gap-2 text-sm">
-        <span>같은 기준으로 비교한 M5 대안 · <b>{altList(p) || "추가 후보 없음"}</b></span>
-        {old && next && <b className={accent}>{next.code === old.code ? "기존과 동일한 추천" : "추천 구종 변경"}</b>}
-      </div>
-      {next && <div className={muted}>
-        기대 RV 단독 1위 <b>{pitchName(raw?.code)}</b> · 제약 반영 점수 <b>{pitchName(next.code)} {rv(next.score)}</b>
-        {old && old !== next && <> · {pitchName(old.code)} {rv(old.score)}</>}
-        {next.limited && <strong className="ml-2 text-amber-700 dark:text-amber-300">추천 근거 제한</strong>}
+      <span className={muted}>투구 전 기대득점 <b>{number(p.re_before,3)}</b></span>
+    </div>
+    <div className="space-y-3">
+      {!before && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <b className="text-sm text-emerald-800 dark:text-emerald-300">실제 투구</b>
+          <strong className="text-lg">{p.pitch_type} · {p.pitch_result_text}</strong>
+          <span className={muted}>타석 결과 · {p.pa_result_text || "기록 없음"}</span>
+        </div>
+        <div className="text-sm tabular-nums">기존 RV {rv(p.pitch_rv)} · 상황 RV {rv(p.rv6)}</div>
+        <div className="w-full text-sm">기존 {p.legacy === p.pitch_type_code ? "DATA" : "INTUITION"} · M5 {p.valid && actual && next ?
+          (actual.top5 ? "DATA" : "INTUITION") : "비교 보류"} · {actual?.alt ? "실제 구종은 추천 집합에 포함" : actual ? "실제 구종은 추천 집합 밖" : "사전 후보 밖"}</div>
       </div>}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {next && <div className={muted}>
+          기대 RV 1위 <b>{pitchName(raw?.code)}</b> · 조정 점수 {pitchName(next.code)} {rv(next.score)}
+          {old && old !== next && <> / {pitchName(old.code)} {rv(old.score)}</>}
+          {next.limited && <strong className="ml-2 text-amber-800 dark:text-amber-300">추천 근거 제한</strong>}
+        </div>}
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={btn} onClick={() => pin(pinned ? null : p)}>
+            <Pin size={15}/>{pinned ? "비교 해제" : saved ? "기준 교체" : "비교 기준 고정"}
+          </button>
+          <button type="button" className={btn} onClick={() => { resetFilters(); jumpToGamePitch(p.series_game, p.pa_id, p.raw_record_id); }}>경기 <ArrowUpRight size={15}/></button>
+          <button type="button" className={btn} onClick={() => { resetFilters(); jumpToPerspective(p.raw_record_id); }}>관점 <ArrowUpRight size={15}/></button>
+        </div>
+      </div>
       <CollapsibleNote title="기존 추천과 신규 추천의 비교 기준">
         <p>M3은 주자·아웃·카운트별 가치와 선수·구종별 과거 성과, M4는 타격·주루·실점 위험, M5는 순서·반복 노출·당일 구위와 반응까지 반영합니다.</p>
         <p>M5는 근거가 있는 후보에서 보수적 점수가 낮은 구종을 우선합니다. 기대 RV에 표준오차의 절반과 표본 부족 비용, 구사 확률 비용을 더합니다. 주루와 실점 위험을 다시 더하지 않습니다.</p>
@@ -225,17 +259,8 @@ export function PitchDetail({ p, saved, pin }: {
         <p>상황 RV는 해당 투구에서 기록한 득점에 투구 후 기대득점을 더하고 투구 전 기대득점을 뺀 값입니다. 사건 전이를 확인할 수 없는 투구는 성과 비교에서 제외합니다.</p>
         <p>DATA와 INTUITION은 실제 구종이 1위 추천과 일치하는지에 따른 연구용 분류입니다. 판단 오류와 실제 의도를 알 수 없습니다.</p>
       </CollapsibleNote>
-      {!before && <div className="space-y-1 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <b>관측 · {p.pitch_type} {p.pitch_result_text}</b>
-          <span>기존 RV {rv(p.pitch_rv)}</span><span>상황 RV {rv(p.rv6)}</span>
-          <span>타석 결과 · {p.pa_result_text || "기록 없음"}</span>
-        </div>
-        <div className={muted}>기존 {p.legacy === p.pitch_type_code ? "DATA" : "INTUITION"} · M5 {p.valid && actual && next ?
-          (actual.top5 ? "DATA" : "INTUITION") : "비교 보류"} · {actual?.alt ? "실제 구종은 추천 집합에 포함" : actual ? "실제 구종은 추천 집합 밖" : "사전 후보 밖"}</div>
-      </div>}
       {pinned && <p className={muted}>현재 투구를 고정했습니다. 다른 투구를 선택하면 두 사례가 함께 표시됩니다.</p>}
-    </Section>
+    </div>
     {saved && !pinned && <HeadToHead saved={saved} current={p} before={before} onClear={() => pin(null)}/>}
     <CandidatePanel p={p} before={before}/>
   </>;
