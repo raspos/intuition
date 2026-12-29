@@ -91,7 +91,7 @@ export const TrajectoryOverlaySVG: React.FC<TrajectoryOverlaySVGProps> = ({
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <div className="flex items-center gap-1 bg-slate-100 dark:bg-[#090d16] p-0.5 rounded border border-slate-200 dark:border-slate-800 font-mono">
           {(["top", "side", "batter"] as const).map((v) => (
             <button
@@ -106,7 +106,7 @@ export const TrajectoryOverlaySVG: React.FC<TrajectoryOverlaySVGProps> = ({
           ))}
         </div>
         {summary && (
-          <div className="font-mono text-[10px] text-slate-400 flex gap-3">
+          <div className="font-mono text-xs text-slate-400 flex gap-3">
             <span>도달시간 차: <strong className="text-sky-400">{summary.maxDiffMs} ms</strong></span>
             <span>릴리스 분포폭: <strong className="text-amber-400">{summary.relSpreadCm} cm</strong></span>
           </div>
@@ -126,12 +126,12 @@ export const TrajectoryOverlaySVG: React.FC<TrajectoryOverlaySVGProps> = ({
                 return (
                   <>
                     <line x1={xTunnel} y1={14} x2={xTunnel} y2={H - 18} stroke="#f59e0b" strokeOpacity={0.5} strokeDasharray="3 3" />
-                    <text x={xTunnel} y={11} textAnchor="middle" className="fill-amber-400 text-[9px] font-mono">
+                    <text x={xTunnel} y={11} textAnchor="middle" className="fill-amber-400 text-xs font-mono">
                       분리 참고 구간 (23.8ft)
                     </text>
                     <line x1={W - 25} y1={14} x2={W - 25} y2={H - 18} stroke="#38bdf8" strokeWidth={1.6} />
-                    <text x={30} y={H - 5} className="fill-slate-500 text-[9px] font-mono">릴리스(55ft)</text>
-                    <text x={W - 25} y={H - 5} textAnchor="end" className="fill-sky-400 text-[9px] font-mono">홈플레이트</text>
+                    <text x={30} y={H - 5} className="fill-slate-500 text-xs font-mono">릴리스(55ft)</text>
+                    <text x={W - 25} y={H - 5} textAnchor="end" className="fill-sky-400 text-xs font-mono">홈플레이트</text>
                   </>
                 );
               })()}
@@ -211,7 +211,7 @@ export const TrajectoryOverlaySVG: React.FC<TrajectoryOverlaySVGProps> = ({
                   </g>
                 );
               })}
-              <text x={8} y={14} className="fill-slate-400 text-[9px] font-mono">
+              <text x={8} y={14} className="fill-slate-400 text-xs font-mono">
                 {batterBats === "L" ? "좌타석 시점 (3D 투시 투영 · PTS 원본 9-계수)" : "우타석 시점 (3D 투시 투영 · PTS 원본 9-계수)"}
               </text>
             </>
@@ -220,7 +220,7 @@ export const TrajectoryOverlaySVG: React.FC<TrajectoryOverlaySVGProps> = ({
       </div>
 
       {/* Legend distinguishing Actual vs Average Reference */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400 font-mono">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 font-mono">
         <div className="flex flex-wrap gap-2">
           {sampled.map((s) => (
             <span key={s.id} className="inline-flex items-center gap-1">
@@ -236,7 +236,7 @@ export const TrajectoryOverlaySVG: React.FC<TrajectoryOverlaySVGProps> = ({
             </span>
           ))}
         </div>
-        <span className="text-[9px] font-sans">※ 실선=실측 투구 / 파선=당일 이전 평균 / 점선=정규시즌 평균 (시선·인지 시점 측정 아님)</span>
+        <span className="text-xs font-sans">실선=실측 · 파선=당일 평균 · 점선=정규 평균</span>
       </div>
     </div>
   );

@@ -132,7 +132,7 @@ export const GamePage: React.FC = () => {
       <div className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg p-3 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-sky-500 mr-1">02 · GAME</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-sky-500 mr-1">02 · GAME</span>
             {(options?.games || [1, 2, 3, 4, 5].map((n) => ({ series_game: n }))).map((g: any) => {
               const active = seriesGame === g.series_game;
               return (
@@ -151,7 +151,7 @@ export const GamePage: React.FC = () => {
                 >
                   <span>{g.series_game}차전</span>
                   {g.away_team && (
-                    <span className="text-[10px] opacity-85">
+                    <span className="text-xs opacity-85">
                       {g.away_team} {g.away_score}:{g.home_score} {g.home_team}
                     </span>
                   )}
@@ -176,7 +176,7 @@ export const GamePage: React.FC = () => {
           <select
             value={inningFilter}
             onChange={(e) => setInningFilter(e.target.value)}
-            className="h-7 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+            className="h-8 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
           >
             <option value="">이닝 전체</option>
             {Array.from({ length: meta?.innings || 9 }, (_, i) => i + 1).map((inn) => (
@@ -186,7 +186,7 @@ export const GamePage: React.FC = () => {
           <select
             value={topBotFilter}
             onChange={(e) => setTopBotFilter(e.target.value)}
-            className="h-7 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+            className="h-8 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
           >
             <option value="">초·말 전체</option>
             <option value="TOP">초 (원정 공격)</option>
@@ -195,7 +195,7 @@ export const GamePage: React.FC = () => {
           <select
             value={filters.pitcher_id}
             onChange={(e) => updateFilters({ pitcher_id: e.target.value })}
-            className="h-7 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+            className="h-8 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
           >
             <option value="">투수 전체</option>
             {options?.pitchers.map((p) => (
@@ -205,7 +205,7 @@ export const GamePage: React.FC = () => {
           <select
             value={filters.batter_id}
             onChange={(e) => updateFilters({ batter_id: e.target.value })}
-            className="h-7 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+            className="h-8 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
           >
             <option value="">타자 전체</option>
             {options?.batters.map((b) => (
@@ -215,7 +215,7 @@ export const GamePage: React.FC = () => {
           <select
             value={filters.catcher_id}
             onChange={(e) => updateFilters({ catcher_id: e.target.value })}
-            className="h-7 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+            className="h-8 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
           >
             <option value="">포수 전체</option>
             {options?.catchers.map((c) => (
@@ -225,7 +225,7 @@ export const GamePage: React.FC = () => {
           <select
             value={filters.model_key}
             onChange={(e) => updateFilters({ model_key: e.target.value as "a" | "b" | "c" })}
-            className="h-7 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700 font-mono"
+            className="h-8 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700 font-mono"
           >
             <option value="a">비교 모델: A (정적)</option>
             <option value="b">비교 모델: B (상황)</option>
@@ -243,13 +243,13 @@ export const GamePage: React.FC = () => {
         <div className="xl:col-span-3 bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg flex flex-col max-h-[610px]">
           <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
             <span className="text-xs font-bold">경기 타석(PA) 목록</span>
-            <span className="text-[10px] font-mono text-slate-400">{gameData?.plate_appearances.length || 0} PA</span>
+            <span className="text-xs font-mono text-slate-400">{gameData?.plate_appearances.length || 0} PA</span>
           </div>
           <div className="overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60 flex-1">
             {loading && !gameData && <div className="p-4 text-xs text-slate-400">로딩 중...</div>}
             {groupedPAs.map((grp) => (
               <div key={grp.key}>
-                <div className="sticky top-0 z-10 px-3 py-1 bg-slate-100 dark:bg-[#141d2e] text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300 border-y border-slate-200 dark:border-slate-800">
+                <div className="sticky top-0 z-10 px-3 py-1 bg-slate-100 dark:bg-[#141d2e] text-xs font-mono font-bold text-slate-600 dark:text-slate-300 border-y border-slate-200 dark:border-slate-800">
                   {grp.inning}회{grp.top_bot === "TOP" ? "초" : "말"} ({grp.items[0]?.batting_team} 공격)
                 </div>
                 {grp.items.map((pa) => {
@@ -272,15 +272,15 @@ export const GamePage: React.FC = () => {
                           <span className="font-bold text-xs truncate text-slate-900 dark:text-white">
                             {pa.batter_name}
                           </span>
-                          <span className="text-[10px] font-mono text-slate-400">
+                          <span className="text-xs font-mono text-slate-400">
                             {pa.outs_before != null ? `${pa.outs_before}O` : ""}
                           </span>
                         </div>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+                        <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
                           {pa.is_no_pitch_event ? "0구·IBB" : `${pa.pitch_count}구`}
                         </span>
                       </div>
-                      <div className="flex flex-wrap items-center gap-1 mt-1 text-[10px] text-slate-500 dark:text-slate-400">
+                      <div className="flex flex-wrap items-center gap-1 mt-1 text-xs text-slate-500 dark:text-slate-400">
                         <span>P:{pa.pitcher_name}</span>
                         <span>·</span>
                         <span>C:{pa.catcher_name}</span>
@@ -291,7 +291,7 @@ export const GamePage: React.FC = () => {
                           <span className="px-1 rounded bg-purple-500/20 text-purple-400 font-bold">포수교체</span>
                         )}
                       </div>
-                      <div className="text-[10px] text-slate-600 dark:text-slate-300 truncate mt-0.5">
+                      <div className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
                         {pa.pa_result_text}
                       </div>
                     </button>
@@ -312,7 +312,7 @@ export const GamePage: React.FC = () => {
           subtitle={selP ? `타석 결과: ${selP.pa_result_text} · 공 클릭 시 우측 상세 분석 갱신` : "좌측에서 타석을 선택하세요"}
           filename={`game${seriesGame}_${selectedPaId || "zone"}`}
           rightSlot={
-            <div className="flex items-center gap-1 text-[10px] font-mono">
+            <div className="flex items-center gap-1 text-xs font-mono">
               <button
                 onClick={() => setZoneDisplay((m) => (m === "combined" ? "filmstrip" : "combined"))}
                 className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 hover:border-sky-400"
@@ -355,7 +355,7 @@ export const GamePage: React.FC = () => {
                   <button
                     key={p.raw_record_id}
                     onClick={() => setSelectedPitchId(p.raw_record_id)}
-                    className={`px-2 py-1 rounded border text-[11px] font-mono flex items-center gap-1.5 transition ${
+                    className={`px-2 py-1 rounded border text-sm font-mono flex items-center gap-1.5 transition ${
                       active
                         ? "bg-sky-500/20 border-sky-400 text-sky-300 font-bold"
                         : "bg-slate-50 dark:bg-[#141d2e] border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
@@ -391,21 +391,21 @@ export const GamePage: React.FC = () => {
                     {selP.count_before} → {selP.count_after}
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-1.5 font-mono text-[11px] bg-slate-50 dark:bg-[#090d16] p-2 rounded border border-slate-200 dark:border-slate-800">
+                <div className="grid grid-cols-3 gap-1.5 font-mono text-sm bg-slate-50 dark:bg-[#090d16] p-2 rounded border border-slate-200 dark:border-slate-800">
                   <div>
-                    <div className="text-[9px] text-slate-400">실제 통과 좌표(ft)</div>
+                    <div className="text-xs text-slate-400">실제 통과 좌표(ft)</div>
                     <div>X {fmtNum(selP.plate_x_ft, 2)} / Z {fmtNum(selP.plate_z_ft, 2)}</div>
                   </div>
                   <div>
-                    <div className="text-[9px] text-slate-400">수평/수직 무브먼트</div>
+                    <div className="text-xs text-slate-400">수평/수직 무브먼트</div>
                     <div>H {fmtNum(selP.pfx_x_cm, 1)} / V {fmtNum(selP.pfx_z_cm, 1)}cm</div>
                   </div>
                   <div>
-                    <div className="text-[9px] text-slate-400">릴리스 포인트(ft)</div>
+                    <div className="text-xs text-slate-400">릴리스 포인트(ft)</div>
                     <div>X {fmtNum(selP.release_x_ft, 2)} / Z {fmtNum(selP.release_z_ft, 2)}</div>
                   </div>
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
                   <span>결과: <strong className="text-slate-900 dark:text-slate-100">{selP.pitch_result_text}</strong></span>
                   <span>투구 RV: <strong className="font-mono">{fmtNum(selP.pitch_rv, 4)}</strong></span>
                 </div>
@@ -414,35 +414,35 @@ export const GamePage: React.FC = () => {
               {/* 2. Regular Season Context (Pitcher & Batter & Count Usage) */}
               {pitchDetail?.pitcher_reg_summary && (
                 <div className="border-t border-slate-200 dark:border-slate-800 pt-2.5 space-y-2">
-                  <div className="text-[10px] font-mono uppercase text-sky-400 font-bold">
+                  <div className="text-xs font-mono uppercase text-sky-400 font-bold">
                     정규시즌 사전 데이터 (2026-03-28 ~ 10-12 · 누출 0%)
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="p-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-800 space-y-0.5">
-                      <div className="font-bold text-[11px]">투수 {selP.pitcher_name} · {selP.pitch_type}</div>
-                      <div className="font-mono text-[10px] text-slate-400">표본: {pitchDetail.pitcher_reg_summary.pt_n} / {pitchDetail.pitcher_reg_summary.total_n}구 ({pitchDetail.pitcher_reg_summary.pt_usage_pct ?? "—"}%)</div>
-                      <div className="font-mono text-[10px]">구속 {fmtNum(pitchDetail.pitcher_reg_summary.pt_avg_speed, 1)} · Whiff {fmtRate(pitchDetail.pitcher_reg_summary.pt_whiff_rate)}</div>
-                      <div className="font-mono text-[10px]">Str {fmtRate(pitchDetail.pitcher_reg_summary.pt_strike_rate)} · RV {fmtNum(pitchDetail.pitcher_reg_summary.pt_avg_rv, 4)}</div>
+                      <div className="font-bold text-sm">투수 {selP.pitcher_name} · {selP.pitch_type}</div>
+                      <div className="font-mono text-xs text-slate-400">표본: {pitchDetail.pitcher_reg_summary.pt_n} / {pitchDetail.pitcher_reg_summary.total_n}구 ({pitchDetail.pitcher_reg_summary.pt_usage_pct ?? "—"}%)</div>
+                      <div className="font-mono text-xs">구속 {fmtNum(pitchDetail.pitcher_reg_summary.pt_avg_speed, 1)} · Whiff {fmtRate(pitchDetail.pitcher_reg_summary.pt_whiff_rate)}</div>
+                      <div className="font-mono text-xs">Str {fmtRate(pitchDetail.pitcher_reg_summary.pt_strike_rate)} · RV {fmtNum(pitchDetail.pitcher_reg_summary.pt_avg_rv, 4)}</div>
                     </div>
                     <div className="p-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-800 space-y-0.5">
-                      <div className="font-bold text-[11px]">타자 {selP.batter_name} vs {selP.pitch_type}</div>
-                      <div className="font-mono text-[10px] text-slate-400">표본: {pitchDetail.batter_reg_summary.pt_n}구 ({pitchDetail.batter_reg_summary.pt_pa_stats.pa} PA)</div>
-                      <div className="font-mono text-[10px]">Swing {fmtRate(pitchDetail.batter_reg_summary.pt_swing_rate)}</div>
-                      <div className="font-mono text-[10px]">Whiff {fmtRate(pitchDetail.batter_reg_summary.pt_whiff_rate)} · BA {pitchDetail.batter_reg_summary.pt_pa_stats.ba ?? "—"}</div>
+                      <div className="font-bold text-sm">타자 {selP.batter_name} vs {selP.pitch_type}</div>
+                      <div className="font-mono text-xs text-slate-400">표본: {pitchDetail.batter_reg_summary.pt_n}구 ({pitchDetail.batter_reg_summary.pt_pa_stats.pa} PA)</div>
+                      <div className="font-mono text-xs">Swing {fmtRate(pitchDetail.batter_reg_summary.pt_swing_rate)}</div>
+                      <div className="font-mono text-xs">Whiff {fmtRate(pitchDetail.batter_reg_summary.pt_whiff_rate)} · BA {pitchDetail.batter_reg_summary.pt_pa_stats.ba ?? "—"}</div>
                     </div>
                   </div>
 
                   {/* Pitcher count-specific pitch mix in Regular Season */}
                   {pitchDetail.pitcher_reg_summary.count_usage.length > 0 && (
                     <div className="space-y-1">
-                      <div className="text-[10px] text-slate-400 font-mono">
+                      <div className="text-xs text-slate-400 font-mono">
                         {selP.pitcher_name} 정규시즌 {selP.count_before} 카운트 구종 사용률 (n={pitchDetail.pitcher_reg_summary.count_usage[0].den})
                       </div>
                       <div className="flex flex-wrap gap-1">
                         {pitchDetail.pitcher_reg_summary.count_usage.map((u: any) => (
                           <span
                             key={u.pitch_type}
-                            className={`px-1.5 py-0.5 rounded font-mono text-[10px] border ${
+                            className={`px-1.5 py-0.5 rounded font-mono text-xs border ${
                               u.pitch_type === selP.pitch_type
                                 ? "border-sky-400 bg-sky-500/20 font-bold"
                                 : "border-slate-700 bg-slate-800/50 text-slate-300"
@@ -460,15 +460,15 @@ export const GamePage: React.FC = () => {
               {/* 3. Same-Game Prior Velocity & Movement Trend */}
               {pitchDetail?.same_game_prior_trend?.length > 0 && (
                 <div className="border-t border-slate-200 dark:border-slate-800 pt-2.5 space-y-1">
-                  <div className="text-[10px] font-mono uppercase text-slate-400">
+                  <div className="text-xs font-mono uppercase text-slate-400">
                     당일 직전 동일 구종({selP.pitch_type}) 구속·무브먼트 추이 ({pitchDetail.same_game_prior_trend.length}구)
                   </div>
                   <div className="flex gap-1 overflow-x-auto pb-1">
                     {pitchDetail.same_game_prior_trend.slice(-6).map((t: any) => (
-                      <div key={t.game_pitch_seq} className="px-2 py-1 rounded bg-slate-100 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 font-mono text-[10px] shrink-0">
+                      <div key={t.game_pitch_seq} className="px-2 py-1 rounded bg-slate-100 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 font-mono text-xs shrink-0">
                         <div className="text-slate-400">P#{t.pitcher_pitch_num}</div>
                         <div className="font-bold">{t.speed_kmh}</div>
-                        <div className="text-[9px] text-slate-400">{t.pfx_x_cm}/{t.pfx_z_cm}</div>
+                        <div className="text-xs text-slate-400">{t.pfx_x_cm}/{t.pfx_z_cm}</div>
                       </div>
                     ))}
                   </div>
@@ -479,17 +479,17 @@ export const GamePage: React.FC = () => {
               {pitchDetail?.model_candidates?.length > 0 && (
                 <div className="border-t border-slate-200 dark:border-slate-800 pt-2.5 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono uppercase text-amber-400 font-bold">
+                    <span className="text-xs font-mono uppercase text-amber-400 font-bold">
                       정량 모델 비교 (Model {mk.toUpperCase()} · 반사실적 추정치)
                     </span>
                     {selP[`model_${mk}_category`] && (
-                      <span className={`px-1.5 py-0.5 rounded border text-[10px] font-bold ${MODEL_CATEGORY_META[selP[`model_${mk}_category`]]?.badgeClass}`}>
+                      <span className={`px-1.5 py-0.5 rounded border text-xs font-bold ${MODEL_CATEGORY_META[selP[`model_${mk}_category`]]?.badgeClass}`}>
                         {MODEL_CATEGORY_META[selP[`model_${mk}_category`]]?.label}
                       </span>
                     )}
                   </div>
-                  <table className="w-full text-left text-[11px] font-mono tabular-nums">
-                    <thead className="text-[9px] text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <table className="w-full text-left text-sm font-mono tabular-nums">
+                    <thead className="text-xs text-slate-400 border-b border-slate-200 dark:border-slate-800">
                       <tr>
                         <th className="py-1">후보 구종</th>
                         <th className="py-1 text-right">기대RV(±SE)</th>
@@ -506,11 +506,11 @@ export const GamePage: React.FC = () => {
                             <td className="py-1 flex items-center gap-1">
                               <span className="w-2 h-2 rounded-full" style={{ backgroundColor: getPitchColor(c.candidate_pitch_type) }} />
                               <span>{c.candidate_pitch_type}</span>
-                              {idx === 0 && <span className="text-[9px] px-1 rounded bg-emerald-500/20 text-emerald-400">추천</span>}
-                              {c.is_actual && <span className="text-[9px] px-1 rounded bg-sky-500/20 text-sky-400">실제</span>}
+                              {idx === 0 && <span className="text-xs px-1 rounded bg-emerald-500/20 text-emerald-400">추천</span>}
+                              {c.is_actual && <span className="text-xs px-1 rounded bg-sky-500/20 text-sky-400">실제</span>}
                             </td>
                             <td className="py-1 text-right">
-                              {c[`${mk}_exp_rv`].toFixed(4)} <span className="text-[9px] text-slate-400">±{c[`${mk}_se_rv`].toFixed(4)}</span>
+                              {c[`${mk}_exp_rv`].toFixed(4)} <span className="text-xs text-slate-400">±{c[`${mk}_se_rv`].toFixed(4)}</span>
                             </td>
                             <td className="py-1 text-right">{(c[`${mk}_whiff_prob`] * 100).toFixed(1)}%</td>
                             <td className="py-1 text-right">{(c[`${mk}_strike_prob`] * 100).toFixed(1)}%</td>
@@ -519,7 +519,7 @@ export const GamePage: React.FC = () => {
                         ))}
                     </tbody>
                   </table>
-                  <p className="text-[9px] text-slate-500 leading-relaxed">
+                  <p className="text-xs text-slate-500 leading-relaxed">
                     ※ 추천 구종을 던졌을 때의 결과는 관측 불가한 반사실적 추정치이며, 모델 불일치를 오류나 비합리적 판단으로 분류하지 않습니다.
                   </p>
                 </div>
@@ -533,13 +533,13 @@ export const GamePage: React.FC = () => {
       <div className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg overflow-hidden">
         <div className="px-3.5 py-2 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <span className="text-xs font-bold">경기 전체 투구 데이터 테이블 (행 클릭 시 스트라이크존·상세정보 즉시 연동)</span>
-          <span className="text-[10px] font-mono text-slate-400">
+          <span className="text-xs font-mono text-slate-400">
             모델 기준: Model {mk.toUpperCase()} · {gameData?.pitches.length || 0}행
           </span>
         </div>
         <div className="overflow-x-auto max-h-[360px] overflow-y-auto">
-          <table className="w-full text-left text-[11px] tabular-nums whitespace-nowrap">
-            <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#141d2e] text-[10px] font-mono uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+          <table className="w-full text-left text-sm tabular-nums whitespace-nowrap">
+            <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#141d2e] text-xs font-mono uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th className="py-1.5 px-2">#</th>
                 <th className="py-1.5 px-2">이닝</th>
@@ -594,7 +594,7 @@ export const GamePage: React.FC = () => {
                     <td className="py-1.5 px-2 font-mono">{recType || "미산출"}</td>
                     <td className="py-1.5 px-2">
                       {cat ? (
-                        <span className={`px-1.5 py-0.5 rounded border text-[10px] ${MODEL_CATEGORY_META[cat]?.badgeClass}`}>
+                        <span className={`px-1.5 py-0.5 rounded border text-xs ${MODEL_CATEGORY_META[cat]?.badgeClass}`}>
                           {MODEL_CATEGORY_META[cat]?.short}
                         </span>
                       ) : (

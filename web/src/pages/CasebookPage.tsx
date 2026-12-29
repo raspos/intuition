@@ -143,10 +143,10 @@ export const CasebookPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-indigo-400 font-bold">
+          <div className="text-xs font-mono uppercase tracking-widest text-indigo-400 font-bold">
             11 · CASEBOOK — 연구 사례 아카이브
           </div>
-          <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
             FACT · MODEL · INTERPRETATION 구분 연구 사례 보관함
           </h1>
         </div>
@@ -167,10 +167,10 @@ export const CasebookPage: React.FC = () => {
           </div>
           {savedCases.length > 0 && (
             <>
-              <button onClick={exportCsv} className="h-7 px-2.5 rounded bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1">
+              <button onClick={exportCsv} className="h-8 px-2.5 rounded bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1">
                 <Download className="w-3.5 h-3.5" /> CSV
               </button>
-              <button onClick={exportJson} className="h-7 px-2.5 rounded border border-slate-300 dark:border-slate-700 text-xs font-mono flex items-center gap-1">
+              <button onClick={exportJson} className="h-8 px-2.5 rounded border border-slate-300 dark:border-slate-700 text-xs font-mono flex items-center gap-1">
                 <Download className="w-3.5 h-3.5" /> JSON
               </button>
             </>
@@ -207,10 +207,10 @@ export const CasebookPage: React.FC = () => {
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-400 font-bold text-[10px]">
+                      <span className="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-400 font-bold text-xs">
                         {c.category_label}
                       </span>
-                      <span className="font-mono text-[10px] text-slate-400">
+                      <span className="font-mono text-xs text-slate-400">
                         {c.series_game}차전 {c.inning}{c.top_bot === "TOP" ? "초" : "말"} · {c.count_before}
                       </span>
                     </div>
@@ -221,8 +221,8 @@ export const CasebookPage: React.FC = () => {
                         {c.pitch_type} {c.speed_kmh}
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">{c.reason}</div>
-                    <div className="text-[10px] font-mono text-slate-400 flex justify-between pt-1 border-t border-slate-100 dark:border-slate-800">
+                    <div className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{c.reason}</div>
+                    <div className="text-xs font-mono text-slate-400 flex justify-between pt-1 border-t border-slate-100 dark:border-slate-800">
                       <span>A:{c.model_a_rec} B:{c.model_b_rec} C:{c.model_c_rec}</span>
                       <span>확률 {c.selection_prob_pct}% · S:{c.surprise_index}</span>
                     </div>
@@ -230,13 +230,13 @@ export const CasebookPage: React.FC = () => {
                   <div className="flex items-center gap-2 pt-1">
                     <button
                       onClick={() => jumpToPerspective(c.raw_record_id)}
-                      className="flex-1 h-7 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold flex items-center justify-center gap-1 text-[11px]"
+                      className="flex-1 h-8 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold flex items-center justify-center gap-1 text-sm"
                     >
                       <Eye className="w-3.5 h-3.5" /> 3관점 분석 열기
                     </button>
                     <button
                       onClick={() => addAutoToArchive(c)}
-                      className={`h-7 px-2.5 rounded border text-[11px] font-semibold flex items-center gap-1 ${
+                      className={`h-8 px-2.5 rounded border text-sm font-semibold flex items-center gap-1 ${
                         already
                           ? "border-amber-500/40 bg-amber-500/15 text-amber-400"
                           : "border-slate-300 dark:border-slate-700 hover:border-amber-400"
@@ -267,22 +267,22 @@ export const CasebookPage: React.FC = () => {
                 <div key={c.id} className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg p-4 space-y-3 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-bold text-[10px]">{c.tag}</span>
+                      <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-bold text-xs">{c.tag}</span>
                       <span className="font-black text-sm">
                         {c.series_game}차전 {c.inning}{c.top_bot === "TOP" ? "초" : "말"} · {c.pitcher_name}/{c.catcher_name} vs {c.batter_name} ({c.pitch_type} {c.speed_kmh}km/h)
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <button onClick={() => jumpToPerspective(c.raw_record_id)} className="h-7 px-2.5 rounded bg-sky-600 text-white font-semibold flex items-center gap-1 text-[11px]">
+                      <button onClick={() => jumpToPerspective(c.raw_record_id)} className="h-8 px-2.5 rounded bg-sky-600 text-white font-semibold flex items-center gap-1 text-sm">
                         <Eye className="w-3.5 h-3.5" /> 3관점 열기
                       </button>
-                      <button onClick={() => exportCardImage(c)} className="h-7 px-2 rounded border border-slate-300 dark:border-slate-700 text-[11px] flex items-center gap-1">
+                      <button onClick={() => exportCardImage(c)} className="h-8 px-2 rounded border border-slate-300 dark:border-slate-700 text-sm flex items-center gap-1">
                         <Download className="w-3 h-3" /> 이미지(PNG)
                       </button>
-                      <button onClick={() => setEditingId(isEdit ? null : c.id)} className="h-7 px-2.5 rounded border border-slate-300 dark:border-slate-700 text-[11px]">
+                      <button onClick={() => setEditingId(isEdit ? null : c.id)} className="h-8 px-2.5 rounded border border-slate-300 dark:border-slate-700 text-sm">
                         {isEdit ? "완료" : "메모 편집"}
                       </button>
-                      <button onClick={() => removeCaseEntry(c.id)} className="h-7 px-2 rounded border border-rose-500/30 text-rose-400 hover:bg-rose-500/10">
+                      <button onClick={() => removeCaseEntry(c.id)} className="h-8 px-2 rounded border border-rose-500/30 text-rose-400 hover:bg-rose-500/10">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -291,7 +291,7 @@ export const CasebookPage: React.FC = () => {
                   {/* Three Epistemic Layers: FACT / MODEL / INTERPRETATION */}
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5">
                     <div className="p-2.5 rounded bg-sky-500/5 border border-sky-500/30 space-y-1">
-                      <div className="text-[10px] font-mono font-bold text-sky-400">FACT · 실제 관측된 데이터</div>
+                      <div className="text-xs font-mono font-bold text-sky-400">FACT · 실제 관측된 데이터</div>
                       {isEdit ? (
                         <textarea
                           value={c.fact_note}
@@ -305,7 +305,7 @@ export const CasebookPage: React.FC = () => {
                     </div>
 
                     <div className="p-2.5 rounded bg-amber-500/5 border border-amber-500/30 space-y-1">
-                      <div className="text-[10px] font-mono font-bold text-amber-400">MODEL · 통계 모델의 추정치</div>
+                      <div className="text-xs font-mono font-bold text-amber-400">MODEL · 통계 모델의 추정치</div>
                       {isEdit ? (
                         <textarea
                           value={c.model_note}
@@ -319,7 +319,7 @@ export const CasebookPage: React.FC = () => {
                     </div>
 
                     <div className="p-2.5 rounded bg-purple-500/5 border border-purple-500/30 space-y-1">
-                      <div className="text-[10px] font-mono font-bold text-purple-400">INTERPRETATION · 연구자 가설 및 해석</div>
+                      <div className="text-xs font-mono font-bold text-purple-400">INTERPRETATION · 연구자 가설 및 해석</div>
                       {isEdit ? (
                         <textarea
                           value={c.interpretation_note}
@@ -337,7 +337,7 @@ export const CasebookPage: React.FC = () => {
                   {/* Interview Questions & Actual Evidence */}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
                     <div className="p-2.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-800 space-y-1">
-                      <div className="text-[10px] font-mono font-bold text-slate-400">인터뷰 질문 (후속 취재용)</div>
+                      <div className="text-xs font-mono font-bold text-slate-400">인터뷰 질문 (후속 취재용)</div>
                       {isEdit ? (
                         <textarea
                           value={c.interview_questions}
@@ -351,7 +351,7 @@ export const CasebookPage: React.FC = () => {
                       )}
                     </div>
                     <div className="p-2.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-800 space-y-1">
-                      <div className="text-[10px] font-mono font-bold text-emerald-400">실제 선수 인터뷰 · 근거 자료</div>
+                      <div className="text-xs font-mono font-bold text-emerald-400">실제 선수 인터뷰 · 근거 자료</div>
                       {isEdit ? (
                         <textarea
                           value={c.interview_evidence}

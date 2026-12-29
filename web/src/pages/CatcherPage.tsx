@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { AlertTriangle } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -13,6 +12,7 @@ import {
 import { apiGet, filtersToQueryParams } from "../api/client";
 import { useLab } from "../context/FilterContext";
 import { ChartCard } from "../components/ChartCard";
+import { CollapsibleNote } from "../components/CollapsibleNote";
 import { fmtRate, getPitchColor } from "../constants/pitches";
 
 export const CatcherPage: React.FC = () => {
@@ -43,19 +43,17 @@ export const CatcherPage: React.FC = () => {
   return (
     <div className="space-y-4">
       <div>
-        <div className="text-[10px] font-mono uppercase tracking-widest text-sky-500">06 · CATCHER</div>
-        <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
+        <div className="text-xs font-mono uppercase tracking-widest text-sky-500">06 · CATCHER</div>
+        <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
           포수별 실제 볼배합 패턴 · 위기 상황 · 동일 투수 비교
         </h1>
       </div>
 
-      {/* Mandatory Non-Causal Caveat Banner */}
-      <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 flex items-start gap-2.5 text-xs text-amber-200">
-        <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-        <div>
-          <strong className="text-amber-300">해석 주의 (인과적 효과 단정 금지):</strong> {data.caveat} 단순 포수별 평균 차이는 등판 투수진 구성·상대 타선·경기 상황의 차이를 포함하므로, 하단의 <em>동일 투수 기준 포수별 비교</em>를 함께 검토해야 합니다.
-        </div>
-      </div>
+      <CollapsibleNote title="포수 분석 해석 주의 보기 (인과 단정 금지)">
+        <p>
+          {data.caveat} 단순 포수별 평균 차이는 등판 투수진 구성·상대 타선·경기 상황의 차이를 포함하므로, 하단의 <strong>동일 투수 기준 포수별 비교</strong>를 함께 검토해야 합니다.
+        </p>
+      </CollapsibleNote>
 
       {/* All 4 KS Catchers Selector Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -73,9 +71,9 @@ export const CatcherPage: React.FC = () => {
             >
               <div className="flex items-center justify-between">
                 <span className="font-black text-sm text-slate-900 dark:text-white">{c.catcher_name}</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">{c.team}</span>
+                <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">{c.team}</span>
               </div>
-              <div className="mt-1.5 text-[11px] font-mono space-y-0.5 text-slate-500 dark:text-slate-300">
+              <div className="mt-1.5 text-sm font-mono space-y-0.5 text-slate-500 dark:text-slate-300">
                 <div>KS {c.ks_n}구 · 정규 {c.reg_n.toLocaleString()}구</div>
                 <div>Whiff {fmtRate(c.whiff)}</div>
                 <div>Model {filters.model_key.toUpperCase()} 일치: {fmtRate(c.model_aligned_rate)}</div>
@@ -96,10 +94,10 @@ export const CatcherPage: React.FC = () => {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.pitch_mix} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.4} />
-                <XAxis dataKey="pitch_type" tick={{ fontSize: 11, fill: "#94a3b8" }} />
-                <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} unit="%" />
-                <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 11 }} />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <XAxis dataKey="pitch_type" tick={{ fontSize: 13, fill: "#94a3b8" }} />
+                <YAxis tick={{ fontSize: 13, fill: "#94a3b8" }} unit="%" />
+                <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 13 }} />
+                <Legend wrapperStyle={{ fontSize: 13 }} />
                 <Bar dataKey="ks_pct" name="한국시리즈(%)" fill="#38bdf8" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="reg_pct" name="정규시즌(%)" fill="#475569" radius={[3, 3, 0, 0]} />
               </BarChart>
@@ -116,10 +114,10 @@ export const CatcherPage: React.FC = () => {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.crisis_mix} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.4} />
-                <XAxis dataKey="pitch_type" tick={{ fontSize: 11, fill: "#94a3b8" }} />
-                <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} unit="%" />
-                <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 11 }} />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <XAxis dataKey="pitch_type" tick={{ fontSize: 13, fill: "#94a3b8" }} />
+                <YAxis tick={{ fontSize: 13, fill: "#94a3b8" }} unit="%" />
+                <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 13 }} />
+                <Legend wrapperStyle={{ fontSize: 13 }} />
                 <Bar dataKey="risp_pct" name="득점권 RISP(%)" fill="#f43f5e" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="empty_pct" name="주자 없음(%)" fill="#64748b" radius={[3, 3, 0, 0]} />
               </BarChart>
@@ -133,10 +131,10 @@ export const CatcherPage: React.FC = () => {
         <ChartCard title="초구 및 결정구 구종 패턴 (KS)" subtitle="초구(1구) vs 결정구(2S 마지막구)" filename="catcher_situations" className="lg:col-span-5">
           <div className="space-y-3 text-xs">
             <div>
-              <div className="text-[10px] font-mono text-sky-400 mb-1">초구 (First Pitch)</div>
+              <div className="text-xs font-mono text-sky-400 mb-1">초구 (First Pitch)</div>
               <div className="flex flex-wrap gap-1.5">
                 {data.situation_patterns.first_pitch.map((x: any) => (
-                  <span key={x.pitch_type} className="px-2 py-1 rounded bg-slate-100 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-800 font-mono text-[11px]">
+                  <span key={x.pitch_type} className="px-2 py-1 rounded bg-slate-100 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-800 font-mono text-sm">
                     <span className="inline-block w-2 h-2 rounded-full mr-1" style={{ backgroundColor: getPitchColor(x.pitch_type) }} />
                     {x.pitch_type} {x.pct}% ({x.n})
                   </span>
@@ -144,10 +142,10 @@ export const CatcherPage: React.FC = () => {
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-mono text-rose-400 mb-1">결정구 (Putaway · 2S 마지막구)</div>
+              <div className="text-xs font-mono text-rose-400 mb-1">결정구 (Putaway · 2S 마지막구)</div>
               <div className="flex flex-wrap gap-1.5">
                 {data.situation_patterns.putaway.map((x: any) => (
-                  <span key={x.pitch_type} className="px-2 py-1 rounded bg-slate-100 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-800 font-mono text-[11px]">
+                  <span key={x.pitch_type} className="px-2 py-1 rounded bg-slate-100 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-800 font-mono text-sm">
                     <span className="inline-block w-2 h-2 rounded-full mr-1" style={{ backgroundColor: getPitchColor(x.pitch_type) }} />
                     {x.pitch_type} {x.pct}% ({x.n})
                   </span>
@@ -159,8 +157,8 @@ export const CatcherPage: React.FC = () => {
 
         <ChartCard title="투수 · 포수 조합별 패턴 및 모델 일치율" subtitle="행 클릭 시 해당 배터리 원본 투구 조회" filename="catcher_pairings" className="lg:col-span-7">
           <div className="overflow-x-auto max-h-[240px] overflow-y-auto">
-            <table className="w-full text-left text-[11px] tabular-nums">
-              <thead className="sticky top-0 bg-white dark:bg-[#0f1623] border-b border-slate-200 dark:border-slate-800 text-[10px] font-mono text-slate-400">
+            <table className="w-full text-left text-sm tabular-nums">
+              <thead className="sticky top-0 bg-white dark:bg-[#0f1623] border-b border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-400">
                 <tr>
                   <th className="py-1.5 px-2">투수</th>
                   <th className="py-1.5 px-2 text-right">투구수</th>
@@ -200,15 +198,15 @@ export const CatcherPage: React.FC = () => {
             <div key={sp.pitcher_id} className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-800 space-y-2">
               <div className="font-bold flex justify-between">
                 <span>투수 {sp.pitcher_name}</span>
-                <span className="font-mono text-[10px] text-slate-400">{sp.team}</span>
+                <span className="font-mono text-xs text-slate-400">{sp.team}</span>
               </div>
               {sp.catchers.map((c: any) => (
-                <div key={c.catcher_id} className="text-[11px] border-t border-slate-200 dark:border-slate-800 pt-1.5">
+                <div key={c.catcher_id} className="text-sm border-t border-slate-200 dark:border-slate-800 pt-1.5">
                   <div className="flex justify-between font-mono">
                     <span className="font-sans font-semibold text-sky-400">포수 {c.catcher_name}</span>
                     <span>{c.n}구 · Wh {c.whiff.pct ?? "—"}%</span>
                   </div>
-                  <div className="flex flex-wrap gap-1 mt-1 font-mono text-[10px]">
+                  <div className="flex flex-wrap gap-1 mt-1 font-mono text-xs">
                     {Object.entries(c.mix).map(([pt, pct]: any) => (
                       <span key={pt} className="px-1.5 py-0.2 rounded bg-slate-200/70 dark:bg-slate-800">
                         {pt} {pct}%

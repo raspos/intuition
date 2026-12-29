@@ -13,6 +13,7 @@ import { apiGet, filtersToQueryParams } from "../api/client";
 import { useLab } from "../context/FilterContext";
 import { FilterBar } from "../components/FilterBar";
 import { ChartCard } from "../components/ChartCard";
+import { CollapsibleNote } from "../components/CollapsibleNote";
 import { fmtNum, fmtRate, getPitchColor, PITCH_ORDER, PITCH_RESULT_LABELS } from "../constants/pitches";
 
 export const SequencePage: React.FC = () => {
@@ -45,13 +46,10 @@ export const SequencePage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-sky-500">03 · SEQUENCE</div>
-          <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
+          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">03 · SEQUENCE</div>
+          <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
             연속 투구 볼배합 · 전환 행렬 · 코스 전환 분석
           </h1>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-            ※ 모든 연속 조합은 동일 타석(pa_id)·동일 투수·동일 타자 경계 내에서만 산출됩니다(타석/교체 경계 넘김 원천 차단).
-          </p>
         </div>
         <div className="flex items-center gap-1 bg-slate-100 dark:bg-[#0f1623] p-1 rounded border border-slate-200 dark:border-slate-800 text-xs font-mono">
           <button
@@ -70,41 +68,44 @@ export const SequencePage: React.FC = () => {
       </div>
 
       <FilterBar filteredCount={cur.n_seq2} totalLabel="유효 연속 투구" />
+      <CollapsibleNote title="연속 조합 산출 기준 보기">
+        <p>모든 연속 조합(2구·3구·전환 행렬)은 동일 타석(pa_id)·동일 투수·동일 타자 경계 내에서만 산출되며, 타석/교체 경계를 넘어서는 연결은 원천 차단됩니다.</p>
+      </CollapsibleNote>
 
       {/* Repeat vs Switch & Speed/Location Delta KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
         <div className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg p-3">
-          <div className="text-[10px] font-mono text-slate-400">동일 구종 연속 비율</div>
+          <div className="text-xs font-mono text-slate-400">동일 구종 연속 비율</div>
           <div className="text-base font-mono font-bold mt-1">{rs.repeat_pct ?? "—"}%</div>
-          <div className="text-[10px] text-slate-400 font-mono">
+          <div className="text-xs text-slate-400 font-mono">
             {rs.repeat_n}/{cur.n_seq2} · 정규 {rsReg.repeat_pct ?? "—"}%
           </div>
         </div>
         <div className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg p-3">
-          <div className="text-[10px] font-mono text-slate-400">연속 vs 전환 헛스윙률</div>
+          <div className="text-xs font-mono text-slate-400">연속 vs 전환 헛스윙률</div>
           <div className="text-sm font-mono font-bold mt-1">
             연속 {rs.repeat_whiff.pct ?? "—"}% / 전환 {rs.switch_whiff.pct ?? "—"}%
           </div>
-          <div className="text-[10px] text-slate-400 font-mono">
+          <div className="text-xs text-slate-400 font-mono">
             RV: {fmtNum(rs.repeat_avg_rv, 4)} vs {fmtNum(rs.switch_avg_rv, 4)}
           </div>
         </div>
         <div className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg p-3">
-          <div className="text-[10px] font-mono text-slate-400">구종 전환 평균 구속 차</div>
+          <div className="text-xs font-mono text-slate-400">구종 전환 평균 구속 차</div>
           <div className="text-base font-mono font-bold mt-1">{fmtNum(rs.avg_abs_speed_diff_switch_kmh, 1, " km/h")}</div>
-          <div className="text-[10px] text-slate-400 font-mono">정규 {fmtNum(rsReg.avg_abs_speed_diff_switch_kmh, 1, " km/h")}</div>
+          <div className="text-xs text-slate-400 font-mono">정규 {fmtNum(rsReg.avg_abs_speed_diff_switch_kmh, 1, " km/h")}</div>
         </div>
         <div className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg p-3">
-          <div className="text-[10px] font-mono text-slate-400">연속 투구 평균 위치 차</div>
+          <div className="text-xs font-mono text-slate-400">연속 투구 평균 위치 차</div>
           <div className="text-base font-mono font-bold mt-1">{fmtNum(rs.avg_loc_dist_cm, 1, " cm")}</div>
-          <div className="text-[10px] text-slate-400 font-mono">정규 {fmtNum(rsReg.avg_loc_dist_cm, 1, " cm")}</div>
+          <div className="text-xs text-slate-400 font-mono">정규 {fmtNum(rsReg.avg_loc_dist_cm, 1, " cm")}</div>
         </div>
         <div className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg p-3">
-          <div className="text-[10px] font-mono text-slate-400">평균 좌우 / 상하 이동</div>
+          <div className="text-xs font-mono text-slate-400">평균 좌우 / 상하 이동</div>
           <div className="text-sm font-mono font-bold mt-1">
             H {fmtNum(rs.avg_abs_horiz_shift_cm, 1)} / V {fmtNum(rs.avg_abs_vert_shift_cm, 1)} cm
           </div>
-          <div className="text-[10px] text-slate-400 font-mono">실제 통과 위치 기준</div>
+          <div className="text-xs text-slate-400 font-mono">실제 통과 위치 기준</div>
         </div>
       </div>
 
@@ -115,7 +116,7 @@ export const SequencePage: React.FC = () => {
         filename="sequence_transition_matrix"
       >
         <div className="overflow-x-auto">
-          <table className="w-full text-center text-[11px] font-mono border-collapse tabular-nums">
+          <table className="w-full text-center text-sm font-mono border-collapse tabular-nums">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400">
                 <th className="py-1.5 px-2 text-left">직전(A) \ 다음(B)</th>
@@ -156,7 +157,7 @@ export const SequencePage: React.FC = () => {
                         title={`${cell.from} → ${cell.to}: ${cell.pct}% (${cell.n}/${cell.den}) | Whiff ${fmtRate(cell.whiff_rate)} | RV ${fmtNum(cell.avg_rv, 4)}`}
                       >
                         <div className="font-bold">{cell.n > 0 ? `${cell.pct}%` : "·"}</div>
-                        {cell.n > 0 && <div className="text-[9px] opacity-75">({cell.n})</div>}
+                        {cell.n > 0 && <div className="text-xs opacity-75">({cell.n})</div>}
                       </td>
                     );
                   })}
@@ -176,8 +177,8 @@ export const SequencePage: React.FC = () => {
           className="lg:col-span-7"
         >
           <div className="overflow-x-auto max-h-[340px] overflow-y-auto">
-            <table className="w-full text-left text-[11px] tabular-nums">
-              <thead className="sticky top-0 bg-white dark:bg-[#0f1623] border-b border-slate-200 dark:border-slate-800 text-[10px] font-mono text-slate-400">
+            <table className="w-full text-left text-sm tabular-nums">
+              <thead className="sticky top-0 bg-white dark:bg-[#0f1623] border-b border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-400">
                 <tr>
                   <th className="py-1.5 px-2">조합 (A → B)</th>
                   <th className="py-1.5 px-2 text-right">n (%)</th>
@@ -222,18 +223,18 @@ export const SequencePage: React.FC = () => {
                 <XAxis
                   dataKey="prev_result"
                   tickFormatter={(v) => PITCH_RESULT_LABELS[v]?.label || v}
-                  tick={{ fontSize: 10, fill: "#94a3b8" }}
+                  tick={{ fontSize: 12, fill: "#94a3b8" }}
                 />
-                <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} unit="%" domain={[0, 100]} />
-                <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 11 }} />
-                <Legend wrapperStyle={{ fontSize: 10 }} />
+                <YAxis tick={{ fontSize: 12, fill: "#94a3b8" }} unit="%" domain={[0, 100]} />
+                <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 13 }} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
                 {PITCH_ORDER.map((pt) => (
                   <Bar key={pt} dataKey={pt} stackId="pr" fill={getPitchColor(pt)} />
                 ))}
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-2 flex flex-wrap gap-2 text-[10px] font-mono text-slate-400">
+          <div className="mt-2 flex flex-wrap gap-2 text-xs font-mono text-slate-400">
             {cur.by_prev_result.map((r: any) => (
               <span key={r.prev_result} className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800/60">
                 {PITCH_RESULT_LABELS[r.prev_result]?.short}: 동일구종반복 {fmtRate(r.repeat_rate)}
@@ -247,8 +248,8 @@ export const SequencePage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <ChartCard title="3구 연속 구종 조합 TOP 15" subtitle={`동일 타석 내 3구 이상 연속 (총 ${cur.n_seq3}건)`} filename="sequence_combos_3">
           <div className="overflow-x-auto max-h-[260px] overflow-y-auto">
-            <table className="w-full text-left text-[11px] tabular-nums">
-              <thead className="sticky top-0 bg-white dark:bg-[#0f1623] border-b border-slate-200 dark:border-slate-800 text-[10px] font-mono text-slate-400">
+            <table className="w-full text-left text-sm tabular-nums">
+              <thead className="sticky top-0 bg-white dark:bg-[#0f1623] border-b border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-400">
                 <tr>
                   <th className="py-1.5 px-2">3구 조합</th>
                   <th className="py-1.5 px-2 text-right">n (%)</th>
@@ -272,8 +273,8 @@ export const SequencePage: React.FC = () => {
 
         <ChartCard title="타석 전체 볼배합 패턴 TOP 15" subtitle="타석 시작~종료까지 전체 구종 시퀀스별 결과" filename="sequence_pa_patterns">
           <div className="overflow-x-auto max-h-[260px] overflow-y-auto">
-            <table className="w-full text-left text-[11px] tabular-nums">
-              <thead className="sticky top-0 bg-white dark:bg-[#0f1623] border-b border-slate-200 dark:border-slate-800 text-[10px] font-mono text-slate-400">
+            <table className="w-full text-left text-sm tabular-nums">
+              <thead className="sticky top-0 bg-white dark:bg-[#0f1623] border-b border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-400">
                 <tr>
                   <th className="py-1.5 px-2">타석 전체 패턴</th>
                   <th className="py-1.5 px-2 text-right">타석수</th>
@@ -302,8 +303,8 @@ export const SequencePage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <ChartCard title="초구 구종과 타석 최종 결과" subtitle="초구 스트라이크율(투구 단위)과 타석 최종 BA/OPS(타석 단위) 구분 표기" filename="sequence_first_pitch">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[11px] tabular-nums">
-              <thead className="border-b border-slate-200 dark:border-slate-800 text-[10px] font-mono text-slate-400">
+            <table className="w-full text-left text-sm tabular-nums">
+              <thead className="border-b border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-400">
                 <tr>
                   <th className="py-1.5 px-2">초구 구종</th>
                   <th className="py-1.5 px-2 text-right">n (%)</th>
@@ -331,8 +332,8 @@ export const SequencePage: React.FC = () => {
 
         <ChartCard title="결정구 (2스트라이크 마지막 투구) 구종 · 위치 · 성과" subtitle="실제 통과 위치 기준 존 내 비율 및 평균 (X, Z) 좌표" filename="sequence_putaway">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[11px] tabular-nums">
-              <thead className="border-b border-slate-200 dark:border-slate-800 text-[10px] font-mono text-slate-400">
+            <table className="w-full text-left text-sm tabular-nums">
+              <thead className="border-b border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-400">
                 <tr>
                   <th className="py-1.5 px-2">결정구</th>
                   <th className="py-1.5 px-2 text-right">n (%)</th>

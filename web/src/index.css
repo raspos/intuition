@@ -3,26 +3,62 @@
 @tailwind utilities;
 
 @layer base {
-  html, body {
-    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-    font-size: 13px;
+  html {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', system-ui, sans-serif;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  html.font-lg {
+    font-size: 18px;
+  }
+  body {
+    line-height: 1.55;
   }
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
 }
 
+/* Eye-comfort contrast adjustments in dark mode so muted labels never strain eyes */
+.dark .text-slate-400 {
+  color: #b4c2d6;
+}
+.dark .text-slate-500 {
+  color: #9aa9bf;
+}
+.dark .bg-\[\#0f1623\] {
+  background-color: #161f30;
+}
+.dark .bg-\[\#141d2e\] {
+  background-color: #1c273b;
+}
+.dark .bg-\[\#090d16\] {
+  background-color: #101725;
+}
+.dark .border-\[\#1e2a40\] {
+  border-color: #27354d;
+}
+
+/* Comfortable table breathing room */
+table th {
+  font-weight: 600;
+}
+table td, table th {
+  line-height: 1.45;
+}
+
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.35);
-  border-radius: 3px;
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.6);
+  background: rgba(148, 163, 184, 0.6);
 }

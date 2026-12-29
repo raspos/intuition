@@ -46,13 +46,10 @@ export const OverviewPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-sky-500">01 · OVERVIEW</div>
-          <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
+          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">01 · OVERVIEW</div>
+          <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
             2026 한국시리즈 볼배합 전체 연구 현황
           </h1>
-        </div>
-        <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-          차트 항목 클릭 시 해당 조건의 원본 투구 목록(DATA)으로 즉시 이동합니다.
         </div>
       </div>
 
@@ -69,9 +66,9 @@ export const OverviewPage: React.FC = () => {
           { label: "평균 구속", val: s.avg_speed !== null ? `${s.avg_speed} km/h` : "—", sub: "PTS 100.0% 실측" },
         ].map((k, idx) => (
           <div key={idx} className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg p-3">
-            <div className="text-[10px] font-mono uppercase text-slate-400">{k.label}</div>
+            <div className="text-xs font-mono uppercase text-slate-400">{k.label}</div>
             <div className="text-base font-mono font-bold text-slate-900 dark:text-white mt-1 tabular-nums">{k.val}</div>
-            <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">{k.sub}</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">{k.sub}</div>
           </div>
         ))}
       </div>
@@ -88,13 +85,13 @@ export const OverviewPage: React.FC = () => {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.pitch_type_mix} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.4} />
-                <XAxis dataKey="pitch_type" tick={{ fontSize: 11, fill: "#94a3b8" }} />
-                <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} unit="%" />
+                <XAxis dataKey="pitch_type" tick={{ fontSize: 13, fill: "#94a3b8" }} />
+                <YAxis tick={{ fontSize: 13, fill: "#94a3b8" }} unit="%" />
                 <Tooltip
-                  contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 11 }}
+                  contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 13 }}
                   formatter={(v: any, name: string) => [`${v}%`, name]}
                 />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Legend wrapperStyle={{ fontSize: 13 }} />
                 <Bar
                   dataKey="usage_pct"
                   name="조회 대상 사용률(%)"
@@ -125,14 +122,14 @@ export const OverviewPage: React.FC = () => {
                 <XAxis
                   dataKey="series_game"
                   tickFormatter={(v) => `${v}차전`}
-                  tick={{ fontSize: 11, fill: "#94a3b8" }}
+                  tick={{ fontSize: 13, fill: "#94a3b8" }}
                 />
-                <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} />
+                <YAxis tick={{ fontSize: 13, fill: "#94a3b8" }} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 11 }}
+                  contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 13 }}
                   formatter={(v: any, name: string) => [`${v}구`, name]}
                 />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Legend wrapperStyle={{ fontSize: 13 }} />
                 <Bar
                   dataKey="filtered_pitches"
                   name="필터 투구수"
@@ -157,8 +154,8 @@ export const OverviewPage: React.FC = () => {
           className="lg:col-span-8"
         >
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs tabular-nums">
-              <thead className="border-b border-slate-200 dark:border-slate-800 text-[10px] font-mono uppercase text-slate-400">
+            <table className="w-full text-left text-sm tabular-nums">
+              <thead className="border-b border-slate-200 dark:border-slate-800 text-xs font-mono uppercase text-slate-400">
                 <tr>
                   <th className="py-1.5 px-2">구종</th>
                   <th className="py-1.5 px-2 text-right">투구수</th>
@@ -213,7 +210,7 @@ export const OverviewPage: React.FC = () => {
             {/* Outside High */}
             <button
               onClick={() => jumpToDataWithFilter({ zone_filter: "O_HIGH" })}
-              className="w-full py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-100/60 dark:bg-slate-800/50 hover:border-sky-500 text-[11px] font-mono flex justify-between px-3"
+              className="w-full py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-100/60 dark:bg-slate-800/50 hover:border-sky-500 text-sm font-mono flex justify-between px-3"
             >
               <span>존 밖 높음 (O_HIGH)</span>
               <span>{zoneMap["O_HIGH"]?.n || 0}구 ({zoneMap["O_HIGH"]?.pct || 0}%)</span>
@@ -223,7 +220,7 @@ export const OverviewPage: React.FC = () => {
               {/* Outside Left */}
               <button
                 onClick={() => jumpToDataWithFilter({ zone_filter: "O_LEFT" })}
-                className="w-14 rounded border border-slate-200 dark:border-slate-700 bg-slate-100/60 dark:bg-slate-800/50 hover:border-sky-500 text-[10px] font-mono flex flex-col items-center justify-center p-1"
+                className="w-14 rounded border border-slate-200 dark:border-slate-700 bg-slate-100/60 dark:bg-slate-800/50 hover:border-sky-500 text-xs font-mono flex flex-col items-center justify-center p-1"
               >
                 <span className="text-slate-400">좌(3루)</span>
                 <span className="font-bold">{zoneMap["O_LEFT"]?.n || 0}</span>
@@ -241,9 +238,9 @@ export const OverviewPage: React.FC = () => {
                       style={{ backgroundColor: `rgba(56, 189, 248, ${0.08 + intensity * 0.65})` }}
                       className="h-16 rounded border border-sky-500/40 hover:border-white flex flex-col items-center justify-center transition text-slate-900 dark:text-white"
                     >
-                      <span className="text-[9px] font-mono opacity-75">{zc}</span>
+                      <span className="text-xs font-mono opacity-75">{zc}</span>
                       <span className="text-xs font-mono font-bold">{cell.n}구</span>
-                      <span className="text-[9px] font-mono opacity-80">{cell.pct}%</span>
+                      <span className="text-xs font-mono opacity-80">{cell.pct}%</span>
                     </button>
                   );
                 })}
@@ -252,7 +249,7 @@ export const OverviewPage: React.FC = () => {
               {/* Outside Right */}
               <button
                 onClick={() => jumpToDataWithFilter({ zone_filter: "O_RIGHT" })}
-                className="w-14 rounded border border-slate-200 dark:border-slate-700 bg-slate-100/60 dark:bg-slate-800/50 hover:border-sky-500 text-[10px] font-mono flex flex-col items-center justify-center p-1"
+                className="w-14 rounded border border-slate-200 dark:border-slate-700 bg-slate-100/60 dark:bg-slate-800/50 hover:border-sky-500 text-xs font-mono flex flex-col items-center justify-center p-1"
               >
                 <span className="text-slate-400">우(1루)</span>
                 <span className="font-bold">{zoneMap["O_RIGHT"]?.n || 0}</span>
@@ -262,7 +259,7 @@ export const OverviewPage: React.FC = () => {
             {/* Outside Low */}
             <button
               onClick={() => jumpToDataWithFilter({ zone_filter: "O_LOW" })}
-              className="w-full py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-100/60 dark:bg-slate-800/50 hover:border-sky-500 text-[11px] font-mono flex justify-between px-3"
+              className="w-full py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-100/60 dark:bg-slate-800/50 hover:border-sky-500 text-sm font-mono flex justify-between px-3"
             >
               <span>존 밖 낮음 (O_LOW)</span>
               <span>{zoneMap["O_LOW"]?.n || 0}구 ({zoneMap["O_LOW"]?.pct || 0}%)</span>
@@ -281,10 +278,10 @@ export const OverviewPage: React.FC = () => {
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data.count_mix} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.4} />
-              <XAxis dataKey="count" tick={{ fontSize: 11, fill: "#94a3b8" }} />
-              <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} unit="%" domain={[0, 100]} />
-              <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 11 }} />
-              <Legend wrapperStyle={{ fontSize: 11 }} />
+              <XAxis dataKey="count" tick={{ fontSize: 13, fill: "#94a3b8" }} />
+              <YAxis tick={{ fontSize: 13, fill: "#94a3b8" }} unit="%" domain={[0, 100]} />
+              <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 13 }} />
+              <Legend wrapperStyle={{ fontSize: 13 }} />
               {PITCH_ORDER.map((pt) => (
                 <Bar
                   key={pt}
@@ -309,8 +306,8 @@ export const OverviewPage: React.FC = () => {
           className="lg:col-span-7"
         >
           <div className="overflow-x-auto max-h-[280px] overflow-y-auto">
-            <table className="w-full text-left text-xs tabular-nums">
-              <thead className="sticky top-0 bg-white dark:bg-[#0f1623] border-b border-slate-200 dark:border-slate-800 text-[10px] font-mono uppercase text-slate-400">
+            <table className="w-full text-left text-sm tabular-nums">
+              <thead className="sticky top-0 bg-white dark:bg-[#0f1623] border-b border-slate-200 dark:border-slate-800 text-xs font-mono uppercase text-slate-400">
                 <tr>
                   <th className="py-1.5 px-2">팀</th>
                   <th className="py-1.5 px-2">투수</th>
@@ -362,7 +359,7 @@ export const OverviewPage: React.FC = () => {
             ].map(([k, v], i) => (
               <div key={i} className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-slate-800/70 gap-2">
                 <span className="text-slate-500 dark:text-slate-400 font-sans">{k}</span>
-                <span className={`text-right font-semibold ${i === 8 ? "text-amber-400 font-sans text-[11px]" : "text-emerald-400"}`}>{v}</span>
+                <span className={`text-right font-semibold ${i === 8 ? "text-amber-400 font-sans text-sm" : "text-emerald-400"}`}>{v}</span>
               </div>
             ))}
           </div>

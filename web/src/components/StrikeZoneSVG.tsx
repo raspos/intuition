@@ -165,7 +165,7 @@ export const StrikeZoneSVG: React.FC<StrikeZoneSVGProps> = ({
   return (
     <div className="flex flex-col gap-2.5">
       {/* Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <div className="flex items-center gap-1 bg-slate-100 dark:bg-[#090d16] p-0.5 rounded border border-slate-200 dark:border-slate-800 font-mono">
           <button
             onClick={() => setPerspective("catcher")}
@@ -205,7 +205,7 @@ export const StrikeZoneSVG: React.FC<StrikeZoneSVGProps> = ({
                 <button
                   key={tv}
                   onClick={() => setTrajView(tv)}
-                  className={`px-1.5 py-0.5 rounded text-[10px] ${
+                  className={`px-1.5 py-0.5 rounded text-xs ${
                     trajView === tv ? "bg-indigo-600 text-white" : "text-slate-400"
                   }`}
                 >
@@ -264,7 +264,7 @@ export const StrikeZoneSVG: React.FC<StrikeZoneSVGProps> = ({
               x={batterSide === "left" ? 32 : W - 32}
               y={mapZ((szTop + szBot) / 2)}
               textAnchor="middle"
-              className="fill-slate-400 text-[10px] font-mono"
+              className="fill-slate-400 text-xs font-mono"
             >
               {batterHand === "R" ? "RHB" : batterHand === "L" ? "LHB" : "BAT"}
             </text>
@@ -360,7 +360,7 @@ export const StrikeZoneSVG: React.FC<StrikeZoneSVGProps> = ({
                   x={cx}
                   y={cy + 3.5}
                   textAnchor="middle"
-                  className={`text-[10px] font-mono font-bold pointer-events-none ${
+                  className={`text-xs font-mono font-bold pointer-events-none ${
                     p.pitch_result === "ball"
                       ? "fill-slate-800 dark:fill-slate-100"
                       : "fill-white"
@@ -373,14 +373,11 @@ export const StrikeZoneSVG: React.FC<StrikeZoneSVGProps> = ({
           })}
 
           {/* Zone Height & Axis Annotations */}
-          <text x={8} y={14} className="fill-slate-400 text-[9px] font-mono">
+          <text x={8} y={14} className="fill-slate-400 text-xs font-mono">
             {perspective === "catcher" ? "포수 시점 (좌=3루 / 우=1루)" : "투수 시점 (좌=1루 / 우=3루)"}
           </text>
-          <text x={W - 8} y={14} textAnchor="end" className="fill-slate-400 text-[9px] font-mono">
+          <text x={W - 8} y={14} textAnchor="end" className="fill-slate-400 text-xs font-mono">
             SZ: {szBot.toFixed(2)}~{szTop.toFixed(2)} ft
-          </text>
-          <text x={W / 2} y={H - 28} textAnchor="middle" className="fill-slate-500 text-[9px]">
-            ※ 실제 투구 통과 위치 (포수 요구 위치 아님)
           </text>
         </svg>
       </div>
@@ -388,7 +385,7 @@ export const StrikeZoneSVG: React.FC<StrikeZoneSVGProps> = ({
       {/* PTS 9-Parameter Actual Trajectory Plot (Top-Down or Side View) */}
       {showTrajectory && trajView !== "none" && trajPoints && selectedPitch && (
         <div className="bg-slate-50 dark:bg-[#090d16] rounded-lg border border-slate-200 dark:border-[#1e2a40] p-2">
-          <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1">
+          <div className="flex items-center justify-between text-xs font-mono text-slate-400 mb-1">
             <span>
               PTS 원본 9-계수 실제 궤적 ({trajView === "top" ? "상공 탑뷰 Y→X" : "측면 뷰 Y→Z"})
             </span>
@@ -400,8 +397,8 @@ export const StrikeZoneSVG: React.FC<StrikeZoneSVGProps> = ({
             {/* Mound (y=60.5) on left, Home Plate (y=0.7) on right */}
             <line x1={25} y1={52} x2={335} y2={52} stroke="#334155" strokeWidth={0.8} strokeDasharray="3 3" />
             <line x1={335} y1={10} x2={335} y2={95} stroke="#38bdf8" strokeWidth={1.5} />
-            <text x={25} y={98} className="fill-slate-500 text-[9px] font-mono">릴리스({selectedPitch.release_y_ft?.toFixed(0)}ft)</text>
-            <text x={335} y={98} textAnchor="end" className="fill-sky-400 text-[9px] font-mono">홈플레이트</text>
+            <text x={25} y={98} className="fill-slate-500 text-xs font-mono">릴리스({selectedPitch.release_y_ft?.toFixed(0)}ft)</text>
+            <text x={335} y={98} textAnchor="end" className="fill-sky-400 text-xs font-mono">홈플레이트</text>
 
             {/* Reference straight line (no break) */}
             {(() => {
@@ -449,7 +446,7 @@ export const StrikeZoneSVG: React.FC<StrikeZoneSVGProps> = ({
       )}
 
       {/* Marker Shape Legend */}
-      <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] text-slate-500 dark:text-slate-400">
+      <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-slate-500 dark:text-slate-400">
         <span>■ 루킹 스트라이크</span>
         <span>◆ 헛스윙</span>
         <span>○ 볼(빈원)</span>

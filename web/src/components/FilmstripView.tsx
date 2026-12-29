@@ -81,30 +81,30 @@ export const FilmstripView: React.FC<FilmstripViewProps> = ({
           <button
             key={p.raw_record_id}
             onClick={() => onSelect(p.raw_record_id)}
-            className={`w-36 shrink-0 rounded-lg border p-2 text-left transition flex flex-col gap-1.5 ${
+            className={`w-44 shrink-0 rounded-xl border p-2.5 text-left transition flex flex-col gap-1.5 ${
               isSel
                 ? "bg-sky-500/15 border-sky-400 ring-1 ring-sky-400/60"
-                : "bg-white dark:bg-[#0d1422] border-slate-200 dark:border-[#1e2a40] hover:border-sky-500/50"
+                : "bg-white dark:bg-[#161f30] border-slate-200 dark:border-[#27354d] hover:border-sky-500/50"
             }`}
           >
             {/* Header: Pitch # + Count */}
-            <div className="flex items-center justify-between font-mono text-[10px]">
-              <span className="font-bold text-slate-900 dark:text-white">#{p.pa_pitch_seq}구</span>
-              <span className="px-1 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            <div className="flex items-center justify-between font-mono text-xs">
+              <span className="font-bold text-sm text-slate-900 dark:text-white">#{p.pa_pitch_seq}구</span>
+              <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-200">
                 {p.count_before}→{p.count_after}
               </span>
             </div>
 
             {/* Pitch Type & Velocity */}
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1 text-xs font-bold">
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold">
                 <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />
                 {p.pitch_type}
               </span>
-              <span className="font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
+              <span className="font-mono text-sm font-bold text-slate-900 dark:text-slate-100">
                 {p.speed_kmh ?? "—"}
                 {spdDiff !== null && (
-                  <span className={`text-[9px] ml-0.5 ${spdDiff > 0 ? "text-rose-400" : "text-sky-400"}`}>
+                  <span className={`text-xs ml-0.5 ${spdDiff > 0 ? "text-rose-400" : "text-sky-400"}`}>
                     ({spdDiff > 0 ? "+" : ""}{spdDiff.toFixed(0)})
                   </span>
                 )}
@@ -159,14 +159,14 @@ export const FilmstripView: React.FC<FilmstripViewProps> = ({
                     strokeWidth={1.8}
                   />
                 )}
-                <text x={4} y={H - 4} className="fill-slate-500 text-[8px] font-mono">
+                <text x={4} y={H - 4} className="fill-slate-500 text-xs font-mono">
                   {p.plate_x_ft != null ? `${p.plate_x_ft.toFixed(2)},${p.plate_z_ft?.toFixed(2)}` : ""}
                 </text>
               </svg>
             </div>
 
             {/* Result + Model + Selection Prob */}
-            <div className="space-y-0.5 text-[10px] font-mono">
+            <div className="space-y-0.5 text-xs font-mono">
               <div className="truncate font-sans font-semibold text-slate-700 dark:text-slate-200">
                 {PITCH_RESULT_LABELS[p.pitch_result]?.label || p.pitch_result}
               </div>

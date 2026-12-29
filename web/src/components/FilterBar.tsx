@@ -29,7 +29,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
       <div className="flex flex-wrap items-center gap-2 justify-between">
         <div className="flex flex-wrap items-center gap-1.5">
           {/* Dataset Switch */}
-          <div className="flex items-center bg-slate-100 dark:bg-[#090d16] rounded p-0.5 border border-slate-200 dark:border-slate-800 text-[11px] font-mono">
+          <div className="flex items-center bg-slate-100 dark:bg-[#090d16] rounded p-0.5 border border-slate-200 dark:border-slate-800 text-sm font-mono">
             {(["KS2026", "REG2026", "ALL"] as const).map((ds) => (
               <button
                 key={ds}
@@ -54,7 +54,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
                   <button
                     key={g}
                     onClick={() => updateFilters({ series_games: toggleArr(filters.series_games, g) })}
-                    className={`px-2 py-1 text-[11px] font-mono rounded border transition ${
+                    className={`px-2 py-1 text-sm font-mono rounded border transition ${
                       on
                         ? "bg-sky-500/20 border-sky-500 text-sky-400 font-bold"
                         : "bg-slate-50 dark:bg-[#141d2e] border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-400"
@@ -71,7 +71,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
           <select
             value={filters.pitcher_id}
             onChange={(e) => updateFilters({ pitcher_id: e.target.value })}
-            className="h-7 px-2 text-xs rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
+            className="h-8 px-2 text-xs rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
           >
             <option value="">투수 전체</option>
             {options?.pitchers.map((p) => (
@@ -85,7 +85,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
           <select
             value={filters.batter_id}
             onChange={(e) => updateFilters({ batter_id: e.target.value })}
-            className="h-7 px-2 text-xs rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
+            className="h-8 px-2 text-xs rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
           >
             <option value="">타자 전체</option>
             {options?.batters.map((b) => (
@@ -99,7 +99,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
           <select
             value={filters.catcher_id}
             onChange={(e) => updateFilters({ catcher_id: e.target.value })}
-            className="h-7 px-2 text-xs rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
+            className="h-8 px-2 text-xs rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
           >
             <option value="">포수 전체</option>
             {options?.catchers.map((c) => (
@@ -112,7 +112,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
           {/* Expand Detailed Filters */}
           <button
             onClick={() => setExpanded((v) => !v)}
-            className={`h-7 px-2.5 text-xs rounded border flex items-center gap-1 transition ${
+            className={`h-8 px-2.5 text-xs rounded border flex items-center gap-1 transition ${
               expanded || activeFilterCount > 0
                 ? "bg-sky-500/15 border-sky-500/40 text-sky-500 dark:text-sky-400"
                 : "bg-slate-50 dark:bg-[#141d2e] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
@@ -121,7 +121,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
             <Filter className="w-3.5 h-3.5" />
             <span>상세 필터</span>
             {activeFilterCount > 0 && (
-              <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-sky-500 text-white text-[10px] font-mono">
+              <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-sky-500 text-white text-xs font-mono">
                 {activeFilterCount}
               </span>
             )}
@@ -141,14 +141,14 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
           <button
             onClick={copyShareUrl}
             title="현재 분석 조건 URL 복사 (재현용)"
-            className="h-7 px-2 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1"
+            className="h-8 px-2 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Link2 className="w-3.5 h-3.5" />}
             <span className="hidden sm:inline">{copied ? "URL 복사됨" : "조건 URL"}</span>
           </button>
           <button
             onClick={resetFilters}
-            className="h-7 px-2 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30 flex items-center gap-1"
+            className="h-8 px-2 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30 flex items-center gap-1"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>초기화</span>
@@ -161,7 +161,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
         <div className="pt-2.5 border-t border-slate-200 dark:border-[#1e2a40] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           {/* Pitch Types */}
           <div className="space-y-1">
-            <div className="text-[10px] font-mono uppercase text-slate-400">구종 (복수 선택)</div>
+            <div className="text-xs font-mono uppercase text-slate-400">구종 (복수 선택)</div>
             <div className="flex flex-wrap gap-1">
               {PITCH_ORDER.map((pt) => {
                 const on = filters.pitch_types.includes(pt);
@@ -169,7 +169,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
                   <button
                     key={pt}
                     onClick={() => updateFilters({ pitch_types: toggleArr(filters.pitch_types, pt) })}
-                    className={`px-2 py-0.5 rounded border text-[11px] ${
+                    className={`px-2 py-0.5 rounded border text-sm ${
                       on
                         ? "bg-sky-600 border-sky-500 text-white font-semibold"
                         : "bg-slate-50 dark:bg-[#141d2e] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
@@ -184,7 +184,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
 
           {/* Previous Pitch Type */}
           <div className="space-y-1">
-            <div className="text-[10px] font-mono uppercase text-slate-400">직전 구종 (동일 타석)</div>
+            <div className="text-xs font-mono uppercase text-slate-400">직전 구종 (동일 타석)</div>
             <div className="flex flex-wrap gap-1">
               {PITCH_ORDER.map((pt) => {
                 const on = filters.prev_pitch_types.includes(pt);
@@ -192,7 +192,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
                   <button
                     key={pt}
                     onClick={() => updateFilters({ prev_pitch_types: toggleArr(filters.prev_pitch_types, pt) })}
-                    className={`px-2 py-0.5 rounded border text-[11px] ${
+                    className={`px-2 py-0.5 rounded border text-sm ${
                       on
                         ? "bg-amber-600 border-amber-500 text-white font-semibold"
                         : "bg-slate-50 dark:bg-[#141d2e] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
@@ -207,7 +207,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
 
           {/* Count Before */}
           <div className="space-y-1">
-            <div className="text-[10px] font-mono uppercase text-slate-400">투구 직전 볼카운트</div>
+            <div className="text-xs font-mono uppercase text-slate-400">투구 직전 볼카운트</div>
             <div className="flex flex-wrap gap-1">
               {(options?.counts || ["0-0", "0-1", "0-2", "1-0", "1-1", "1-2", "2-0", "2-1", "2-2", "3-0", "3-1", "3-2"]).map((c) => {
                 const on = filters.counts.includes(c);
@@ -215,7 +215,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
                   <button
                     key={c}
                     onClick={() => updateFilters({ counts: toggleArr(filters.counts, c) })}
-                    className={`px-1.5 py-0.5 rounded border font-mono text-[11px] ${
+                    className={`px-1.5 py-0.5 rounded border font-mono text-sm ${
                       on
                         ? "bg-sky-600 border-sky-500 text-white font-bold"
                         : "bg-slate-50 dark:bg-[#141d2e] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
@@ -230,12 +230,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
 
           {/* Situation: Base / Outs / Score / Inning */}
           <div className="space-y-1.5">
-            <div className="text-[10px] font-mono uppercase text-slate-400">상황 (주자 · 아웃 · 점수차 · 이닝)</div>
+            <div className="text-xs font-mono uppercase text-slate-400">상황 (주자 · 아웃 · 점수차 · 이닝)</div>
             <div className="grid grid-cols-2 gap-1.5">
               <select
                 value={filters.base_state_filter}
                 onChange={(e) => updateFilters({ base_state_filter: e.target.value })}
-                className="h-7 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+                className="h-8 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
               >
                 <option value="">주자 전체</option>
                 <option value="BASES_EMPTY">주자 없음 (000)</option>
@@ -246,7 +246,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
               <select
                 value={filters.score_diff_filter}
                 onChange={(e) => updateFilters({ score_diff_filter: e.target.value })}
-                className="h-7 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+                className="h-8 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
               >
                 <option value="">점수차 전체</option>
                 <option value="LEADING">투수팀 리드</option>
@@ -257,7 +257,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
               <select
                 value={filters.outs.join(",")}
                 onChange={(e) => updateFilters({ outs: e.target.value ? [parseInt(e.target.value, 10)] : [] })}
-                className="h-7 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+                className="h-8 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
               >
                 <option value="">아웃 전체</option>
                 <option value="0">0 아웃</option>
@@ -267,7 +267,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
               <select
                 value={filters.innings.join(",")}
                 onChange={(e) => updateFilters({ innings: e.target.value ? [parseInt(e.target.value, 10)] : [] })}
-                className="h-7 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+                className="h-8 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
               >
                 <option value="">이닝 전체</option>
                 {Array.from({ length: 12 }, (_, i) => i + 1).map((inn) => (
@@ -279,12 +279,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
 
           {/* Handedness & Speed Range */}
           <div className="space-y-1.5">
-            <div className="text-[10px] font-mono uppercase text-slate-400">좌우 유형 · 구속 범위(km/h)</div>
+            <div className="text-xs font-mono uppercase text-slate-400">좌우 유형 · 구속 범위(km/h)</div>
             <div className="grid grid-cols-2 gap-1.5">
               <select
                 value={filters.pitcher_throws}
                 onChange={(e) => updateFilters({ pitcher_throws: e.target.value })}
-                className="h-7 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+                className="h-8 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
               >
                 <option value="">투수 좌우 전체</option>
                 <option value="R">우투 (RHP)</option>
@@ -293,7 +293,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
               <select
                 value={filters.batter_bats}
                 onChange={(e) => updateFilters({ batter_bats: e.target.value })}
-                className="h-7 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+                className="h-8 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
               >
                 <option value="">타자 좌우 전체</option>
                 <option value="R">우타 (RHB)</option>
@@ -304,26 +304,26 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
                 placeholder="최소 구속"
                 value={filters.speed_min}
                 onChange={(e) => updateFilters({ speed_min: e.target.value })}
-                className="h-7 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700 font-mono"
+                className="h-8 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700 font-mono"
               />
               <input
                 type="number"
                 placeholder="최대 구속"
                 value={filters.speed_max}
                 onChange={(e) => updateFilters({ speed_max: e.target.value })}
-                className="h-7 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700 font-mono"
+                className="h-8 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700 font-mono"
               />
             </div>
           </div>
 
           {/* Zone & Pitch Seq */}
           <div className="space-y-1.5">
-            <div className="text-[10px] font-mono uppercase text-slate-400">투구 위치 · 투구 순번</div>
+            <div className="text-xs font-mono uppercase text-slate-400">투구 위치 · 투구 순번</div>
             <div className="grid grid-cols-2 gap-1.5">
               <select
                 value={filters.zone_filter}
                 onChange={(e) => updateFilters({ zone_filter: e.target.value })}
-                className="h-7 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+                className="h-8 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
               >
                 <option value="">코스 전체</option>
                 <option value="IN_ZONE">스트라이크존 안</option>
@@ -339,7 +339,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
               <select
                 value={filters.pitch_seq_filter}
                 onChange={(e) => updateFilters({ pitch_seq_filter: e.target.value })}
-                className="h-7 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+                className="h-8 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
               >
                 <option value="">투구 순번 전체</option>
                 <option value="FIRST">초구 (1구)</option>
@@ -354,12 +354,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
 
           {/* Pitch Result & PA Outcome */}
           <div className="space-y-1.5">
-            <div className="text-[10px] font-mono uppercase text-slate-400">투구 결과 · 타석 결과</div>
+            <div className="text-xs font-mono uppercase text-slate-400">투구 결과 · 타석 결과</div>
             <div className="grid grid-cols-2 gap-1.5">
               <select
                 value={filters.pitch_results[0] || ""}
                 onChange={(e) => updateFilters({ pitch_results: e.target.value ? [e.target.value] : [] })}
-                className="h-7 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+                className="h-8 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
               >
                 <option value="">투구 결과 전체</option>
                 {Object.entries(PITCH_RESULT_LABELS).map(([k, v]) => (
@@ -369,7 +369,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
               <select
                 value={filters.pa_outcomes[0] || ""}
                 onChange={(e) => updateFilters({ pa_outcomes: e.target.value ? [e.target.value] : [] })}
-                className="h-7 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+                className="h-8 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
               >
                 <option value="">타석 결과 전체</option>
                 {["HR", "3B", "2B", "1B", "BB", "SO", "OUT", "GDP", "HBP", "ERR", "SF", "SH"].map((o) => (
@@ -381,12 +381,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
 
           {/* Model Comparison Alignment */}
           <div className="space-y-1.5">
-            <div className="text-[10px] font-mono uppercase text-slate-400">정량 모델 선택 분류 (KS)</div>
+            <div className="text-xs font-mono uppercase text-slate-400">정량 모델 선택 분류 (KS)</div>
             <div className="grid grid-cols-2 gap-1.5">
               <select
                 value={filters.model_key}
                 onChange={(e) => updateFilters({ model_key: e.target.value as "a" | "b" | "c" })}
-                className="h-7 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+                className="h-8 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
               >
                 <option value="a">Model A (정적)</option>
                 <option value="b">Model B (상황)</option>
@@ -395,7 +395,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filteredCount, totalLabel 
               <select
                 value={filters.model_category}
                 onChange={(e) => updateFilters({ model_category: e.target.value })}
-                className="h-7 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+                className="h-8 px-1.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
               >
                 <option value="">분류 전체</option>
                 {Object.entries(MODEL_CATEGORY_META).map(([k, v]) => (

@@ -46,8 +46,8 @@ export const PitcherPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-sky-500">04 · PITCHER</div>
-          <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
+          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">04 · PITCHER</div>
+          <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
             투수별 정규시즌 vs 한국시리즈 비교 연구
           </h1>
         </div>
@@ -86,7 +86,7 @@ export const PitcherPage: React.FC = () => {
               </div>
               <div>
                 <div className="text-base font-black text-slate-900 dark:text-white">{p?.player_name} <span className="text-xs font-mono text-slate-400">ID:{p?.player_id}</span></div>
-                <div className="text-[11px] font-mono text-slate-400">
+                <div className="text-sm font-mono text-slate-400">
                   한국시리즈 {data.ks_n.toLocaleString()}구 vs 2026 정규시즌 {data.reg_n.toLocaleString()}구 (KS 이전)
                 </div>
               </div>
@@ -110,8 +110,8 @@ export const PitcherPage: React.FC = () => {
             filename={`pitcher_${pitcherId}_repertoire`}
           >
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[11px] tabular-nums whitespace-nowrap">
-                <thead className="border-b border-slate-200 dark:border-slate-800 text-[10px] font-mono text-slate-400">
+              <table className="w-full text-left text-sm tabular-nums whitespace-nowrap">
+                <thead className="border-b border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-400">
                   <tr>
                     <th className="py-1.5 px-2">구종</th>
                     <th className="py-1.5 px-2 text-right">KS 사용률 (n/N)</th>
@@ -177,11 +177,11 @@ export const PitcherPage: React.FC = () => {
                 <ResponsiveContainer width="100%" height="100%">
                   <ScatterChart margin={{ top: 10, right: 16, bottom: 10, left: -10 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.4} />
-                    <XAxis type="number" dataKey="pfx_x" name="수평(cm)" domain={[-60, 60]} tick={{ fontSize: 10, fill: "#94a3b8" }} unit="cm" />
-                    <YAxis type="number" dataKey="pfx_z" name="수직(cm)" domain={[-55, 65]} tick={{ fontSize: 10, fill: "#94a3b8" }} unit="cm" />
+                    <XAxis type="number" dataKey="pfx_x" name="수평(cm)" domain={[-60, 60]} tick={{ fontSize: 12, fill: "#94a3b8" }} unit="cm" />
+                    <YAxis type="number" dataKey="pfx_z" name="수직(cm)" domain={[-55, 65]} tick={{ fontSize: 12, fill: "#94a3b8" }} unit="cm" />
                     <ZAxis range={[36, 36]} />
                     <Tooltip
-                      contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 11 }}
+                      contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 13 }}
                       formatter={(v: any, n: string) => [`${v} cm`, n]}
                     />
                     <Scatter data={data.scatter_ks} name="KS 투구">
@@ -203,10 +203,10 @@ export const PitcherPage: React.FC = () => {
                 <ResponsiveContainer width="100%" height="100%">
                   <ScatterChart margin={{ top: 10, right: 16, bottom: 10, left: -10 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.4} />
-                    <XAxis type="number" dataKey="rel_x" name="릴리스 X" domain={[-4, 4]} tick={{ fontSize: 10, fill: "#94a3b8" }} unit="ft" />
-                    <YAxis type="number" dataKey="rel_z" name="릴리스 Z" domain={[2.5, 7.2]} tick={{ fontSize: 10, fill: "#94a3b8" }} unit="ft" />
+                    <XAxis type="number" dataKey="rel_x" name="릴리스 X" domain={[-4, 4]} tick={{ fontSize: 12, fill: "#94a3b8" }} unit="ft" />
+                    <YAxis type="number" dataKey="rel_z" name="릴리스 Z" domain={[2.5, 7.2]} tick={{ fontSize: 12, fill: "#94a3b8" }} unit="ft" />
                     <ZAxis range={[36, 36]} />
-                    <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 11 }} />
+                    <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 13 }} />
                     <Scatter data={data.scatter_ks} name="릴리스 포인트">
                       {data.scatter_ks.map((pt: any, idx: number) => (
                         <Cell key={idx} fill={getPitchColor(pt.pitch_type)} fillOpacity={0.8} />
@@ -221,8 +221,8 @@ export const PitcherPage: React.FC = () => {
           {/* TTO + Cumulative Pitch Count + Catcher Splits */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
             <ChartCard title="타순 대면 횟수(TTO)별 변화" subtitle="1회전 / 2회전 / 3회전+ (KS vs 정규시즌)" filename={`pitcher_${pitcherId}_tto`}>
-              <table className="w-full text-left text-[11px] font-mono tabular-nums">
-                <thead className="border-b border-slate-200 dark:border-slate-800 text-[10px] text-slate-400">
+              <table className="w-full text-left text-sm font-mono tabular-nums">
+                <thead className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-400">
                   <tr>
                     <th className="py-1">회전</th>
                     <th className="py-1 text-right">KS 구속(n)</th>
@@ -244,8 +244,8 @@ export const PitcherPage: React.FC = () => {
             </ChartCard>
 
             <ChartCard title="경기 내 누적 투구 수 구간별 변화" subtitle="구속 유지력 및 헛스윙 변화 (KS vs 정규)" filename={`pitcher_${pitcherId}_pc`}>
-              <table className="w-full text-left text-[11px] font-mono tabular-nums">
-                <thead className="border-b border-slate-200 dark:border-slate-800 text-[10px] text-slate-400">
+              <table className="w-full text-left text-sm font-mono tabular-nums">
+                <thead className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-400">
                   <tr>
                     <th className="py-1">구간</th>
                     <th className="py-1 text-right">KS 구속(n)</th>
@@ -267,14 +267,14 @@ export const PitcherPage: React.FC = () => {
             </ChartCard>
 
             <ChartCard title="포수별 투구 패턴 (한국시리즈)" subtitle="호흡 맞춘 포수별 구종 배합" filename={`pitcher_${pitcherId}_catcher`}>
-              <div className="space-y-2 text-[11px]">
+              <div className="space-y-2 text-sm">
                 {data.by_catcher.map((c: any) => (
                   <div key={c.catcher_id} className="p-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-800">
                     <div className="flex justify-between font-bold">
                       <span>포수 {c.catcher_name}</span>
                       <span className="font-mono">{c.ks_n}구 · Whiff {fmtRate(c.whiff)}</span>
                     </div>
-                    <div className="flex flex-wrap gap-1 mt-1 font-mono text-[10px]">
+                    <div className="flex flex-wrap gap-1 mt-1 font-mono text-xs">
                       {Object.entries(c.mix).map(([pt, pct]: any) => pct > 0 && (
                         <span key={pt} className="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800">
                           {pt} {pct}%
@@ -293,10 +293,10 @@ export const PitcherPage: React.FC = () => {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.by_count} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.4} />
-                  <XAxis dataKey="count" tick={{ fontSize: 10, fill: "#94a3b8" }} />
-                  <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} unit="%" domain={[0, 100]} />
-                  <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 11 }} />
-                  <Legend wrapperStyle={{ fontSize: 10 }} />
+                  <XAxis dataKey="count" tick={{ fontSize: 12, fill: "#94a3b8" }} />
+                  <YAxis tick={{ fontSize: 12, fill: "#94a3b8" }} unit="%" domain={[0, 100]} />
+                  <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 13 }} />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
                   {data.repertoire.map((r: any) => (
                     <Bar key={r.pitch_type} dataKey={r.pitch_type} stackId="p" fill={getPitchColor(r.pitch_type)} />
                   ))}

@@ -74,6 +74,8 @@ interface LabContextValue {
   options: FilterOptions | null;
   darkMode: boolean;
   toggleDarkMode: () => void;
+  largeFont: boolean;
+  toggleLargeFont: () => void;
   activeFilterCount: number;
 }
 
@@ -112,10 +114,26 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [options, setOptions] = useState<FilterOptions | null>(null);
   const [focusTarget, setFocusTarget] = useState<{ seriesGame?: number; paId?: string; rawRecordId?: string } | null>(null);
   const [darkMode, setDarkMode] = useState<boolean>(true);
+  const [largeFont, setLargeFont] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("intuition_lab_large_font") === "1";
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
   }, [darkMode]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("font-lg", largeFont);
+    try {
+      localStorage.setItem("intuition_lab_large_font", largeFont ? "1" : "0");
+    } catch {
+      // ignore
+    }
+  }, [largeFont]);
 
   useEffect(() => {
     apiGet<FilterOptions>("/api/filters/options").then(setOptions).catch(console.error);
@@ -174,6 +192,7 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const clearFocusTarget = useCallback(() => setFocusTarget(null), []);
   const toggleDarkMode = useCallback(() => setDarkMode((d) => !d), []);
+  const toggleLargeFont = useCallback(() => setLargeFont((v) => !v), []);
 
   const activeFilterCount = Object.entries(filters).reduce((acc, [k, v]) => {
     if (k === "dataset" && v === "KS2026") return acc;
@@ -203,6 +222,8 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         options,
         darkMode,
         toggleDarkMode,
+        largeFont,
+        toggleLargeFont,
         activeFilterCount,
       }}
     >

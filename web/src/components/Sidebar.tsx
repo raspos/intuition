@@ -18,14 +18,14 @@ import { MenuId, useLab } from "../context/FilterContext";
 
 const NAV_GROUPS: Array<{
   group: string;
-  items: Array<{ id: MenuId; num: string; label: string; sub: string; icon: React.ReactNode; badge?: string }>;
+  items: Array<{ id: MenuId; num: string; label: string; sub: string; icon: React.ReactNode }>;
 }> = [
   {
-    group: "다중 관점 연구 (2.0)",
+    group: "다중 관점 (2.0)",
     items: [
-      { id: "perspective", num: "09", label: "PERSPECTIVE", sub: "투수·포수·타자 3관점", icon: <Eye className="w-4 h-4" />, badge: "NEW" },
-      { id: "experiment", num: "10", label: "EXPERIMENT", sub: "일치·불일치 성과/타석", icon: <FlaskConical className="w-4 h-4" />, badge: "NEW" },
-      { id: "casebook", num: "11", label: "CASEBOOK", sub: "연구 사례 아카이브", icon: <Bookmark className="w-4 h-4" />, badge: "NEW" },
+      { id: "perspective", num: "09", label: "PERSPECTIVE", sub: "투수·포수·타자 3관점", icon: <Eye className="w-4 h-4" /> },
+      { id: "experiment", num: "10", label: "EXPERIMENT", sub: "일치·불일치 성과/타석", icon: <FlaskConical className="w-4 h-4" /> },
+      { id: "casebook", num: "11", label: "CASEBOOK", sub: "연구 사례 보관함", icon: <Bookmark className="w-4 h-4" /> },
     ],
   },
   {
@@ -47,40 +47,53 @@ const NAV_GROUPS: Array<{
   {
     group: "모델 · 원천",
     items: [
-      { id: "model", num: "07", label: "MODEL", sub: "A/B/C 모델 재검증", icon: <BrainCircuit className="w-4 h-4" /> },
+      { id: "model", num: "07", label: "MODEL", sub: "A/B/C 모델 검증", icon: <BrainCircuit className="w-4 h-4" /> },
       { id: "data", num: "08", label: "DATA", sub: "원천 데이터 · CSV", icon: <Database className="w-4 h-4" /> },
     ],
   },
 ];
 
 export const Sidebar: React.FC = () => {
-  const { menu, setMenu, darkMode, toggleDarkMode, savedCases } = useLab();
+  const { menu, setMenu, darkMode, toggleDarkMode, largeFont, toggleLargeFont, savedCases } = useLab();
 
   return (
-    <aside className="w-full lg:w-56 lg:fixed lg:inset-y-0 lg:left-0 z-30 flex flex-col bg-white dark:bg-[#0d1320] border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-[#1e2a40]">
-      <div className="px-4 py-3 border-b border-slate-200 dark:border-[#1e2a40] flex items-center justify-between">
+    <aside className="w-full lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 z-30 flex flex-col bg-white dark:bg-[#131b2b] border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-[#27354d]">
+      <div className="px-4 py-3.5 border-b border-slate-200 dark:border-[#27354d] flex items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-sky-500">databrew</span>
-            <span className="text-[10px] font-mono px-1 rounded bg-indigo-500/20 text-indigo-400 font-bold">v2.0</span>
+            <span className="text-xs font-mono font-bold tracking-wider uppercase text-sky-500">databrew</span>
+            <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">v2.0</span>
           </div>
-          <div className="text-sm font-black tracking-tight text-slate-900 dark:text-white leading-tight mt-0.5">
+          <div className="text-base font-black tracking-tight text-slate-900 dark:text-white leading-tight mt-0.5">
             INTUITION LAB
           </div>
         </div>
-        <button
-          onClick={toggleDarkMode}
-          title={darkMode ? "라이트 모드" : "다크 모드"}
-          className="p-1.5 rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-        >
-          {darkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={toggleLargeFont}
+            title={largeFont ? "기본 글자 크기" : "큰 글자 크기"}
+            className={`px-2 py-1 rounded-md border text-xs font-bold transition ${
+              largeFont
+                ? "bg-sky-600 border-sky-500 text-white"
+                : "border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+            }`}
+          >
+            {largeFont ? "가-" : "가+"}
+          </button>
+          <button
+            onClick={toggleDarkMode}
+            title={darkMode ? "라이트 모드" : "다크 모드"}
+            className="p-1.5 rounded-md border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+        </div>
       </div>
 
-      <nav className="flex lg:flex-col overflow-x-auto lg:overflow-y-auto p-2 gap-1.5 lg:gap-2.5 flex-1">
+      <nav className="flex lg:flex-col overflow-x-auto lg:overflow-y-auto p-2.5 gap-2 lg:gap-3 flex-1">
         {NAV_GROUPS.map((g) => (
-          <div key={g.group} className="flex lg:flex-col gap-0.5 shrink-0">
-            <div className="hidden lg:block px-2 text-[9px] font-mono font-bold uppercase tracking-wider text-slate-400/80 mb-0.5">
+          <div key={g.group} className="flex lg:flex-col gap-1 shrink-0">
+            <div className="hidden lg:block px-2.5 text-xs font-semibold tracking-wide text-slate-400 mb-0.5">
               {g.group}
             </div>
             {g.items.map((item) => {
@@ -89,24 +102,23 @@ export const Sidebar: React.FC = () => {
                 <button
                   key={item.id}
                   onClick={() => setMenu(item.id)}
-                  className={`flex items-center gap-2 px-2.5 py-1.5 rounded-md text-left transition whitespace-nowrap lg:whitespace-normal shrink-0 ${
+                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition whitespace-nowrap lg:whitespace-normal shrink-0 ${
                     active
-                      ? "bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30 font-semibold"
-                      : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 border border-transparent"
+                      ? "bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/35 font-semibold"
+                      : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 border border-transparent"
                   }`}
                 >
-                  <span className="font-mono text-[10px] opacity-55">{item.num}</span>
-                  <span className={active ? "text-sky-500" : "text-slate-400"}>{item.icon}</span>
-                  <div className="leading-tight flex-1 min-w-0">
-                    <div className="text-[11px] font-mono font-bold tracking-wide flex items-center justify-between gap-1">
-                      <span>{item.label}</span>
+                  <span className={active ? "text-sky-400" : "text-slate-400"}>{item.icon}</span>
+                  <div className="leading-snug flex-1 min-w-0">
+                    <div className="text-sm font-bold tracking-tight flex items-center justify-between gap-1">
+                      <span>{item.num} {item.label}</span>
                       {item.id === "casebook" && savedCases.length > 0 && (
-                        <span className="px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-400 text-[9px]">
+                        <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs">
                           {savedCases.length}
                         </span>
                       )}
                     </div>
-                    <div className="text-[10px] opacity-75 hidden lg:block truncate">{item.sub}</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400 hidden lg:block truncate">{item.sub}</div>
                   </div>
                 </button>
               );
@@ -115,7 +127,7 @@ export const Sidebar: React.FC = () => {
         ))}
       </nav>
 
-      <div className="hidden lg:block px-3.5 py-2.5 border-t border-slate-200 dark:border-[#1e2a40] text-[10px] text-slate-500 dark:text-slate-400 space-y-0.5 font-mono">
+      <div className="hidden lg:block px-4 py-3 border-t border-slate-200 dark:border-[#27354d] text-xs text-slate-500 dark:text-slate-400 space-y-1 font-mono">
         <div className="flex justify-between">
           <span>KS 2026</span>
           <span className="text-slate-800 dark:text-slate-200 font-semibold">5G · 1,592P</span>
@@ -126,7 +138,7 @@ export const Sidebar: React.FC = () => {
         </div>
         <div className="flex justify-between">
           <span>MODEL</span>
-          <span className="text-emerald-500 font-semibold">v2.0 · COV-SE</span>
+          <span className="text-emerald-400 font-semibold">v2.0 · COV-SE</span>
         </div>
       </div>
     </aside>

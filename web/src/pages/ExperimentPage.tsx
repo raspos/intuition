@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { AlertTriangle } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -19,6 +18,7 @@ import { apiGet, filtersToQueryParams } from "../api/client";
 import { useLab } from "../context/FilterContext";
 import { FilterBar } from "../components/FilterBar";
 import { ChartCard } from "../components/ChartCard";
+import { CollapsibleNote } from "../components/CollapsibleNote";
 import { fmtNum, fmtRate, MODEL_CATEGORY_META } from "../constants/pitches";
 
 export const ExperimentPage: React.FC = () => {
@@ -78,10 +78,10 @@ export const ExperimentPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-indigo-400 font-bold">
+          <div className="text-xs font-mono uppercase tracking-widest text-indigo-400 font-bold">
             10 · EXPERIMENT — 모델 일치·불일치 실제 성과 & 타석 단위 연구
           </div>
-          <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
             정량 모델과 다른 선택은 실제로 어떤 결과를 가져왔는가?
           </h1>
         </div>
@@ -119,13 +119,11 @@ export const ExperimentPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Observational Bias & Non-Causality Banner */}
-      <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 flex items-start gap-2 text-xs text-amber-200">
-        <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-        <div>
-          <strong className="text-amber-300">관측 데이터 선택 편향 주의:</strong> {data.experiment?.caveats?.selection_bias} 모든 수치에 표본 수(n)와 95% 신뢰구간(CI)을 병기합니다.
-        </div>
-      </div>
+      <CollapsibleNote title="관측 편향 · 해석 주의 보기">
+        <p>
+          <strong>관측 데이터 선택 편향 주의:</strong> {data.experiment?.caveats?.selection_bias} 모든 수치에 표본 수(n)와 95% 신뢰구간(CI)을 병기하며, 조건 보정 결과도 인과적 효과로 단정하지 않습니다.
+        </p>
+      </CollapsibleNote>
 
       <FilterBar filteredCount={data.filtered_n} totalLabel="KS 평가 투구" />
 
@@ -141,8 +139,8 @@ export const ExperimentPage: React.FC = () => {
             filename={`experiment_outcomes_${mk}`}
           >
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[11px] font-mono tabular-nums whitespace-nowrap">
-                <thead className="border-b border-slate-200 dark:border-slate-800 text-[10px] text-slate-400">
+              <table className="w-full text-left text-sm font-mono tabular-nums whitespace-nowrap">
+                <thead className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-400">
                   <tr>
                     <th className="py-2 px-2">연구 그룹</th>
                     <th className="py-2 px-2 text-right">투구수(n)</th>
@@ -164,7 +162,7 @@ export const ExperimentPage: React.FC = () => {
                     return (
                       <tr key={k}>
                         <td className="py-2 px-2 font-sans">
-                          <span className={`px-2 py-0.5 rounded border text-[10px] font-bold ${MODEL_CATEGORY_META[k]?.badgeClass}`}>
+                          <span className={`px-2 py-0.5 rounded border text-xs font-bold ${MODEL_CATEGORY_META[k]?.badgeClass}`}>
                             {MODEL_CATEGORY_META[k]?.label}
                           </span>
                         </td>
@@ -177,7 +175,7 @@ export const ExperimentPage: React.FC = () => {
                         <td className="py-2 px-2 text-right">{fmtRate(g.putaway_so_rate)}</td>
                         <td className="py-2 px-2 text-right">
                           <strong>{fmtNum(g.rv_dist.mean, 4)}</strong>{" "}
-                          <span className="text-[9px] text-slate-400">[{fmtNum(g.rv_dist.ci_lo, 4)}, {fmtNum(g.rv_dist.ci_hi, 4)}]</span>
+                          <span className="text-xs text-slate-400">[{fmtNum(g.rv_dist.ci_lo, 4)}, {fmtNum(g.rv_dist.ci_hi, 4)}]</span>
                         </td>
                         <td className="py-2 px-2 text-right">
                           {fmtNum(g.rv_residual_dist.mean, 4)}
@@ -203,11 +201,11 @@ export const ExperimentPage: React.FC = () => {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={rvCiChart} margin={{ top: 14, right: 16, left: -10, bottom: 4 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.4} />
-                    <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#94a3b8" }} />
-                    <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} />
+                    <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#94a3b8" }} />
+                    <YAxis tick={{ fontSize: 12, fill: "#94a3b8" }} />
                     <ReferenceLine y={0} stroke="#64748b" />
                     <Tooltip
-                      contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 11 }}
+                      contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 13 }}
                       formatter={(v: any, _: any, p: any) => [`${v} (95% CI ${p.payload.ciStr}) | ${p.payload.iqrStr}`, "실제 RV ×100"]}
                     />
                     <Bar dataKey="mean100" radius={[4, 4, 0, 0]}>
@@ -233,7 +231,7 @@ export const ExperimentPage: React.FC = () => {
                   <div key={k} className="p-2.5 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-800">
                     <div className="flex justify-between items-center">
                       <span className="font-sans font-bold text-slate-900 dark:text-white">{v.label}</span>
-                      <span className="text-[10px] text-slate-400">n={v.n} · p={v.p_value}</span>
+                      <span className="text-xs text-slate-400">n={v.n} · p={v.p_value}</span>
                     </div>
                     <div className="mt-1 flex items-center justify-between">
                       <span>불일치 − 일치 보정 계수:</span>
@@ -241,7 +239,7 @@ export const ExperimentPage: React.FC = () => {
                         {v.divergent_vs_aligned_coef > 0 ? "+" : ""}{v.divergent_vs_aligned_coef} (SE ±{v.se})
                       </strong>
                     </div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">
+                    <div className="text-xs text-slate-400 mt-0.5">
                       95% CI: [{v.ci_lo}, {v.ci_hi}] · 통제: {v.controls}
                     </div>
                   </div>
@@ -256,8 +254,8 @@ export const ExperimentPage: React.FC = () => {
             subtitle="Surprise Index = -ln P(실제 구종) · 높을수록 관측 패턴상 의외의 구종 (타자가 실제로 놀랐다고 단정 금지)"
             filename={`experiment_surprise_${mk}`}
           >
-            <table className="w-full text-left text-xs font-mono tabular-nums">
-              <thead className="border-b border-slate-200 dark:border-slate-800 text-[10px] text-slate-400">
+            <table className="w-full text-left text-sm font-mono tabular-nums">
+              <thead className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-400">
                 <tr>
                   <th className="py-1.5 px-2">Surprise 분위</th>
                   <th className="py-1.5 px-2 text-right">표본(n)</th>
@@ -278,7 +276,7 @@ export const ExperimentPage: React.FC = () => {
                     <td className="py-1.5 px-2 text-right">{fmtRate(r.whiff_rate)}</td>
                     <td className="py-1.5 px-2 text-right">{fmtRate(r.strike_rate)}</td>
                     <td className="py-1.5 px-2 text-right">
-                      {fmtNum(r.rv_dist.mean, 4)} <span className="text-[10px] text-slate-400">[{fmtNum(r.rv_dist.ci_lo, 4)}, {fmtNum(r.rv_dist.ci_hi, 4)}]</span>
+                      {fmtNum(r.rv_dist.mean, 4)} <span className="text-xs text-slate-400">[{fmtNum(r.rv_dist.ci_lo, 4)}, {fmtNum(r.rv_dist.ci_hi, 4)}]</span>
                     </td>
                   </tr>
                 ))}
@@ -305,32 +303,32 @@ export const ExperimentPage: React.FC = () => {
                   type="number"
                   dataKey="x"
                   name="기대RV 차이(×100)"
-                  tick={{ fontSize: 10, fill: "#94a3b8" }}
-                  label={{ value: "모델 추천 대비 기대 RV 차이 (클수록 모델과 다른 선택)", position: "bottom", fill: "#94a3b8", fontSize: 11 }}
+                  tick={{ fontSize: 12, fill: "#94a3b8" }}
+                  label={{ value: "모델 추천 대비 기대 RV 차이 (클수록 모델과 다른 선택)", position: "bottom", fill: "#94a3b8", fontSize: 13 }}
                 />
                 <YAxis
                   type="number"
                   dataKey="y"
                   name="실제-예측 잔차(×100)"
-                  tick={{ fontSize: 10, fill: "#94a3b8" }}
-                  label={{ value: "실제−예측 RV 잔차 (음수=투수 호성과)", angle: -90, position: "insideLeft", fill: "#94a3b8", fontSize: 11 }}
+                  tick={{ fontSize: 12, fill: "#94a3b8" }}
+                  label={{ value: "실제−예측 RV 잔차 (음수=투수 호성과)", angle: -90, position: "insideLeft", fill: "#94a3b8", fontSize: 13 }}
                 />
                 <ZAxis range={[28, 28]} />
                 <ReferenceLine y={0} stroke="#64748b" strokeDasharray="4 4" />
                 <Tooltip
-                  contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 11 }}
+                  contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 13 }}
                   content={({ active, payload }) => {
                     if (!active || !payload?.length) return null;
                     const p = payload[0].payload;
                     return (
-                      <div className="bg-slate-900 border border-slate-700 rounded p-2 text-[11px] font-mono space-y-0.5 shadow-xl">
+                      <div className="bg-slate-900 border border-slate-700 rounded p-2 text-sm font-mono space-y-0.5 shadow-xl">
                         <div className="font-sans font-bold text-white">
                           {p.series_game}차전 {p.inning}{p.top_bot === "TOP" ? "초" : "말"} · {p.pitcher_name} vs {p.batter_name}
                         </div>
                         <div>{p.pitch_type} {p.speed_kmh}km/h ({p.count_before}) · {p.pitch_result_text}</div>
                         <div className="text-sky-400">기대ΔRV: +{p.x} / 잔차: {p.y > 0 ? `+${p.y}` : p.y}</div>
                         <div className="text-amber-400">선택확률 {p.selection_prob_pct}% · Surprise {p.surprise_index}</div>
-                        <div className="text-[10px] text-emerald-400 font-sans pt-0.5">클릭 → 3관점 분석(PERSPECTIVE) 열기</div>
+                        <div className="text-xs text-emerald-400 font-sans pt-0.5">클릭 → 3관점 분석(PERSPECTIVE) 열기</div>
                       </div>
                     );
                   }}
@@ -351,7 +349,7 @@ export const ExperimentPage: React.FC = () => {
               </ScatterChart>
             </ResponsiveContainer>
           </div>
-          <div className="flex justify-center gap-4 text-[11px] font-mono mt-1">
+          <div className="flex justify-center gap-4 text-sm font-mono mt-1">
             {["aligned", "uncertain", "divergent"].map((k) => (
               <span key={k} className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: MODEL_CATEGORY_META[k]?.color }} />
@@ -372,8 +370,8 @@ export const ExperimentPage: React.FC = () => {
           filename="experiment_pa_study"
         >
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono tabular-nums">
-              <thead className="border-b border-slate-200 dark:border-slate-800 text-[10px] text-slate-400">
+            <table className="w-full text-left text-sm font-mono tabular-nums">
+              <thead className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-400">
                 <tr>
                   <th className="py-2 px-2">타석 볼배합 유형</th>
                   <th className="py-2 px-2">분류 기준</th>
@@ -391,7 +389,7 @@ export const ExperimentPage: React.FC = () => {
                 {paStudy.map((r: any) => (
                   <tr key={r.label} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                     <td className="py-2 px-2 font-sans font-bold text-slate-900 dark:text-white">{r.label}</td>
-                    <td className="py-2 px-2 font-sans text-[11px] text-slate-400">{r.desc}</td>
+                    <td className="py-2 px-2 font-sans text-sm text-slate-400">{r.desc}</td>
                     <td className="py-2 px-2 text-right font-bold">{r.pa}</td>
                     <td className="py-2 px-2 text-right">{r.avg_pitches_per_pa ?? "—"}</td>
                     <td className="py-2 px-2 text-right">{r.ba ?? "—"}</td>

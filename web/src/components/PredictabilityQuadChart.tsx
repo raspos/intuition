@@ -57,8 +57,8 @@ export const PredictabilityQuadChart: React.FC<{
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-        <span>X: 구종 선택 확률(%) · Y: 투수 기대가치(-RV×100, 높을수록 투수 유리)</span>
+      <div className="flex items-center justify-between text-xs font-mono text-slate-400">
+        <span>X: 선택확률(%) · Y: 투수가치</span>
         {surpriseIndex != null && (
           <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-bold">
             Surprise = {surpriseIndex.toFixed(2)}
@@ -68,29 +68,29 @@ export const PredictabilityQuadChart: React.FC<{
 
       <div className="h-[220px] relative">
         {/* Subtle 4-quadrant labels */}
-        <div className="pointer-events-none absolute top-2 left-12 text-[9px] text-emerald-400/70 font-sans z-10">
+        <div className="pointer-events-none absolute top-2 left-12 text-xs text-emerald-400/70 font-sans z-10">
           고효율 · 저예측
         </div>
-        <div className="pointer-events-none absolute top-2 right-5 text-[9px] text-sky-400/70 font-sans z-10">
+        <div className="pointer-events-none absolute top-2 right-5 text-xs text-sky-400/70 font-sans z-10">
           고효율 · 고예측
         </div>
-        <div className="pointer-events-none absolute bottom-8 left-12 text-[9px] text-slate-500 font-sans z-10">
+        <div className="pointer-events-none absolute bottom-8 left-12 text-xs text-slate-500 font-sans z-10">
           저효율 · 저예측
         </div>
-        <div className="pointer-events-none absolute bottom-8 right-5 text-[9px] text-rose-400/70 font-sans z-10">
+        <div className="pointer-events-none absolute bottom-8 right-5 text-xs text-rose-400/70 font-sans z-10">
           저효율 · 고예측
         </div>
 
         <ResponsiveContainer width="100%" height="100%">
           <ScatterChart margin={{ top: 14, right: 18, bottom: 10, left: -12 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.4} />
-            <XAxis type="number" dataKey="prob" name="선택확률" unit="%" domain={[0, "auto"]} tick={{ fontSize: 10, fill: "#94a3b8" }} />
-            <YAxis type="number" dataKey="pitcherValue" name="투수기대가치" tick={{ fontSize: 10, fill: "#94a3b8" }} />
+            <XAxis type="number" dataKey="prob" name="선택확률" unit="%" domain={[0, "auto"]} tick={{ fontSize: 12, fill: "#94a3b8" }} />
+            <YAxis type="number" dataKey="pitcherValue" name="투수기대가치" tick={{ fontSize: 12, fill: "#94a3b8" }} />
             <ZAxis range={[90, 90]} />
             <ReferenceLine x={avgProb} stroke="#475569" strokeDasharray="3 3" />
             <ReferenceLine y={avgVal} stroke="#475569" strokeDasharray="3 3" />
             <Tooltip
-              contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 11 }}
+              contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 13 }}
               formatter={(v: any, name: string, props: any) => {
                 if (name === "선택확률") return [`${v}%`, "선택 확률(추정)"];
                 return [`${v > 0 ? "+" : ""}${v} (±${props?.payload?.se100}) /100구`, "투수 기대가치"];
@@ -115,7 +115,7 @@ export const PredictabilityQuadChart: React.FC<{
         </ResponsiveContainer>
       </div>
 
-      <div className="flex flex-wrap gap-2 text-[10px] font-mono text-slate-400">
+      <div className="flex flex-wrap gap-2 text-xs font-mono text-slate-400">
         {pts.map((p) => (
           <span
             key={p.name}
@@ -154,10 +154,10 @@ export const SelectionProbTimeline: React.FC<{
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={rows} margin={{ top: 6, right: 10, left: -16, bottom: 4 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.4} />
-          <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#94a3b8" }} />
-          <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} unit="%" domain={[0, 100]} />
-          <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 11 }} />
-          <Legend wrapperStyle={{ fontSize: 10 }} />
+          <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#94a3b8" }} />
+          <YAxis tick={{ fontSize: 12, fill: "#94a3b8" }} unit="%" domain={[0, 100]} />
+          <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 13 }} />
+          <Legend wrapperStyle={{ fontSize: 12 }} />
           {pitchKeys.map((pt) => (
             <Bar key={pt} dataKey={pt} stackId="sp" fill={getPitchColor(pt)} />
           ))}

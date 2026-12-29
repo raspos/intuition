@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { Info } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -16,6 +15,7 @@ import { apiGet, filtersToQueryParams } from "../api/client";
 import { useLab } from "../context/FilterContext";
 import { FilterBar } from "../components/FilterBar";
 import { ChartCard } from "../components/ChartCard";
+import { CollapsibleNote } from "../components/CollapsibleNote";
 import { fmtNum, getPitchColor, MODEL_CATEGORY_META } from "../constants/pitches";
 
 export const ModelPage: React.FC = () => {
@@ -61,58 +61,58 @@ export const ModelPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-sky-500">07 · MODEL</div>
-          <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
+          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">07 · MODEL</div>
+          <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
             정량 모델 비교 (Model A 정적 · Model B 상황 · Model C 적응형)
           </h1>
         </div>
-        <div className="text-[11px] font-mono text-slate-400">
-          버전: {m.model_version} · 시간순 검증 완료 · 사후 정보(구속/위치) 입력 차단
+        <div className="text-sm font-mono text-slate-400">
+          {m.model_version}
         </div>
       </div>
 
-      {/* Research Philosophy Banner */}
-      <div className="bg-sky-500/10 border border-sky-500/30 rounded-lg p-3 flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
-        <Info className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
-        <div>
-          <strong className="text-sky-400">연구 철학 및 해석 원칙:</strong> 본 비교는 데이터와 직관의 우열을 판정하는 실험이 아닙니다. 모델 추천과 다른 선택을 실수나 비합리적 판단으로 분류하지 않으며, <em>일치율 자체를 모델 정확도나 선수의 판단 능력으로 간주하지 않습니다.</em> 추천 구종의 기대 성과는 관측 불가능한 <strong>반사실적(counterfactual) 추정치</strong>이며, Model A·B·C 모든 관측 정보를 반영한 뒤에도 설명되지 않는 불일치 선택은 <strong>후속 취재 대상</strong>으로 남깁니다.
-        </div>
-      </div>
+      <CollapsibleNote title="연구 철학 · 해석 원칙 보기">
+        <p>
+          본 비교는 데이터와 직관의 우열을 판정하는 실험이 아닙니다. 모델 추천과 다른 선택을 실수나 비합리적 판단으로 분류하지 않으며,
+          일치율 자체를 모델 정확도나 선수의 판단 능력으로 간주하지 않습니다. 추천 구종의 기대 성과는 관측 불가능한 <strong>반사실적(counterfactual) 추정치</strong>이며,
+          Model A·B·C 모든 관측 정보를 반영한 뒤에도 설명되지 않는 불일치 선택은 <strong>후속 취재 대상</strong>으로 남깁니다.
+        </p>
+      </CollapsibleNote>
 
       <FilterBar filteredCount={data.filtered_n} totalLabel="평가 투구 (KS)" />
 
       {/* A -> B -> C Explanation Transition Funnel Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
         <div className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg p-3">
-          <div className="text-[10px] font-mono text-slate-400">Model A (정적) 불일치</div>
+          <div className="text-xs font-mono text-slate-400">Model A (정적) 불일치</div>
           <div className="text-lg font-mono font-bold text-rose-400 mt-1">{tr.a_divergent}구</div>
-          <div className="text-[10px] text-slate-400">정규시즌 정적 통계로 미설명</div>
+          <div className="text-xs text-slate-400">정규시즌 정적 통계로 미설명</div>
         </div>
         <div className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg p-3">
-          <div className="text-[10px] font-mono text-slate-400">→ Model B (상황)로 설명</div>
+          <div className="text-xs font-mono text-slate-400">→ Model B (상황)로 설명</div>
           <div className="text-lg font-mono font-bold text-sky-400 mt-1">
             {tr.explained_by_b}구 ({tr.a_divergent > 0 ? ((tr.explained_by_b / tr.a_divergent) * 100).toFixed(1) : 0}%)
           </div>
-          <div className="text-[10px] text-slate-400">카운트·주자·시퀀스 반영 시 해소</div>
+          <div className="text-xs text-slate-400">카운트·주자·시퀀스 반영 시 해소</div>
         </div>
         <div className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg p-3">
-          <div className="text-[10px] font-mono text-slate-400">→ Model C (적응형)로 설명</div>
+          <div className="text-xs font-mono text-slate-400">→ Model C (적응형)로 설명</div>
           <div className="text-lg font-mono font-bold text-emerald-400 mt-1">
             {tr.explained_by_c}구 ({tr.a_divergent > 0 ? ((tr.explained_by_c / tr.a_divergent) * 100).toFixed(1) : 0}%)
           </div>
-          <div className="text-[10px] text-slate-400">당일 구속·무브·반응 반영 시 해소</div>
+          <div className="text-xs text-slate-400">당일 구속·무브·반응 반영 시 해소</div>
         </div>
         <div className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg p-3">
-          <div className="text-[10px] font-mono text-slate-400">B 또는 C로 설명 합계</div>
+          <div className="text-xs font-mono text-slate-400">B 또는 C로 설명 합계</div>
           <div className="text-lg font-mono font-bold text-indigo-400 mt-1">
             {tr.explained_by_b_or_c}구 ({tr.a_divergent > 0 ? ((tr.explained_by_b_or_c / tr.a_divergent) * 100).toFixed(1) : 0}%)
           </div>
-          <div className="text-[10px] text-slate-400">정적→상황·실시간 확장 효과</div>
+          <div className="text-xs text-slate-400">정적→상황·실시간 확장 효과</div>
         </div>
         <div className="bg-white dark:bg-[#0f1623] border border-rose-500/30 rounded-lg p-3">
-          <div className="text-[10px] font-mono text-rose-400">A·B·C 모두 미설명 (취재 후보)</div>
+          <div className="text-xs font-mono text-rose-400">A·B·C 모두 미설명 (취재 후보)</div>
           <div className="text-lg font-mono font-bold text-white mt-1">{tr.unexplained_all_abc}구</div>
-          <div className="text-[10px] text-slate-400">현장 정보·인터뷰 확인 대상</div>
+          <div className="text-xs text-slate-400">현장 정보·인터뷰 확인 대상</div>
         </div>
       </div>
 
@@ -125,8 +125,8 @@ export const ModelPage: React.FC = () => {
           className="lg:col-span-7"
         >
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[11px] font-mono tabular-nums">
-              <thead className="border-b border-slate-200 dark:border-slate-800 text-[10px] text-slate-400">
+            <table className="w-full text-left text-sm font-mono tabular-nums">
+              <thead className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-400">
                 <tr>
                   <th className="py-1.5 px-2">모델</th>
                   <th className="py-1.5 px-2 text-right">Val RV RMSE</th>
@@ -154,43 +154,39 @@ export const ModelPage: React.FC = () => {
               </tbody>
             </table>
           </div>
-          <div className="mt-3 text-[10px] text-slate-400 space-y-1">
-            <div><strong>Model A (정적):</strong> 정규시즌 투수×구종 + 타자×구종 경험적 베이즈(Empirical Bayes) 축소 추정 + 표본 불확실성(SE).</div>
-            <div><strong>Model B (상황):</strong> Model A 사전 + 상황 피처 (RV: 15-멤버 공분산 반영 Ridge 잔차 / 확률: 5-멤버 LightGBM).</div>
-            <div><strong>Model C (적응형):</strong> Model B + 투구 직전 당일 구속·무브·릴리스 변화·직전 위치·타자 이전 반응·누적 투구수·TTO.</div>
-          </div>
-
-          {/* Section 13: Re-verification & Selection Probability Model Summary */}
+          {/* Section 13: Compact Metric Strip + Collapsible Details */}
           {m.section13_reverification && (
-            <div className="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-800 space-y-1.5 text-[11px]">
-              <div className="font-mono font-bold text-amber-400 text-[10px]">
-                [v2.0 모델 재검증 진단] 단순 기준 모델 대비 RV RMSE & 공분산 불확실성 검증
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-mono text-[10px]">
-                <div className="p-1.5 rounded bg-slate-50 dark:bg-[#141d2e]">
+            <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700/70 space-y-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#1c273b]">
                   <div className="text-slate-400">리그평균 상수</div>
-                  <div className="font-bold">{m.section13_reverification.baselines.constant_league_mean_rmse}</div>
+                  <div className="text-sm font-bold mt-0.5">{m.section13_reverification.baselines.constant_league_mean_rmse}</div>
                 </div>
-                <div className="p-1.5 rounded bg-slate-50 dark:bg-[#141d2e]">
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#1c273b]">
                   <div className="text-slate-400">v1 LGB (B/C)</div>
-                  <div className="text-rose-400">{m.section13_reverification.baselines.model_b_lgb_v1_rmse} / {m.section13_reverification.baselines.model_c_lgb_v1_rmse}</div>
+                  <div className="text-sm text-rose-400 mt-0.5">{m.section13_reverification.baselines.model_b_lgb_v1_rmse} / {m.section13_reverification.baselines.model_c_lgb_v1_rmse}</div>
                 </div>
-                <div className="p-1.5 rounded bg-slate-50 dark:bg-[#141d2e]">
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#1c273b]">
                   <div className="text-slate-400">v2 Ridge (B/C)</div>
-                  <div className="text-emerald-400 font-bold">{m.section13_reverification.baselines.model_b_ridge_v2_rmse} / {m.section13_reverification.baselines.model_c_ridge_v2_rmse}</div>
+                  <div className="text-sm text-emerald-400 font-bold mt-0.5">{m.section13_reverification.baselines.model_b_ridge_v2_rmse} / {m.section13_reverification.baselines.model_c_ridge_v2_rmse}</div>
                 </div>
                 {m.selection_probability_model && (
-                  <div className="p-1.5 rounded bg-slate-50 dark:bg-[#141d2e]">
-                    <div className="text-slate-400">선택확률 모델 (Val)</div>
-                    <div className="text-sky-400 font-bold">LL {m.selection_probability_model.val_calibrated_logloss} · ECE {m.selection_probability_model.val_calibrated_ece}</div>
+                  <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#1c273b]">
+                    <div className="text-slate-400">선택확률 (Val)</div>
+                    <div className="text-sm text-sky-400 font-bold mt-0.5">LL {m.selection_probability_model.val_calibrated_logloss} · ECE {m.selection_probability_model.val_calibrated_ece}</div>
                   </div>
                 )}
               </div>
-              <ul className="list-disc pl-4 text-[10px] text-slate-400 space-y-0.5 leading-relaxed">
-                {m.section13_reverification.diagnosis_summary.slice(0, 4).map((line: string, i: number) => (
-                  <li key={i}>{line}</li>
-                ))}
-              </ul>
+              <CollapsibleNote title="모델 정의 및 v2.0 재검증 진단 상세 보기">
+                <p><strong>Model A (정적):</strong> 정규시즌 투수×구종 + 타자×구종 경험적 베이즈(EB) 축소 추정 + 표본 불확실성(SE).</p>
+                <p><strong>Model B (상황):</strong> Model A 사전 + 상황 피처 (RV: 15-멤버 공분산 반영 Ridge 잔차 / 확률: 5-멤버 LightGBM).</p>
+                <p><strong>Model C (적응형):</strong> Model B + 투구 직전 당일 구속·무브·릴리스 변화·직전 위치·타자 이전 반응·누적 투구수·TTO.</p>
+                <ul className="list-disc pl-5 space-y-1 pt-1">
+                  {m.section13_reverification.diagnosis_summary.map((line: string, i: number) => (
+                    <li key={i}>{line}</li>
+                  ))}
+                </ul>
+              </CollapsibleNote>
             </div>
           )}
         </ChartCard>
@@ -205,10 +201,10 @@ export const ModelPage: React.FC = () => {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={catChartData} margin={{ top: 8, right: 8, left: -12, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.4} />
-                <XAxis dataKey="name" tick={{ fontSize: 10, fill: "#94a3b8" }} />
-                <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} />
-                <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 11 }} />
-                <Legend wrapperStyle={{ fontSize: 10 }} />
+                <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#94a3b8" }} />
+                <YAxis tick={{ fontSize: 12, fill: "#94a3b8" }} />
+                <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 13 }} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Bar dataKey="일치" stackId="c" fill="#10b981" className="cursor-pointer" onClick={(d: any) => d?.key && jumpToDataWithFilter({ model_key: d.key, model_category: "aligned" })} />
                 <Bar dataKey="불확실" stackId="c" fill="#f59e0b" className="cursor-pointer" onClick={(d: any) => d?.key && jumpToDataWithFilter({ model_key: d.key, model_category: "uncertain" })} />
                 <Bar dataKey="불일치" stackId="c" fill="#f43f5e" className="cursor-pointer" onClick={(d: any) => d?.key && jumpToDataWithFilter({ model_key: d.key, model_category: "divergent" })} />
@@ -231,10 +227,10 @@ export const ModelPage: React.FC = () => {
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={calData} margin={{ top: 8, right: 16, left: -10, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.4} />
-                <XAxis dataKey="bin" tick={{ fontSize: 9, fill: "#94a3b8" }} />
-                <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} unit="%" />
-                <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 11 }} />
-                <Legend wrapperStyle={{ fontSize: 10 }} />
+                <XAxis dataKey="bin" tick={{ fontSize: 12, fill: "#94a3b8" }} />
+                <YAxis tick={{ fontSize: 12, fill: "#94a3b8" }} unit="%" />
+                <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155", fontSize: 13 }} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Line type="monotone" dataKey="예측확률" stroke="#64748b" strokeDasharray="4 4" strokeWidth={1.5} dot={{ r: 3 }} />
                 <Line type="monotone" dataKey="관측비율" stroke="#38bdf8" strokeWidth={2.2} dot={{ r: 4 }} />
               </LineChart>
@@ -249,8 +245,8 @@ export const ModelPage: React.FC = () => {
           className="lg:col-span-7"
         >
           <div className="overflow-x-auto max-h-[240px] overflow-y-auto">
-            <table className="w-full text-left text-[11px] font-mono tabular-nums">
-              <thead className="sticky top-0 bg-white dark:bg-[#0f1623] border-b border-slate-200 dark:border-slate-800 text-[10px] text-slate-400">
+            <table className="w-full text-left text-sm font-mono tabular-nums">
+              <thead className="sticky top-0 bg-white dark:bg-[#0f1623] border-b border-slate-200 dark:border-slate-800 text-xs text-slate-400">
                 <tr>
                   <th className="py-1.5 px-2">투수</th>
                   <th className="py-1.5 px-2 text-right">총 투구</th>
@@ -263,7 +259,7 @@ export const ModelPage: React.FC = () => {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                 {data.by_pitcher.map((p: any) => (
                   <tr key={p.pitcher_id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-1.5 px-2 font-sans font-bold">{p.pitcher_name} <span className="text-slate-400 font-mono text-[10px]">({p.team})</span></td>
+                    <td className="py-1.5 px-2 font-sans font-bold">{p.pitcher_name} <span className="text-slate-400 font-mono text-xs">({p.team})</span></td>
                     <td className="py-1.5 px-2 text-right">{p.n}</td>
                     <td className="py-1.5 px-2 text-right text-emerald-400">{p.aligned}</td>
                     <td className="py-1.5 px-2 text-right text-amber-400">{p.uncertain}</td>
@@ -284,8 +280,8 @@ export const ModelPage: React.FC = () => {
         filename="model_interview_candidates"
       >
         <div className="overflow-x-auto max-h-[340px] overflow-y-auto">
-          <table className="w-full text-left text-[11px] tabular-nums whitespace-nowrap">
-            <thead className="sticky top-0 bg-white dark:bg-[#0f1623] border-b border-slate-200 dark:border-slate-800 text-[10px] font-mono text-slate-400">
+          <table className="w-full text-left text-sm tabular-nums whitespace-nowrap">
+            <thead className="sticky top-0 bg-white dark:bg-[#0f1623] border-b border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-400">
               <tr>
                 <th className="py-1.5 px-2">경기/이닝</th>
                 <th className="py-1.5 px-2">상황</th>

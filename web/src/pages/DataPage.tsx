@@ -95,8 +95,8 @@ export const DataPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-sky-500">08 · DATA</div>
-          <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
+          <div className="text-xs font-mono uppercase tracking-widest text-sky-500">08 · DATA</div>
+          <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
             원천 데이터 탐색 · 조건부 CSV 추출 · 데이터 사전 · 품질 검증
           </h1>
         </div>
@@ -134,7 +134,7 @@ export const DataPage: React.FC = () => {
                 value={filters.search}
                 onChange={(e) => updateFilters({ search: e.target.value })}
                 placeholder="투수 · 타자 · 포수 · 구종 · 타석결과 텍스트 검색..."
-                className="w-full h-7 pl-8 pr-3 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
+                className="w-full h-8 pl-8 pr-3 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700"
               />
             </div>
 
@@ -142,13 +142,13 @@ export const DataPage: React.FC = () => {
               <div className="relative">
                 <button
                   onClick={() => setShowColPicker((v) => !v)}
-                  className="h-7 px-2.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#141d2e] flex items-center gap-1"
+                  className="h-8 px-2.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#141d2e] flex items-center gap-1"
                 >
                   <Columns className="w-3.5 h-3.5" />
                   <span>열 선택 ({visibleCols.length})</span>
                 </button>
                 {showColPicker && (
-                  <div className="absolute right-0 mt-1 z-30 w-56 max-h-72 overflow-y-auto bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl p-2 grid grid-cols-2 gap-1 text-[11px]">
+                  <div className="absolute right-0 mt-1 z-30 w-56 max-h-72 overflow-y-auto bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl p-2 grid grid-cols-2 gap-1 text-sm">
                     {ALL_COLUMNS.map((c) => (
                       <label key={c.key} className="flex items-center gap-1.5 cursor-pointer py-0.5">
                         <input
@@ -167,7 +167,7 @@ export const DataPage: React.FC = () => {
               <select
                 value={pageSize}
                 onChange={(e) => setPageSize(Number(e.target.value))}
-                className="h-7 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700 font-mono"
+                className="h-8 px-2 rounded bg-slate-50 dark:bg-[#141d2e] border border-slate-200 dark:border-slate-700 font-mono"
               >
                 {[50, 100, 200].map((ps) => (
                   <option key={ps} value={ps}>{ps}행/쪽</option>
@@ -176,7 +176,7 @@ export const DataPage: React.FC = () => {
 
               <button
                 onClick={handleDownloadCsv}
-                className="h-7 px-3 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold flex items-center gap-1.5"
+                className="h-8 px-3 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>필터 결과 CSV 다운로드</span>
@@ -187,8 +187,8 @@ export const DataPage: React.FC = () => {
           {/* Server-Side Paginated High-Density Table */}
           <div className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg overflow-hidden">
             <div className="overflow-x-auto max-h-[540px] overflow-y-auto">
-              <table className="w-full text-left text-[11px] tabular-nums whitespace-nowrap">
-                <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#141d2e] border-b border-slate-200 dark:border-slate-800 text-[10px] font-mono text-slate-400">
+              <table className="w-full text-left text-sm tabular-nums whitespace-nowrap">
+                <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#141d2e] border-b border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-400">
                   <tr>
                     {ALL_COLUMNS.filter((c) => visibleCols.includes(c.key)).map((c) => (
                       <th
@@ -232,7 +232,7 @@ export const DataPage: React.FC = () => {
                             return (
                               <td key={c.key} className="py-1.5 px-2">
                                 {v ? (
-                                  <span className={`px-1.5 py-0.5 rounded border text-[10px] ${MODEL_CATEGORY_META[v]?.badgeClass}`}>
+                                  <span className={`px-1.5 py-0.5 rounded border text-xs ${MODEL_CATEGORY_META[v]?.badgeClass}`}>
                                     {MODEL_CATEGORY_META[v]?.short}
                                   </span>
                                 ) : (
@@ -293,8 +293,8 @@ export const DataPage: React.FC = () => {
             한국시리즈 타석(PA) 단위 레코드 (413건 · 0구 자동 고의4구 2건 포함)
           </div>
           <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
-            <table className="w-full text-left text-[11px] font-mono tabular-nums whitespace-nowrap">
-              <thead className="sticky top-0 bg-slate-100 dark:bg-[#141d2e] border-b border-slate-200 dark:border-slate-800 text-[10px] text-slate-400">
+            <table className="w-full text-left text-sm font-mono tabular-nums whitespace-nowrap">
+              <thead className="sticky top-0 bg-slate-100 dark:bg-[#141d2e] border-b border-slate-200 dark:border-slate-800 text-xs text-slate-400">
                 <tr>
                   <th className="py-1.5 px-2">차전</th>
                   <th className="py-1.5 px-2">PA ID</th>
@@ -329,8 +329,8 @@ export const DataPage: React.FC = () => {
 
       {subTab === "games" && metaBundle && (
         <div className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg overflow-hidden p-3">
-          <table className="w-full text-left text-xs font-mono tabular-nums">
-            <thead className="border-b border-slate-200 dark:border-slate-800 text-[10px] text-slate-400">
+          <table className="w-full text-left text-sm font-mono tabular-nums">
+            <thead className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-400">
               <tr>
                 <th className="py-2 px-2">차전</th>
                 <th className="py-2 px-2">경기 ID</th>
@@ -365,8 +365,8 @@ export const DataPage: React.FC = () => {
       {subTab === "players" && metaBundle && (
         <div className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg overflow-hidden">
           <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
-            <table className="w-full text-left text-[11px] font-mono tabular-nums whitespace-nowrap">
-              <thead className="sticky top-0 bg-slate-100 dark:bg-[#141d2e] border-b border-slate-200 dark:border-slate-800 text-[10px] text-slate-400">
+            <table className="w-full text-left text-sm font-mono tabular-nums whitespace-nowrap">
+              <thead className="sticky top-0 bg-slate-100 dark:bg-[#141d2e] border-b border-slate-200 dark:border-slate-800 text-xs text-slate-400">
                 <tr>
                   <th className="py-1.5 px-2">ID</th>
                   <th className="py-1.5 px-2">선수명</th>
@@ -401,7 +401,7 @@ export const DataPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <div className="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e2a40] rounded-lg p-4 space-y-3">
             <h3 className="text-xs font-bold uppercase font-mono text-sky-400">결측 현황 (Missingness Audit)</h3>
-            <table className="w-full text-left text-[11px] font-mono">
+            <table className="w-full text-left text-sm font-mono">
               <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-400">
                 <tr>
                   <th className="py-1">컬럼</th>
@@ -421,7 +421,7 @@ export const DataPage: React.FC = () => {
             </table>
 
             <h3 className="text-xs font-bold uppercase font-mono text-sky-400 pt-2">데이터 사전 (data_dictionary.json)</h3>
-            <pre className="text-[10px] font-mono bg-slate-100 dark:bg-[#090d16] p-3 rounded border border-slate-200 dark:border-slate-800 overflow-x-auto max-h-[340px]">
+            <pre className="text-xs font-mono bg-slate-100 dark:bg-[#090d16] p-3 rounded border border-slate-200 dark:border-slate-800 overflow-x-auto max-h-[340px]">
               {JSON.stringify(metaBundle.data_dictionary, null, 2)}
             </pre>
           </div>
@@ -431,7 +431,7 @@ export const DataPage: React.FC = () => {
             {Object.entries(metaBundle.docs || {}).map(([fn, txt]: any) => (
               <div key={fn} className="space-y-1">
                 <div className="text-xs font-mono font-bold text-amber-400">{fn}</div>
-                <pre className="text-[11px] whitespace-pre-wrap font-sans bg-slate-100 dark:bg-[#090d16] p-3 rounded border border-slate-200 dark:border-slate-800 leading-relaxed">
+                <pre className="text-sm whitespace-pre-wrap font-sans bg-slate-100 dark:bg-[#090d16] p-3 rounded border border-slate-200 dark:border-slate-800 leading-relaxed">
                   {txt}
                 </pre>
               </div>
