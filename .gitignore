@@ -1,0 +1,15 @@
+# Large raw API dumps & local caches (preserved locally, excluded from public GitHub repo)
+data/raw/
+data/processed/
+data/regular_season_reference.parquet
+data/ks2026_pitches.parquet
+
+# Python & Node artifacts
+__pycache__/
+*.pyc
+.venv/
+venv/
+web/node_modules/
+web/dist/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,6 @@
+﻿game_id,game_date,series_game,stadium,away_team,home_team,away_team_name,home_team_name,start_time,innings,is_extra_innings,away_score,home_score,pts_flag,relay_pitches,boxscore_pitches,boxscore_away_pitches,boxscore_home_pitches,pitch_count_diff,pa_records,no_pitch_pa_events,collected_at
+77771103SSKT02026,2026-11-03,1,수원,SS,KT,삼성 라이온즈,kt wiz,18:30,9,False,7,8,Y,321,321,164,157,0,80,0,2026-12-29T17:34:50.083708+09:00
+77771104SSKT02026,2026-11-04,2,수원,SS,KT,삼성 라이온즈,kt wiz,18:30,12,True,3,2,Y,363,363,187,176,0,103,1,2026-12-29T17:34:50.083708+09:00
+77771106KTSS02026,2026-11-06,3,대구,KT,SS,kt wiz,삼성 라이온즈,18:30,9,False,1,5,Y,279,279,147,132,0,70,0,2026-12-29T17:34:50.083708+09:00
+77771107KTSS02026,2026-11-07,4,대구,KT,SS,kt wiz,삼성 라이온즈,14:00,9,False,5,10,Y,328,328,169,159,0,84,0,2026-12-29T17:34:50.083708+09:00
+77771108KTSS02026,2026-11-08,5,대구,KT,SS,kt wiz,삼성 라이온즈,14:00,9,False,1,12,Y,301,301,163,138,0,76,1,2026-12-29T17:34:50.083708+09:00

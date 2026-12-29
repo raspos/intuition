@@ -1,0 +1,131 @@
+"""
+INTUITION LAB — Automated End-to-End Quality Verification Suite (scripts/qa_verify.py)
+Verifies all Section 16 QA criteria against the live FastAPI TestClient and Parquet data.
+"""
+
+import io
+import json
+import sys
+from pathlib import Path
+
+import pandas as pd
+from fastapi.testclient import TestClient
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "backend"))
+
+from app import app, get_engine
+
+client = TestClient(app)
+RESULTS: list[dict] = []
+
+
+def check(name: str, condition: bool, detail: str):
+    status = "PASS" if condition else "FAIL"
+    RESULTS.append({"check": name, "status": status, "detail": detail})
+    print(f"[{status}] {name}: {detail}")
+
+
+def main():
+    eng = get_engine()
+
+    # 1. Health & KS 5 games / 1,592 pitches / REG 272 games / 84,439 pitches
+    r = client.get("/api/health").json()
+    check("01_ks_pitches_count", r["ks_pitches"] == 1592, f"ks_pitches={r['ks_pitches']}")
+    check("02_reg_pitches_count", r["reg_pitches"] == 84439, f"reg_pitches={r['reg_pitches']}")
+    check("03_total_pitches_count", r["total_pitches"] == 86031, f"total={r['total_pitches']}")
+
+    # 2. All 5 KS games + 413 PA records + 2 auto-IBBs
+    game_p_sum = 0
+    pa_sum = 0
+    ibb_sum = 0
+    for g in range(1, 6):
+        gd = client.get(f"/api/game/{g}").json()
+        game_p_sum += len(gd["pitches"])
+        pa_sum += len(gd["plate_appearances"])
+        ibb_sum += sum(1 for x in gd["plate_appearances"] if x["is_no_pitch_event"])
+    check("04_all_5_games_pitch_sum", game_p_sum == 1592, f"sum={game_p_sum}")
+    check("05_all_413_pa_records", pa_sum == 413 and ibb_sum == 2, f"pa_sum={pa_sum}, no_pitch_ibb={ibb_sum}")
+
+    # 3. Regular season 272 games & anti-leakage
+    reg_games = eng.df_reg["game_id"].nunique()
+    max_reg_date = str(eng.df_reg["game_date"].max())
+    check("06_reg_272_games_leak_free", reg_games == 272 and max_reg_date < "2026-11-03", f"games={reg_games}, max_date={max_reg_date}")
+
+    # 4. Strike zone coordinate & pitch sequence monotonic integrity
+    ks_df = eng.df_ks
+    seq_ok = all(
+        grp["game_pitch_seq"].is_monotonic_increasing and grp["game_pitch_seq"].iloc[0] == 1
+        for _, grp in ks_df.groupby("game_id")
+    )
+    coords_ok = ks_df["plate_x_ft"].notna().all() and ks_df["plate_z_ft"].notna().all() and ks_df["sz_top_ft"].notna().all()
+    check("07_coords_and_seq_monotonic", seq_ok and coords_ok, f"seq_ok={seq_ok}, coords_ok={coords_ok}")
+
+    # 5. Pitcher & catcher substitution integrity
+    catcher_res = client.get("/api/catcher").json()
+    total_catcher_p = sum(c["ks_n"] for c in catcher_res["all_catchers"])
+    check("08_catcher_100pct_and_subs", total_catcher_p == 1592 and len(eng.catcher_timeline) == 14, f"catcher_pitches={total_catcher_p}, transitions={len(eng.catcher_timeline)}")
+
+    # 6. Cross-view consistency: Overview chart == Pitches table == CSV export under multi-filter
+    q = "dataset=KS2026&pitch_types=직구,투심&counts=0-2,1-2&outs=2"
+    ov_n = client.get(f"/api/overview?{q}").json()["summary"]["filtered_pitches"]
+    tb_n = client.get(f"/api/pitches?{q}&page=1&page_size=50").json()["total"]
+    csv_resp = client.get(f"/api/export/csv?{q}")
+    csv_text = csv_resp.text.lstrip("\ufeff")
+    csv_lines = [ln for ln in csv_text.splitlines() if ln.strip() and not ln.startswith("#")]
+    csv_rows = len(csv_lines) - 1  # minus header
+    has_filter_comment = csv_text.startswith("# INTUITION LAB CSV Export")
+    check(
+        "09_chart_table_csv_consistency",
+        ov_n == tb_n == csv_rows and ov_n > 0 and has_filter_comment,
+        f"overview={ov_n}, table={tb_n}, csv_rows={csv_rows}, header_meta={has_filter_comment}",
+    )
+
+    # 7. Boundary integrity for sequence analysis (NO cross-PA / cross-pitcher leaks!)
+    first_pitches_have_prev = int(eng.df_all.loc[eng.df_all["pa_pitch_seq"] == 1, "same_pa_prev_pitch_type"].notna().sum())
+    seq_res = client.get("/api/sequence?dataset=KS2026").json()
+    check(
+        "10_sequence_zero_cross_pa_leak",
+        first_pitches_have_prev == 0 and seq_res["primary"]["n_seq2"] > 1000,
+        f"first_pitch_prev_leaks={first_pitches_have_prev}, ks_valid_seq2={seq_res['primary']['n_seq2']}",
+    )
+
+    # 8. Pitcher, Batter, Model, Data APIs respond 200 with valid content
+    first_pid = eng.filter_options["pitchers"][0]["pitcher_id"]
+    first_bid = eng.filter_options["batters"][0]["batter_id"]
+    p_resp = client.get(f"/api/pitcher/{first_pid}")
+    b_resp = client.get(f"/api/batter/{first_bid}")
+    m_resp = client.get("/api/model")
+    d_resp = client.get("/api/data/meta")
+    first_rid = ks_df["raw_record_id"].iloc[10]
+    pd_resp = client.get(f"/api/pitch/{first_rid}")
+    all_200 = all(x.status_code == 200 for x in [p_resp, b_resp, m_resp, d_resp, pd_resp])
+    check("11_all_menu_endpoints_200", all_200, f"pitcher={p_resp.status_code}, batter={b_resp.status_code}, model={m_resp.status_code}, data={d_resp.status_code}, detail={pd_resp.status_code}")
+
+    # 9. Model calibration, anti-leakage & 100% KS coverage
+    mj = m_resp.json()
+    val_m = mj["metrics"]["chronological_validation"]
+    auc_monotone = val_m["model_c"]["whiff_auc"] >= val_m["model_b"]["whiff_auc"] >= val_m["model_a"]["whiff_auc"]
+    strike_auc_up = val_m["model_c"]["strike_auc"] >= val_m["model_b"]["strike_auc"] > val_m["model_a"]["strike_auc"]
+    ks_cov = mj["filtered_n"] == 1592
+    check(
+        "12_model_validation_and_coverage",
+        auc_monotone and strike_auc_up and ks_cov and mj["metrics"]["data_splits"]["strict_anti_leakage"],
+        f"whiff_auc A/B/C={val_m['model_a']['whiff_auc']}/{val_m['model_b']['whiff_auc']}/{val_m['model_c']['whiff_auc']}, "
+        f"strike_auc={val_m['model_a']['strike_auc']}/{val_m['model_b']['strike_auc']}/{val_m['model_c']['strike_auc']}, ks_n={mj['filtered_n']}",
+    )
+
+    # 10. Built frontend SPA index served properly
+    spa_resp = client.get("/")
+    check("13_spa_frontend_served", spa_resp.status_code == 200 and "INTUITION LAB" in spa_resp.text, f"status={spa_resp.status_code}")
+
+    passed = sum(1 for r in RESULTS if r["status"] == "PASS")
+    print(f"\n=== QA SUMMARY: {passed}/{len(RESULTS)} PASSED ===")
+    out = ROOT / "data" / "validation" / "lab_qa_report.json"
+    out.write_text(json.dumps({"passed": passed, "total": len(RESULTS), "results": RESULTS}, ensure_ascii=False, indent=2), encoding="utf-8")
+    if passed != len(RESULTS):
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

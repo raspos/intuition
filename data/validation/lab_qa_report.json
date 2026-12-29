@@ -1,0 +1,71 @@
+{
+  "passed": 13,
+  "total": 13,
+  "results": [
+    {
+      "check": "01_ks_pitches_count",
+      "status": "PASS",
+      "detail": "ks_pitches=1592"
+    },
+    {
+      "check": "02_reg_pitches_count",
+      "status": "PASS",
+      "detail": "reg_pitches=84439"
+    },
+    {
+      "check": "03_total_pitches_count",
+      "status": "PASS",
+      "detail": "total=86031"
+    },
+    {
+      "check": "04_all_5_games_pitch_sum",
+      "status": "PASS",
+      "detail": "sum=1592"
+    },
+    {
+      "check": "05_all_413_pa_records",
+      "status": "PASS",
+      "detail": "pa_sum=413, no_pitch_ibb=2"
+    },
+    {
+      "check": "06_reg_272_games_leak_free",
+      "status": "PASS",
+      "detail": "games=272, max_date=2026-10-12"
+    },
+    {
+      "check": "07_coords_and_seq_monotonic",
+      "status": "PASS",
+      "detail": "seq_ok=True, coords_ok=True"
+    },
+    {
+      "check": "08_catcher_100pct_and_subs",
+      "status": "PASS",
+      "detail": "catcher_pitches=1592, transitions=14"
+    },
+    {
+      "check": "09_chart_table_csv_consistency",
+      "status": "PASS",
+      "detail": "overview=33, table=33, csv_rows=33, header_meta=True"
+    },
+    {
+      "check": "10_sequence_zero_cross_pa_leak",
+      "status": "PASS",
+      "detail": "first_pitch_prev_leaks=0, ks_valid_seq2=1179"
+    },
+    {
+      "check": "11_all_menu_endpoints_200",
+      "status": "PASS",
+      "detail": "pitcher=200, batter=200, model=200, data=200, detail=200"
+    },
+    {
+      "check": "12_model_validation_and_coverage",
+      "status": "PASS",
+      "detail": "whiff_auc A/B/C=0.6497/0.6539/0.6563, strike_auc=0.5364/0.6249/0.6265, ks_n=1592"
+    },
+    {
+      "check": "13_spa_frontend_served",
+      "status": "PASS",
+      "detail": "status=200"
+    }
+  ]
+}

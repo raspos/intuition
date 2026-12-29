@@ -1,0 +1,41 @@
+import React from "react";
+import { LabProvider, useLab } from "./context/FilterContext";
+import { Sidebar } from "./components/Sidebar";
+import { OverviewPage } from "./pages/OverviewPage";
+import { GamePage } from "./pages/GamePage";
+import { SequencePage } from "./pages/SequencePage";
+import { PitcherPage } from "./pages/PitcherPage";
+import { BatterPage } from "./pages/BatterPage";
+import { CatcherPage } from "./pages/CatcherPage";
+import { ModelPage } from "./pages/ModelPage";
+import { DataPage } from "./pages/DataPage";
+
+const LabShell: React.FC = () => {
+  const { menu } = useLab();
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row">
+      <Sidebar />
+      <main className="flex-1 lg:pl-56 min-w-0">
+        <div className="max-w-[1640px] mx-auto p-3 md:p-4 lg:p-5">
+          {menu === "overview" && <OverviewPage />}
+          {menu === "game" && <GamePage />}
+          {menu === "sequence" && <SequencePage />}
+          {menu === "pitcher" && <PitcherPage />}
+          {menu === "batter" && <BatterPage />}
+          {menu === "catcher" && <CatcherPage />}
+          {menu === "model" && <ModelPage />}
+          {menu === "data" && <DataPage />}
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export const App: React.FC = () => (
+  <LabProvider>
+    <LabShell />
+  </LabProvider>
+);
+
+export default App;

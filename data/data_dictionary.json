@@ -1,0 +1,59 @@
+{
+  "project": "INTUITION PROJECT — 2026 KBO Korean Series Pitch-by-Pitch Dataset",
+  "generated_at": "2026-12-29T17:41:41.563477+09:00",
+  "coordinate_system": {
+    "source": "Naver Sports PTS (Pitch Tracking System)",
+    "units": "feet (ft) for positions and zone boundaries; ft/s for velocity; ft/s^2 for acceleration; cm for induced movement; km/h for pitch speed",
+    "plate_x_ft": "Horizontal location crossing home plate from catcher perspective (negative = left / 3B side, positive = right / 1B side)",
+    "plate_y_ft": "Depth plane where crossPlateX is measured (typically 0.7083 ft = middle of home plate front edge)",
+    "plate_z_ft": "Vertical height above ground crossing plate_y_ft, computed via z0 + vz0*t + 0.5*az*t^2",
+    "actual_vs_target": "plate_x_ft and plate_z_ft represent ACTUAL pitch crossing locations. Catcher requested target (catcher_target_x_ft, catcher_target_z_ft) is NOT available in public KBO/Naver feeds and is strictly left null."
+  },
+  "null_policy": "Missing or unavailable fields (spin_rate_rpm, exit_velocity_kmh, launch_angle_deg, catcher_target_x_ft, catcher_target_z_ft) are explicitly stored as null and never imputed or fabricated.",
+  "anti_leakage_policy": "regular_season_reference.parquet contains strictly 2026 KBO regular season games played before 2026-11-03 (KS Game 1).",
+  "tables": {
+    "ks2026_pitches": {
+      "files": [
+        "data/ks2026_pitches.csv",
+        "data/ks2026_pitches.parquet"
+      ],
+      "grain": "1 row = 1 actual pitch thrown in 2026 KBO Korean Series Games 1-5",
+      "key_columns": {
+        "game_id": "17-char Naver/KBO game ID (e.g., 77771103SSKT02026)",
+        "series_game": "Korean Series game number (1-5)",
+        "balls_before / strikes_before": "Exact pre-pitch ball/strike count",
+        "balls_after / strikes_after": "Exact post-pitch ball/strike count from Naver currentGameState",
+        "pitch_type / pitch_type_code": "Normalized Korean pitch name and MLB-style code (FF/SI/FC/SL/ST/CU/CH/FS)",
+        "prev_pitch_type": "Previous pitch thrown by the same pitcher in the same game (for pitch sequencing)",
+        "pitcher_game_pitch_count": "Cumulative pitch count of pitcher in current game (including current pitch)",
+        "times_through_order": "Times through batting order (1=BF 1-9, 2=BF 10-18, 3=BF 19-27, ...)",
+        "catcher_id / catcher_name": "Defensive catcher on the field for this exact pitch (tracks mid-game substitutions via type=2 relay events)",
+        "pfx_x_cm / pfx_z_cm": "Horizontal break (cm) and gravity-removed induced vertical break (cm)"
+      }
+    },
+    "ks2026_plate_appearances": {
+      "files": [
+        "data/ks2026_plate_appearances.csv"
+      ],
+      "grain": "1 row = 1 plate appearance record (including 0-pitch automatic intentional walks flagged by is_no_pitch_event=True)"
+    },
+    "ks2026_game_metadata": {
+      "files": [
+        "data/ks2026_game_metadata.csv"
+      ],
+      "grain": "1 row = 1 Korean Series game with official boxscore pitch reconciliation"
+    },
+    "regular_season_reference": {
+      "files": [
+        "data/regular_season_reference.parquet"
+      ],
+      "grain": "1 row = 1 actual pitch thrown in 2026 regular season games involving SS or KT prior to 2026-11-03"
+    },
+    "player_mapping": {
+      "files": [
+        "data/player_mapping.csv"
+      ],
+      "grain": "1 row = 1 unique player (pitcher/batter/catcher) appearing in 2026 KS, linked to E-WAR profiles.csv and 2026 regular season pitch counts"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+﻿series_game,game_id,initial_ref_pitches,boxscore_pitches,relay_pitches,diff_vs_boxscore,diff_vs_initial_ref,exact_match
+1,77771103SSKT02026,321,321,321,0,0,True
+2,77771104SSKT02026,363,363,363,0,0,True
+3,77771106KTSS02026,279,279,279,0,0,True
+4,77771107KTSS02026,328,328,328,0,0,True
+5,77771108KTSS02026,301,301,301,0,0,True

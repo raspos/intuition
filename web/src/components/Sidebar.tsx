@@ -1,0 +1,101 @@
+import React from "react";
+import {
+  Activity,
+  BarChart3,
+  BrainCircuit,
+  Crosshair,
+  Database,
+  GitBranch,
+  Moon,
+  Shield,
+  Sun,
+  User,
+  Users,
+} from "lucide-react";
+import { MenuId, useLab } from "../context/FilterContext";
+
+const NAV_ITEMS: Array<{ id: MenuId; num: string; label: string; sub: string; icon: React.ReactNode }> = [
+  { id: "overview", num: "01", label: "OVERVIEW", sub: "전체 연구 현황", icon: <BarChart3 className="w-4 h-4" /> },
+  { id: "game", num: "02", label: "GAME", sub: "경기별 투구 탐색", icon: <Crosshair className="w-4 h-4" /> },
+  { id: "sequence", num: "03", label: "SEQUENCE", sub: "볼배합 분석", icon: <GitBranch className="w-4 h-4" /> },
+  { id: "pitcher", num: "04", label: "PITCHER", sub: "투수 분석", icon: <Activity className="w-4 h-4" /> },
+  { id: "batter", num: "05", label: "BATTER", sub: "타자 분석", icon: <User className="w-4 h-4" /> },
+  { id: "catcher", num: "06", label: "CATCHER", sub: "포수 분석", icon: <Shield className="w-4 h-4" /> },
+  { id: "model", num: "07", label: "MODEL", sub: "정량 모델 비교", icon: <BrainCircuit className="w-4 h-4" /> },
+  { id: "data", num: "08", label: "DATA", sub: "원천 데이터 탐색", icon: <Database className="w-4 h-4" /> },
+];
+
+export const Sidebar: React.FC = () => {
+  const { menu, setMenu, darkMode, toggleDarkMode } = useLab();
+
+  return (
+    <aside className="w-full lg:w-56 lg:fixed lg:inset-y-0 lg:left-0 z-30 flex flex-col bg-white dark:bg-[#0d1320] border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-[#1e2a40]">
+      {/* Brand Header */}
+      <div className="px-4 py-3.5 border-b border-slate-200 dark:border-[#1e2a40] flex items-center justify-between">
+        <div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-sky-500">
+              databrew
+            </span>
+            <span className="text-[10px] text-slate-400">·</span>
+            <span className="text-[10px] font-mono text-slate-400">KS 2026</span>
+          </div>
+          <div className="text-sm font-black tracking-tight text-slate-900 dark:text-white leading-tight mt-0.5">
+            INTUITION LAB
+          </div>
+        </div>
+        <button
+          onClick={toggleDarkMode}
+          title={darkMode ? "라이트 모드" : "다크 모드"}
+          className="p-1.5 rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+        >
+          {darkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+        </button>
+      </div>
+
+      {/* Navigation Links */}
+      <nav className="flex lg:flex-col overflow-x-auto lg:overflow-y-auto p-2 gap-1 flex-1">
+        {NAV_ITEMS.map((item) => {
+          const active = menu === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => setMenu(item.id)}
+              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-md text-left transition whitespace-nowrap lg:whitespace-normal shrink-0 ${
+                active
+                  ? "bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30 font-semibold"
+                  : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 border border-transparent"
+              }`}
+            >
+              <span className="font-mono text-[10px] opacity-60">{item.num}</span>
+              <span className={active ? "text-sky-500" : "text-slate-400"}>{item.icon}</span>
+              <div className="leading-tight">
+                <div className="text-[11px] font-mono font-bold tracking-wide">{item.label}</div>
+                <div className="text-[10px] opacity-75 hidden lg:block">{item.sub}</div>
+              </div>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Footer Status */}
+      <div className="hidden lg:block px-3.5 py-3 border-t border-slate-200 dark:border-[#1e2a40] text-[10px] text-slate-500 dark:text-slate-400 space-y-1 font-mono">
+        <div className="flex justify-between">
+          <span>KS 2026</span>
+          <span className="text-slate-800 dark:text-slate-200 font-semibold">5G · 1,592P</span>
+        </div>
+        <div className="flex justify-between">
+          <span>REG 2026</span>
+          <span className="text-slate-800 dark:text-slate-200 font-semibold">272G · 84,439P</span>
+        </div>
+        <div className="flex justify-between">
+          <span>PTS/BOX</span>
+          <span className="text-emerald-500 font-semibold">100.0% EXACT</span>
+        </div>
+        <div className="pt-1.5 border-t border-slate-200 dark:border-slate-800 text-[9px] font-sans leading-relaxed opacity-80">
+          intuition.databrew.co.kr · Local Research Workstation
+        </div>
+      </div>
+    </aside>
+  );
+};

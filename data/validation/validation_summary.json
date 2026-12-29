@@ -1,0 +1,71 @@
+{
+  "validated_at": "2026-12-29T17:41:44.450000+09:00",
+  "games_collected": 5,
+  "total_pitches": 1592,
+  "total_pa_records": 413,
+  "duplicates": {
+    "raw_record_id_duplicates": 0,
+    "game_seqno_duplicates": 0
+  },
+  "boxscore_reconciliation": {
+    "games_exact_match": 5,
+    "games_total": 5,
+    "pitcher_appearances_exact_match": 54,
+    "pitcher_appearances_total": 54,
+    "pitcher_match_rate_pct": 100.0,
+    "total_abs_pitch_diff": 0,
+    "pa_boxscore_total": 408,
+    "pa_relay_total": 413
+  },
+  "count_transitions": {
+    "total_pitches_checked": 1592,
+    "exact_rule_matches": 1592,
+    "anomalies_count": 0,
+    "anomaly_rate_pct": 0.0
+  },
+  "field_coverage_pct": {
+    "pitch_type": 100.0,
+    "speed_kmh": 100.0,
+    "plate_x_ft": 100.0,
+    "plate_z_ft": 100.0,
+    "sz_top_ft": 100.0,
+    "sz_bot_ft": 100.0,
+    "release_xyz": 100.0,
+    "movement_pfx_xz": 100.0,
+    "pitcher_id": 100.0,
+    "pitcher_throws": 100.0,
+    "batter_id": 100.0,
+    "batter_bats": 100.0,
+    "catcher_id": 100.0,
+    "catcher_name": 100.0,
+    "spin_rate_rpm": 0.0,
+    "exit_velocity_kmh": 0.0,
+    "launch_angle_deg": 0.0,
+    "catcher_target_x_ft": 0.0
+  },
+  "pts_kinematics_check": {
+    "max_abs_x_error_ft": 7e-05,
+    "mean_abs_x_error_ft": 1e-05,
+    "plate_z_min_ft": -1.357,
+    "plate_z_max_ft": 5.546
+  },
+  "catcher_audit_transitions": 14,
+  "regular_season_reference": {
+    "games_count": 272,
+    "total_pitches": 84439,
+    "date_range": [
+      "2026-03-28",
+      "2026-10-12"
+    ],
+    "strict_leak_free_before_ks": true,
+    "reg_pitch_type_coverage_pct": 100.0,
+    "reg_speed_coverage_pct": 100.0,
+    "reg_location_coverage_pct": 99.97,
+    "ks_players_total": 58,
+    "ks_players_linked_to_reg2026": 58,
+    "ks_players_linkage_rate_pct": 100.0,
+    "ks_pitchers_linked": "25/25",
+    "ks_batters_linked": "33/33",
+    "ewar_profile_matched": 58
+  }
+}
