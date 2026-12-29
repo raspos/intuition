@@ -1,6 +1,6 @@
 {
-  "passed": 61,
-  "total": 61,
+  "passed": 71,
+  "total": 71,
   "results": [
     {
       "check": "01_ks_pitches_count",
@@ -105,7 +105,7 @@
     {
       "check": "21_strict_static_and_dist",
       "status": "PASS",
-      "detail": "JSON files=19, public / dist / HTTP"
+      "detail": "JSON files=27, public / dist / HTTP"
     },
     {
       "check": "22_game_all_pitches_and_candidates",
@@ -306,6 +306,56 @@
       "check": "60_v7_regular_policy",
       "status": "PASS",
       "detail": "n=138780, pairs=138336, 44 policies × caps, IPW/DR/ESS"
+    },
+    {
+      "check": "62_triad_static",
+      "status": "PASS",
+      "detail": "8 strict JSON files, matching public and dist, games={1: 321, 2: 363, 3: 279, 4: 328, 5: 301}"
+    },
+    {
+      "check": "63_triad_regular_selection",
+      "status": "PASS",
+      "detail": "reference=b4, winner=x2, probes=123"
+    },
+    {
+      "check": "64_triad_pattern_probabilities",
+      "status": "PASS",
+      "detail": "732288 candidate rows × 3 distributions"
+    },
+    {
+      "check": "65_triad_folds_archive",
+      "status": "PASS",
+      "detail": "v6 inputs, v7 candidate order and eligibility"
+    },
+    {
+      "check": "66_triad_ks_cross",
+      "status": "PASS",
+      "detail": "KS actual choices, decisions and four-way splits, n=1592"
+    },
+    {
+      "check": "67_triad_candidates",
+      "status": "PASS",
+      "detail": "ranks, usage, ESS, intervals, n=9793"
+    },
+    {
+      "check": "68_triad_partition",
+      "status": "PASS",
+      "detail": "league, KS roster, KS. Three classes, four intersections, PA weights"
+    },
+    {
+      "check": "69_triad_denominators",
+      "status": "PASS",
+      "detail": "swings, pitches, terminal plate appearances, observed and expected RV"
+    },
+    {
+      "check": "70_triad_scoring",
+      "status": "PASS",
+      "detail": "log loss, Brier, top-1/2, ECE, sensitivity and adjusted contrasts"
+    },
+    {
+      "check": "71_triad_player_links",
+      "status": "PASS",
+      "detail": "pitcher, catcher and batter keys, all KS links and season splits"
     }
   ]
 }

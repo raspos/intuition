@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from app import app, get_engine
 from qa_v7 import verify_v7
+from qa_triad import verify_triad
 
 client = TestClient(app)
 RESULTS: list[dict] = []
@@ -834,7 +835,8 @@ def main():
     with threadpool_limits(limits=2):
         for suite, args in [(verify_static, (eng, game_rows, pd_resp.json(), pj)),
                             (verify_walk_forward, (eng,)), (verify_v5, (eng,)), (verify_v6, (eng,)),
-                            (verify_v7, (eng, check, strict_json, client))]:
+                            (verify_v7, (eng, check, strict_json, client)),
+                            (verify_triad, (eng, check, strict_json, client))]:
             try:
                 suite(*args)
             except Exception as exc:

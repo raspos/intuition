@@ -128,6 +128,7 @@ let backendMode: "unknown" | "live" | "static" = "unknown";
 
 async function detectBackend(): Promise<"live" | "static"> {
   if (backendMode !== "unknown") return backendMode;
+  if (location.hostname.endsWith(".github.io")) return "static";
   try {
     const res = await fetch("/api/health", { cache: "no-store" });
     const ct = res.headers.get("content-type") || "";

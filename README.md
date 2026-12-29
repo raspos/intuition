@@ -1,9 +1,26 @@
 # INTUITION LAB 7.0 — 2026 KBO 한국시리즈 볼배합 연구 플랫폼 (`databrew`)
 
-> **데이터 야구(DATA)와 직관 야구(INTUITION)는 2026 한국시리즈에서 어떤 차이를 보였는가?**
+**무엇을 던져야 하는가. 무엇을 던질 것인가. 실제로 무엇을 던졌는가.**
 
-- **라이브 연구 플랫폼**: https://raspos.github.io/intuition/
-- **버전**: `intuition-lab-v7.0.0` (기준 평가 모델: `v3.0.0-720G-8LVL-ADAPT`)
+[SUMMARY](https://raspos.github.io/intuition/) · [GAME LAB](https://raspos.github.io/intuition/?tab=game) · [PLAYER LAB](https://raspos.github.io/intuition/?tab=player) · [METHOD](https://raspos.github.io/intuition/?tab=method)
+
+## 세 집단으로 본 투구 선택
+
+2026년 정규시즌 720경기 221,538구를 시간순으로 사용했다. 6~10월 평가 139,735구 중 사전 후보 외 954구와 구종 미기록 1구는 분류하지 않았다. KS는 학습과 선정에서 제외한 연구 평가셋이다.
+
+| 표본 | OPTIMIZATION · 추천 일치 | PATTERN · 예측만 일치 | INTUITION · 둘 다 불일치 |
+| --- | ---: | ---: | ---: |
+| 정규 455경기 138,780구 | 50,930 (36.70%) | 32,795 (23.63%) | 55,055 (39.67%) |
+| KS 투수의 정규 21,550구 | 7,313 (33.94%) | 5,286 (24.53%) | 8,951 (41.54%) |
+| KS 5경기 1,592구 | 539 (33.86%) | 454 (28.52%) | 599 (37.63%) |
+
+모델 추천은 v6 M5의 실행 가능성·불확실성 조정 순위, 패턴 예측은 X2의 구종 선택 확률 1위를 쓴다. 둘 다 맞힌 KS 302구는 추천 일치에 한 번만 포함했다. INTUITION은 연구상 분류이며 선수의 심리나 실제 의도를 확인할 수 없다. KS의 조건 보정 후 성과 차이는 다섯 경기만으로 방향을 정하기 어렵다.
+
+[연구 결과와 한계](docs/triad/RESULTS.md) · [선택 확률 검증](docs/triad/PATTERN_METHOD.md) · [KS 투구별 분류](docs/triad/KS_CLASSIFICATION.csv) · [재현 및 인수인계](docs/HANDOVER.md#handover-triad)
+
+## 이전 연구와 원자료 범위
+
+아래의 이전 버전은 당시 정의와 결과를 보존한다. METHOD에서 날짜별 게시판과 원래 분석 화면을 열 수 있다.
 
 ## 데이터 규모 (엄격한 시간순 누출 차단)
 - **2026 KBO 정규시즌 전체**: **720경기 · 221,538구** (10개 구단, `2026-03-28 ~ 2026-10-12`, 구종 미기록 1구, PTS 99.961%)

@@ -86,9 +86,10 @@ interface LabContextValue {
 const CASEBOOK_STORAGE_KEY = "intuition_lab_casebook_v2";
 const LabContext = createContext<LabContextValue | null>(null);
 
-export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const LabProvider: React.FC<{ children: React.ReactNode; archiveMenu?:MenuId }> = ({ children,archiveMenu }) => {
   const [menu, setMenuState] = useState<MenuId>(() => {
     const qs = new URLSearchParams(window.location.search);
+    if(archiveMenu) return archiveMenu;
     const m = qs.get("tab") as MenuId | null;
     const valid: MenuId[] = [
       "decision", "strategy", "summary", "overview", "game", "sequence", "pitcher", "batter", "catcher",
@@ -155,7 +156,7 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [savedCases]);
 
   useEffect(() => {
-    const extra: Record<string, string | undefined> = { tab: menu };
+    const extra: Record<string, string | undefined> = archiveMenu ? {tab:"method",archive:menu} : {tab:menu};
     if (menu === "perspective" && perspectivePitchId) extra.pitch = perspectivePitchId;
     const qs = filtersToQueryParams(filters, extra);
     const nextUrl = `${window.location.pathname}?${qs.toString()}`;

@@ -1,6 +1,6 @@
 # INTUITION LAB 인수인계서
 
-> **2026-12-29 v5.0 인수인계** · 아래 본문과 부록 A~D는 v4 시점의 보존 기록이다. 최신 상태는 [부록 E](#handover-v5)와 [연구 요약](RESEARCH_SUMMARY.md)을 우선한다.
+> **2026-12-30 연구 구조 개편** · 현재 운영 기준은 [부록 H](#handover-triad), [연구 결과](triad/RESULTS.md), [패턴 검증](triad/PATTERN_METHOD.md)이다. 본문과 부록 A~G는 이전 버전의 기록이다.
 
 - 작성 시각: 2026-12-29 21:47 KST
 - 로컬 루트: `C:\Users\kimwo\OneDrive\바탕 화면\_Projects\intuition`
@@ -540,3 +540,37 @@ python scripts/qa_verify.py
 - API는 `/api/research/v7` 및 `/api/research/v7/game/{game}`이다. v7_summary.json과 v7_game_1.json~v7_game_5.json만 새로 추가한다. 정적 JSON은 _sanitize와 allow_nan=False를 유지한다. GitHub에는 집계표와 KS 연구 결과만 올린다.
 - 기존 배포 방식대로 main 푸시 후 web/dist의 내용을 .nojekyll과 함께 임시 저장소에서 gh-pages에 올린다. 직전 원격 SHA를 지정한 force-with-lease를 사용한다. Pages 빌드의 커밋과 built 상태를 확인한 뒤 라이브에서 검증한다.
 - 지지 범위 부족과 후속 가치를 보완하기 전에는 3구·전체 타석 전략으로 확장하지 않는다. 숨은 사인, 부상, 목표 코스, 타자 의도는 검증되지 않았다. 블라인드 실험은 부록 C의 계획만 보존한다.
+
+<a id="handover-triad"></a>
+## 부록 H. 2026-12-30 · INTUITION LAB 7.0 연구 구조와 화면 개편
+
+### 운영 기준과 복원 지점
+
+- 네 개 상위 메뉴는 SUMMARY, GAME LAB, PLAYER LAB, METHOD다. SUMMARY에서 한국시리즈 결과를 먼저 보여 준다. 이전 분석 화면과 날짜별 게시판은 METHOD의 ‘이전 연구 기록과 분석 도구’에 보존한다. 개인 게시글은 해당 브라우저에 저장한다.
+- 개편 직전 소스는 `v7.0-research`(26b1ce8), 정적 사이트는 `v7.0-research-pages`(59b9b66)다. 기존 v7 산출물 35개를 프로젝트 형제 폴더 `intuition-backups/v7.0_20261229_235848`에 복제했고 SHA256.csv 대조에서 불일치 0개를 확인했다. 앞선 백업도 보존한다.
+- `data/raw`, e-war, v1~v7 기존 모델과 분석 결과는 변경하지 않는다. 재실행 전에는 대상 산출물을 날짜별로 백업하고 해시를 대조한다. 정규 투구 원본과 모델 파일, 백업은 커밋하지 않는다.
+
+### 세 집단의 정의와 근거
+
+- OPTIMIZATION은 v6 M5의 조정 추천 1위와 일치한 공이다. 실제 구종의 예상 RV와 실행 가능성, 불확실성 등을 반영한 조정 점수를 구분한다. 주자·아웃·카운트 기준 원래 RV가 작을수록 투수에게 유리하다. 정규 평가에서 M5 RMSE는 0.270751로 M4의 0.270740보다 작지 않았다. 관측 지지 비중이 M4 62.41%, M5 81.12%, M6 71.27%였고, 실행 가능성과 불확실성을 함께 제시할 수 있어 M5를 기준으로 유지했다. M6~M8은 실험용이다.
+- PATTERN은 추천과 다른 선택 중 실제 구종이 X2 선택 확률 1위와 일치한 공이다. 정규 평가에서 B4보다 LogLoss와 Brier가 낮았다. 1위 확률 보정 오차는 더 컸다. 구종별·투수별 점수와 월별 검증은 [검증 문서](triad/PATTERN_METHOD.md)와 CSV를 참고한다.
+- INTUITION은 두 1위 모두와 다른 공이다. 실제 의도, 사인 또는 판단 오류를 식별하지 않는다. 동률은 사전에 정한 후보 행 순서로 푼다. 중복 일치는 OPTIMIZATION에만 넣고 [네 가지 교차 집계](triad/CROSS.csv)를 보존한다. 기존 v3 이분류, Model C 삼분류는 별도 연구다.
+- 정규시즌 6~10월 455경기 139,735구 중 138,780구를 평가했다. 사전 후보 밖 954구, 구종 미기록 1구를 제외했다. 세 집단은 차례로 50,930 / 32,795 / 55,055구다. KS 투수의 정규 평가 21,550구는 7,313 / 5,286 / 8,951구다.
+- KS 1,592구는 539 / 454 / 599구다. 둘 다 일치 302구, 추천만 일치 237구다. 무투구 고의4구 2건을 뺀 411타석에 종료구 분류를 적용했다. 조건 보정 후 KS 성과 차이의 경기 군집 95% 구간은 모두 0을 포함한다. KS는 이미 여러 번 본 학습 미포함 연구 평가셋이다. 향후 모델·기준 선택에도 사용하지 않는다.
+
+### 재현과 QA
+
+기존 v6 평가 산출물과 v7 `strategy_01`을 입력으로 사용한다. 첫 두 단계의 출력은 `data/processed/triad/pattern`이다. 독립 재검증에는 두 명령 모두 같은 새 폴더를 `--out`으로 지정한다. 공개 집계 스크립트와 QA는 기본 경로를 읽는다. 정규 선정 결과 `selection.json`을 먼저 고정한다.
+
+```powershell
+python scripts/triad_pattern.py regular
+python scripts/triad_pattern.py ks
+python scripts/triad_publish.py
+npm.cmd --prefix web run build
+python scripts/qa_verify.py
+```
+
+- `triad_players.py`는 집계 단계에서 호출한다. `web/public/static-data/triad_*.json` 8개는 요약·선수·방법·경기별 5개로 나뉜다. 기존 번들과 별도로 생성한다. `docs/triad`의 CSV 16개와 연구 문서 2개는 빌드 시 `dist/research`로 복사한다. JSON은 결측값을 null로 구분하고 비유한 값은 허용하지 않는다.
+- `qa_verify.py`의 62~71번은 독립 표본·후보 대조, 누출 음성대조, 확률 합, 순위, 교차 분류, 종료구·헛스윙 분모, 집계와 선수 링크를 확인한다. 개편 검증 71/71 통과. PC와 모바일 390px, 16/18px, 5경기와 25명 투수, 세 관점, 사례·선수별 투구 이동, 이전 게시판을 브라우저에서 점검했다.
+- 배포는 main 푸시 후 임시 저장소에 `web/dist`의 내용과 `.nojekyll`만 넣어 gh-pages 직전 커밋을 명시한 force-with-lease를 사용한다. Pages 빌드 커밋·built 상태와 실제 사이트를 확인한다.
+- 후속 연구는 희소 구종 페널티 분리 검증, 고영표 체인지업처럼 추천이 집중되는 사례, 확률 보정, 다음 시즌 재검증이다. 구단의 실제 전력분석 수준과 의사결정 과정은 인터뷰에서 확인할 과제다.
