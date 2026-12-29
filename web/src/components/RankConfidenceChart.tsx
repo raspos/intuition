@@ -91,7 +91,7 @@ export const RankConfidenceChart: React.FC<{
                   : "bg-slate-50 dark:bg-[#1c273b] border-slate-200 dark:border-slate-700/70"
               }`}
             >
-              <div className="flex items-center justify-between gap-2 text-sm mb-1.5">
+              <div className="flex items-center justify-between gap-2 text-sm mb-1">
                 <div className="flex items-center gap-2 min-w-0">
                   <span
                     className={`w-6 h-6 rounded-md font-mono text-xs font-bold flex items-center justify-center shrink-0 ${
@@ -101,7 +101,7 @@ export const RankConfidenceChart: React.FC<{
                     {rankNum}
                   </span>
                   <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: color }} />
-                  <span className="font-bold text-slate-900 dark:text-white truncate">{c.candidate_pitch_type}</span>
+                  <span className="font-bold text-slate-900 dark:text-white whitespace-nowrap">{c.candidate_pitch_type}</span>
                   {c.is_actual && (
                     <span className="px-1.5 py-0.5 rounded bg-sky-500 text-white text-xs font-bold shrink-0">실제</span>
                   )}
@@ -109,17 +109,15 @@ export const RankConfidenceChart: React.FC<{
                     <span className="px-1.5 py-0.5 rounded bg-emerald-600/80 text-white text-xs font-bold shrink-0">추천</span>
                   )}
                 </div>
-                <div className="flex items-center gap-3 font-mono text-xs shrink-0">
-                  <span className="text-slate-400">
-                    n={c.reg_pitcher_pt_n ?? 0} · n_eff={c.n_eff != null ? Math.round(c.n_eff) : "—"}
-                  </span>
-                  {c.selection_prob_pct != null && (
-                    <span className="text-amber-300 font-bold">선택 {c.selection_prob_pct}%</span>
-                  )}
-                  <span className={`font-bold ${val >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
-                    {val >= 0 ? "+" : ""}{val.toFixed(2)}
-                  </span>
-                </div>
+                <span className={`font-mono text-sm font-bold shrink-0 ${val >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+                  {val >= 0 ? "+" : ""}{val.toFixed(2)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 font-mono text-xs text-slate-400 mb-1.5">
+                <span>n={c.reg_pitcher_pt_n ?? 0} · n_eff={c.n_eff != null ? Math.round(c.n_eff) : "—"}</span>
+                {c.selection_prob_pct != null && (
+                  <span className="text-amber-300 font-semibold">선택 {c.selection_prob_pct}%</span>
+                )}
               </div>
 
               {/* Horizontal 95% CI Error Bar */}
