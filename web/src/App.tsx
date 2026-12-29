@@ -66,6 +66,15 @@ function usePreference(k:string,on:string,off:string,cls:string){
   useEffect(()=>{document.documentElement.classList.toggle(cls,active);try{localStorage.setItem(k,active?on:off)}catch{}},[active]);
   return [active,()=>flip(b=>!b)] as const;
 }
+function reloadHome(){
+  const home = new URL("./", window.location.href);
+  if (window.location.href !== home.href) {
+    window.location.assign(home.href);
+    return;
+  }
+  window.scrollTo(0, 0);
+  window.location.reload();
+}
 function Mark(){
  return <svg aria-hidden viewBox="0 0 40 40" width="33" height="33">
     <circle cx="20" cy="20" r="19.6" fill="var(--blue)"/>
@@ -98,7 +107,7 @@ export default function App(){
  const err=failed||section.failed;
  return <div className="triad">
    <header className="tri-top"><div className="tri-width">
-     <button className="tri-brand" onClick={()=>nav({tab:"summary"})} aria-label="INTUITION LAB 홈"><Mark/><span>INTUITION <em>LAB</em></span></button>
+     <button className="tri-brand" onClick={reloadHome} aria-label="INTUITION LAB 홈"><Mark/><span>INTUITION <em>LAB</em></span></button>
      <nav aria-label="주요 메뉴">{(Object.keys(tabs) as Tab[]).map(k=><a key={k} href={query({...r,tab:k,archive:""})} aria-current={r.tab===k?"page":undefined}
          onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();nav({tab:k})}}>{tabs[k]}</a>)}</nav>
      <div className="tri-tools"><button onClick={font} aria-pressed={large} title={large?"기본 크기 16px":"큰 글자 18px"}>{large?"가−":"가+"}</button>
