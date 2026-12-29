@@ -1,5 +1,7 @@
 # INTUITION LAB 인수인계서
 
+> **2026-12-29 v5.0 인수인계** · 아래 본문과 부록 A~D는 v4 시점의 보존 기록이다. 최신 상태는 [부록 E](#handover-v5)와 [연구 요약](RESEARCH_SUMMARY.md)을 우선한다.
+
 - 작성 시각: 2026-12-29 21:47 KST
 - 로컬 루트: `C:\Users\kimwo\OneDrive\바탕 화면\_Projects\intuition`
 - GitHub: `raspos/intuition` (`main` = 소스·문서, `gh-pages` = 정적 빌드)
@@ -486,3 +488,14 @@ __pycache__/  *.pyc  .venv/  venv/  web/node_modules/  web/dist/  .DS_Store  Thu
 - 새로운 분석·모델 실행 없음, 소스·데이터 수정 없음(본 문서 신규 작성만)
 - 커밋·푸시·배포 없음
 - 백업 생성 없음(P0는 다음 세션 과제)
+
+---
+
+<a id="handover-v5"></a>
+## 부록 E. 2026-12-29 v5.0 배포 이후
+
+- P0 완료. 저장소와 나란히 둔 `intuition-backups/v4.0_20261229_215441`에 원본 16파일과 SHA256.csv를 보존했다. 두 복구 태그는 원격에 있다. WIP 커밋은 `c9c9f8d`다.
+- P1·P2 완료. `scripts/walk_forward.py --fit --compare --audit`로 재현한다. 1 SE가 원형이다. 월별 수치·실제 성과·민감도·추천 현실성·볼배합은 [연구 요약](RESEARCH_SUMMARY.md)과 [방법](WALK_FORWARD_METHOD.md)을 참조한다. 기존 KS 1,592구와 후보 사후 추가 2구를 뺀 1,590구를 구분한다. 재추출 완료 후 이 세션에서 만든 임시 ridge.npz 6개는 정리했다. 새로 재추출하려면 --fit부터 실행한다.
+- P3·P4 완료. v5 미실행 표기는 과거 상태다. 실제 구종 미기록 1구를 제외하고 시간순 검증 44,070구, 최종 221,537구를 사용했다. KS 1,592구와 후보 8,836개를 점수화했다. 기존 마스터 197열과 후보 44열은 백업과 같고 각각 20열과 15열을 더했다. 정보 대결은 03B DUEL, 새 API는 /api/research/v5 및 /api/research/wf다.
+- P5 완료. 소스 `bb1de56`, Pages `1435172`, GitHub Pages built, QA 40/40. 운영 브라우저에서 SUMMARY와 EXPERIMENT, A~G, 페덱→PERSPECTIVE와 투심→GAME, 세로축 4종, DUEL 2×2 및 H1~H4, 가+ 16↔18px를 확인했다. 배포는 기존 원격 커밋을 지정한 force-with-lease로 수행했다.
+- P6 완료. v4 원문을 [별도 보존](RESEARCH_SUMMARY_V4.md)하고 [미팅 보고서](RESEARCH_SUMMARY.md)를 갱신했다. 블라인드 현장 실험은 계획만 유지한다.

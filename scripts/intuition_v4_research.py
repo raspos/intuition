@@ -1204,7 +1204,7 @@ def write_deliverables(v4: dict, df_catcher_csv: pd.DataFrame, metrics: dict):
     df_catcher_csv.to_csv(PROC_DIR / "CATCHER_FINGERPRINT.csv", index=False, encoding="utf-8-sig")
     df_catcher_csv.to_csv(DOCS_DIR / "CATCHER_FINGERPRINT.csv", index=False, encoding="utf-8-sig")
 
-    # 3. docs/RESEARCH_SUMMARY.md (10-section meeting briefing)
+    # 3. docs/RESEARCH_SUMMARY_V4.md (10-section meeting briefing)
     gd, gi = dvi["groups"]["DATA"], dvi["groups"]["INTUITION"]
     ols_ctx = dvi["adjusted_ols"]["context_pitcher_fe"]["outcomes"]
     ols_full = dvi["adjusted_ols"]["full_pitcher_batter_fe"]["outcomes"]
@@ -1343,7 +1343,7 @@ def write_deliverables(v4: dict, df_catcher_csv: pd.DataFrame, metrics: dict):
 - **데이터 한계**: 포수 요구 미트 좌표(`target_x/z`), 회전수(RPM), 타구속도·발사각 부재; 관측 데이터의 선택 편향(인과 단정 불가).
 - **후속 취재 과제**: 대표 사례 12선(`docs/CASEBOOK.md`)을 중심으로 투수·포수에게 "정량 모델 1순위 대신 2순위/대안 구종을 선택한 당일 근거(구위·타자 스윙 반응·벤치 사인)"를 직접 교차 인터뷰할 예정입니다.
 """
-    (DOCS_DIR / "RESEARCH_SUMMARY.md").write_text(rs_md, encoding="utf-8")
+    (DOCS_DIR / "RESEARCH_SUMMARY_V4.md").write_text(rs_md, encoding="utf-8")
 
     # 4. docs/CASEBOOK.md (12 Representative Cases)
     c12 = v4["representative_12_cases"]
@@ -1431,7 +1431,9 @@ python backend/app.py
 # http://127.0.0.1:8070
 ```
 """
-    (ROOT / "README.md").write_text(readme_md, encoding="utf-8")
+    # Preserve the maintained v5 briefing and entry point during historical replays.
+    if not (ROOT / "README.md").exists():
+        (ROOT / "README.md").write_text(readme_md.replace("RESEARCH_SUMMARY.md", "RESEARCH_SUMMARY_V4.md"), encoding="utf-8")
 
 
 # ==============================================================================

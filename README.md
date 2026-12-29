@@ -1,16 +1,22 @@
-# INTUITION LAB 4.0 — 2026 KBO 한국시리즈 볼배합 연구 플랫폼 (`databrew`)
+# INTUITION LAB 5.0 — 2026 KBO 한국시리즈 볼배합 연구 플랫폼 (`databrew`)
 
 > **데이터 야구(DATA)와 직관 야구(INTUITION)는 2026 한국시리즈에서 어떤 차이를 보였는가?**
 
 - **라이브 연구 플랫폼**: https://raspos.github.io/intuition/
-- **버전**: `intuition-lab-v4.0.0` (기준 평가 모델: `v3.0.0-720G-8LVL-ADAPT`)
+- **버전**: `intuition-lab-v5.0.0` (기준 평가 모델: `v3.0.0-720G-8LVL-ADAPT`)
 
 ## 데이터 규모 (엄격한 시간순 누출 차단)
-- **2026 KBO 정규시즌 전체**: **720경기 · 221,538구** (10개 구단, `2026-03-28 ~ 2026-10-12`, 구종/구속/포수 100.0%, PTS 99.961%)
+- **2026 KBO 정규시즌 전체**: **720경기 · 221,538구** (10개 구단, `2026-03-28 ~ 2026-10-12`, 구종 미기록 1구, PTS 99.961%)
 - **2026 KBO 한국시리즈 (삼성 vs KT)**: **5경기 · 1,592구 · 413 PA** (`2026-11-03 ~ 2026-11-08`, DATA 390구 / INTUITION 1,202구)
 
+## v5.0 연구 결과
+
+- [정규시즌과 KS 비교](https://raspos.github.io/intuition/?tab=experiment) · [타자 정보 대결](https://raspos.github.io/intuition/?tab=duel)
+- Model C의 1 SE 불일치율은 6~10월 정규 리그 59.71%(131,406구), KS 투수 25명의 정규시즌 63.24%(20,596구), KS 60.55%(1,592구)다. 1순위 여부만 나눈 DATA/INTUITION과 구분한다.
+- [시간순 평가 설계](docs/WALK_FORWARD_METHOD.md) · [투수별 표](docs/WALK_FORWARD_PITCHERS.csv) · [정보 대결 가설 검정](docs/INFORMATION_DUEL_REPORT.md) · [QA 결과](data/validation/lab_qa_report.json)
+
 ## 핵심 연구 산출물
-- [`docs/RESEARCH_SUMMARY.md`](docs/RESEARCH_SUMMARY.md) — 미팅용 10단계 연구 요약 보고서
+- [`docs/RESEARCH_SUMMARY.md`](docs/RESEARCH_SUMMARY.md) — 정규시즌·한국시리즈 미팅용 Q1~Q7 보고서
 - [`docs/CASEBOOK.md`](docs/CASEBOOK.md) — 4유형 × 3건 한국시리즈 대표 사례 12선 및 인터뷰 질문
 - [`docs/MODEL_VALIDATION_REPORT.md`](docs/MODEL_VALIDATION_REPORT.md) — 272G vs 720G, P1~P4 포수 모델, 부트스트랩 안정성 검증
 - [`docs/METRICS_AND_MODELS.md`](docs/METRICS_AND_MODELS.md) — 연구 방법론 및 주요 지표 정의서
@@ -23,3 +29,20 @@
 python backend/app.py
 # http://127.0.0.1:8070
 ```
+
+
+## v5.0 재현
+
+정규시즌 원천 자료와 가공 Parquet는 공개 저장소에서 제외한다. 로컬의 기존 v4 결과를 보존하고 실행 전 data/processed 전체를 저장소 밖으로 백업한 뒤 해시를 대조한다. 아래 절차는 기존 v4 결과가 있는 환경을 기준으로 한다.
+
+```powershell
+python scripts/walk_forward.py --fit --compare --audit
+python scripts/intuition_v5_batter_duel.py
+python scripts/export_static_bundle.py
+Push-Location web
+npm run build
+Pop-Location
+python scripts/qa_verify.py
+```
+
+[기존 v4 이분류 보고서](docs/RESEARCH_SUMMARY_V4.md)와 복구 태그 `v4.0-stable`, `v4.0-pages`를 유지한다. v3·v4를 다시 실행하면 산출물이 교체되므로 이후 v5 단계도 다시 실행해야 한다.
