@@ -23,12 +23,13 @@ async function loadStore(): Promise<StaticStore> {
   if (!storePromise) {
     storePromise = (async () => {
       const base = import.meta.env.BASE_URL || "./";
+      const v = "2.0.0";
       const [ksPitches, ksCandidates, meta, reg, v2] = await Promise.all([
-        fetch(`${base}static-data/ks_pitches.json`).then((r) => r.json()),
-        fetch(`${base}static-data/ks_candidates.json`).then((r) => r.json()),
-        fetch(`${base}static-data/ks_meta_bundle.json`).then((r) => r.json()),
-        fetch(`${base}static-data/reg_precomputed.json`).then((r) => r.json()),
-        fetch(`${base}static-data/v2_bundle.json`).then((r) => r.json()),
+        fetch(`${base}static-data/ks_pitches.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
+        fetch(`${base}static-data/ks_candidates.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
+        fetch(`${base}static-data/ks_meta_bundle.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
+        fetch(`${base}static-data/reg_precomputed.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
+        fetch(`${base}static-data/v2_bundle.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
       ]);
       return { ksPitches, ksCandidates, meta, reg, v2 };
     })();
