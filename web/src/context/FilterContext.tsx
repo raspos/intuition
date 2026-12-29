@@ -19,6 +19,7 @@ export type MenuId =
   | "data"
   | "perspective"
   | "experiment"
+  | "duel"
   | "casebook";
 
 export interface SavedCaseEntry {
@@ -89,7 +90,7 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const m = qs.get("tab") as MenuId | null;
     const valid: MenuId[] = [
       "summary", "overview", "game", "sequence", "pitcher", "batter", "catcher",
-      "model", "data", "perspective", "experiment", "casebook",
+      "model", "data", "perspective", "experiment", "casebook", "duel",
     ];
     return m && valid.includes(m) ? m : "summary";
   });

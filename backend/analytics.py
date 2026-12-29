@@ -1,7 +1,7 @@
 """
 INTUITION LAB — Core Data Engine & Analytics Aggregator (backend/analytics.py)
 In-memory Parquet/Pandas engine powering millisecond-speed multi-dimensional filtering,
-cross-menu synchronized aggregations, and reproducible CSV exports across 86,031 pitches.
+cross-menu synchronized aggregations, and reproducible CSV exports.
 """
 
 from __future__ import annotations
@@ -76,6 +76,14 @@ def _rate_metric(num: int, den: int, digits: int = 1) -> dict[str, Any]:
         "num": int(num),
         "den": int(den),
     }
+
+
+def _research_bundle(filename: str) -> dict[str, Any]:
+    """Read an optional aggregate only on request, keeping older datasets usable."""
+    path = PROC_DIR / filename
+    if not path.is_file():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"), parse_constant=lambda _: None)
 
 
 def _pa_stats_from_pitches(df: pd.DataFrame) -> dict[str, Any]:
@@ -1347,6 +1355,7 @@ class IntuitionDataEngine:
             "m272_rec_type", "m272_actual_exp_rv", "m272_se_diff", "m272_actual_rank", "m272_rv_gap",
             "v4_p1_prob", "v4_p2_prob", "v4_p3_prob", "v4_p4_prob", "v4_catcher_shift_pp",
         ]
+        cols.extend(c for c in df.columns if c.startswith("v5_"))
         avail = [c for c in cols if c in df.columns]
         # Replace NaN/inf with None cleanly via pandas json roundtrip or dict clean
         sub = df[avail]
@@ -1461,6 +1470,7 @@ class IntuitionDataEngine:
                 "v4_p1_prob_pct": c.get("v4_p1_prob_pct"),
                 "v4_p3_prob_pct": c.get("v4_p3_prob_pct"),
                 "v4_catcher_shift_pp": c.get("v4_catcher_shift_pp"),
+                **{key: value for key, value in c.items() if key.startswith("v5_")},
             })
 
         # --- 2) CATCHER PERSPECTIVE (Inter-pitch sequencing & transitions) ---
@@ -1656,3 +1666,9 @@ class IntuitionDataEngine:
             **self.v4_research,
             "model_metrics": self.model_metrics,
         }
+
+    def get_v5_research(self) -> dict[str, Any]:
+        return _research_bundle("v5_duel_bundle.json")
+
+    def get_wf_research(self) -> dict[str, Any]:
+        return _research_bundle("walk_forward_bundle.json")

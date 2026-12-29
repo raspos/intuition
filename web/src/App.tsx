@@ -12,10 +12,12 @@ import { DataPage } from "./pages/DataPage";
 import { PerspectivePage } from "./pages/PerspectivePage";
 import { ExperimentPage } from "./pages/ExperimentPage";
 import { CasebookPage } from "./pages/CasebookPage";
+import { DuelPage } from "./pages/DuelPage";
 import { ResearchSummaryPage } from "./pages/ResearchSummaryPage";
 
 const LabShell: React.FC = () => {
   const { menu } = useLab();
+  React.useEffect(() => { window.scrollTo(0, 0); }, [menu]);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#101725] text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row">
@@ -24,6 +26,7 @@ const LabShell: React.FC = () => {
         <div className="max-w-[1640px] mx-auto p-4 md:p-5 lg:p-6">
           {menu === "summary" && <ResearchSummaryPage />}
           {menu === "overview" && <OverviewPage />}
+          {menu === "duel" && <DuelPage />}
           {menu === "game" && <GamePage />}
           {menu === "sequence" && <SequencePage />}
           {menu === "pitcher" && <PitcherPage />}

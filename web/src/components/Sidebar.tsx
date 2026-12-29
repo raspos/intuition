@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  Swords,
   Activity,
   BarChart3,
   Bookmark,
@@ -27,6 +28,7 @@ const NAV_GROUPS: Array<{
       { id: "summary", num: "01", label: "SUMMARY", sub: "미팅용 연구 요약", icon: <FileText className="w-4 h-4" /> },
       { id: "perspective", num: "02", label: "PERSPECTIVE", sub: "투수·포수·타자 3관점", icon: <Eye className="w-4 h-4" /> },
       { id: "experiment", num: "03", label: "EXPERIMENT", sub: "DATA vs INTUITION", icon: <FlaskConical className="w-4 h-4" /> },
+      { id: "duel", num: "03B", label: "DUEL", sub: "타자 관점 · 정보 대결", icon: <Swords className="w-4 h-4" /> },
       { id: "casebook", num: "04", label: "CASEBOOK", sub: "대표 사례 12선·보관함", icon: <Bookmark className="w-4 h-4" /> },
     ],
   },
@@ -64,7 +66,7 @@ export const Sidebar: React.FC = () => {
         <div>
           <div className="flex items-center gap-1.5">
             <span className="text-xs font-mono font-bold tracking-wider uppercase text-sky-500">databrew</span>
-            <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">v4.0</span>
+            <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">v5.0</span>
           </div>
           <div className="text-base font-black tracking-tight text-slate-900 dark:text-white leading-tight mt-0.5">
             INTUITION LAB
@@ -140,7 +142,7 @@ export const Sidebar: React.FC = () => {
         </div>
         <div className="flex justify-between">
           <span>MODEL</span>
-          <span className="text-emerald-400 font-semibold">v4.0 · 720G</span>
+          <span className="text-emerald-400 font-semibold">v5.0 · 720G</span>
         </div>
       </div>
     </aside>

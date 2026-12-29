@@ -14,7 +14,8 @@ import { useLab } from "../context/FilterContext";
 import { StrikeZoneSVG } from "../components/StrikeZoneSVG";
 import { FilmstripView } from "../components/FilmstripView";
 import { TrajectoryOverlaySVG } from "../components/TrajectoryOverlaySVG";
-import { PredictabilityQuadChart, SelectionProbTimeline } from "../components/PredictabilityQuadChart";
+import { SelectionProbTimeline } from "../components/PredictabilityQuadChart";
+import { BatterScatter, BatterCandidates, type BatterAxis, type TopShares } from "./PerspectiveBatter";
 import { RankConfidenceChart, TwoAxisPanel } from "../components/RankConfidenceChart";
 import { ChartCard } from "../components/ChartCard";
 import { CollapsibleNote } from "../components/CollapsibleNote";
@@ -46,6 +47,16 @@ export const PerspectivePage: React.FC = () => {
   const [zoneMode, setZoneMode] = useState<"combined" | "filmstrip">("filmstrip");
   const [loading, setLoading] = useState(true);
   const [justSaved, setJustSaved] = useState(false);
+  const [axis, setAxis] = useState<BatterAxis>("pitcher");
+  const [shares, setShares] = useState<TopShares | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    apiGet<{ ks_top_shares: TopShares }>("/api/research/wf")
+      .then((res) => { if (active) setShares(res.ks_top_shares ?? {}); })
+      .catch(() => { if (active) setShares({}); });
+    return () => { active = false; };
+  }, []);
 
   // Load game pitch list for quick PA selector
   useEffect(() => {
@@ -94,6 +105,14 @@ export const PerspectivePage: React.FC = () => {
   const pv = data?.pitcher_view;
   const cv = data?.catcher_view;
   const bv = data?.batter_view;
+  const batterPlot = bv && (
+    <BatterScatter candidates={bv.candidates} modelKey={mk} surpriseIndex={bv.surprise_index}
+      axis={axis} onAxis={setAxis} />
+  );
+  const batterTable = bv && p && (
+    <BatterCandidates candidates={bv.candidates} batter={p.batter_name}
+      top={shares ? shares[p.raw_record_id] : null} />
+  );
   const isSaved = p ? savedCases.some((c) => c.raw_record_id === p.raw_record_id) : false;
 
   const handleSaveCase = () => {
@@ -414,19 +433,15 @@ export const PerspectivePage: React.FC = () => {
                 {/* COL 3: BATTER PERSPECTIVE (720G Selection Prob + Zone Predictability + Flight-Time Diff) */}
                 <ChartCard
                   title="타자의 관점"
-                  subtitle="720G 관측 패턴 기반 선택 확률(합=100%) · 존 진입 확률 · 직구 대비 홈 도달시간차(ms) · 타자 실제 생각 단정 금지"
+                  subtitle="B_INFO는 투구 전 정보에 근거한 구종 확률 추정치입니다. 타자의 실제 판단은 확인할 수 없습니다. 점선은 후보별 값의 평균입니다."
                   filename={`persp_batter_${p.game_pitch_seq}`}
                 >
                   <div className="space-y-3">
-                    <PredictabilityQuadChart
-                      candidates={bv.candidates}
-                      modelKey={mk}
-                      surpriseIndex={bv.surprise_index}
-                    />
+                    {batterPlot}
                     {bv.candidates?.some((c: any) => c.zone_prob != null || c.flight_time_diff_ms != null) && (
                       <div className="border-t border-slate-200 dark:border-slate-700/70 pt-2.5 space-y-1.5">
                         <div className="text-xs font-mono text-amber-300 font-bold">
-                          존 예측 가능성 & 홈 도달시간차 (직구 대비)
+                          기존 선택확률 상위 구종 · 존 진입률과 직구 대비 도달시간차
                         </div>
                         <div className="grid grid-cols-2 gap-1.5 font-mono text-xs">
                           {[...bv.candidates]
@@ -449,6 +464,7 @@ export const PerspectivePage: React.FC = () => {
                 </ChartCard>
               </div>
 
+              {batterTable}
               {/* FULL PA TIMELINE + FILMSTRIP / COMBINED ZONE TOGGLE */}
               <ChartCard
                 title={`타석 전체 볼배합 타임라인 (${data.pa_pitches.length}구 · 타석 결과: ${p.pa_result_text})`}
@@ -661,22 +677,19 @@ export const PerspectivePage: React.FC = () => {
                 </ChartCard>
 
                 <ChartCard
-                  title="예측 가능성 vs 투수 기대가치 (4사분면 & Surprise Index)"
-                  subtitle="선택 확률은 과거 패턴 기반 모델 추정치(합=100%)이며 타자의 실제 생각이 아닙니다"
+                  title="구종 예측과 기대 성과"
+                  subtitle="B_INFO는 투구 전 정보에 근거한 구종 확률 추정치입니다. 점선은 후보별 값의 평균입니다. 기존 선택확률과 Surprise Index도 비교할 수 있습니다."
                   filename="batter_predictability_quad"
                   className="lg:col-span-5"
                 >
-                  <PredictabilityQuadChart
-                    candidates={bv.candidates}
-                    modelKey={mk}
-                    surpriseIndex={bv.surprise_index}
-                  />
+                  {batterPlot}
                 </ChartCard>
               </div>
 
+              {batterTable}
               <ChartCard
-                title="타석 내 투구 진행에 따른 다음 구종 선택 확률 변화 (100% 누적)"
-                subtitle="매 투구의 관측 결과(볼카운트·직전 구종/결과)가 반영된 다음 시점의 예측 확률 추이"
+                title="기존 선택확률 · 타석 내 구종별 변화 (100% 누적)"
+                subtitle="기존 구종 선택 모형이 예측한 다음 공의 확률입니다. v5 B_INFO는 위 표에서 따로 확인할 수 있습니다."
                 filename="batter_sel_prob_timeline"
               >
                 <SelectionProbTimeline timeline={bv.selection_prob_timeline} />

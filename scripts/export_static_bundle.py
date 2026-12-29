@@ -1,9 +1,8 @@
 """
 INTUITION LAB — Static Bundle Exporter for GitHub Pages (scripts/export_static_bundle.py)
 Generates compact, pre-aggregated static JSON bundles under web/public/static-data/
-so the entire 8-menu research workstation works seamlessly on GitHub Pages
-without requiring a live backend server, while preserving full 84,439-pitch regular-season
-reference statistics for every KS pitcher, batter, catcher, and sequence comparison.
+for the research workstation on GitHub Pages. Regular-season data is published
+only as aggregate references. Pitch-level exports are limited to KS.
 """
 
 import json
@@ -56,7 +55,7 @@ def main():
     meta_bundle["model_metrics"] = eng.model_metrics
     write_json("ks_meta_bundle.json", meta_bundle)
 
-    # 4. Precomputed 2026 Regular Season (272G, 84,439 pitches) comparison baselines
+    # 4. Precomputed 2026 regular-season comparison baselines
     #    - Overall regular-season pitch mix & sequence comparison
     #    - Every KS pitcher's (25) regular-season profile + per-count mix
     #    - Every KS batter's (33) regular-season profile
@@ -192,6 +191,10 @@ def main():
         "v4_research": eng.v4_research,
     }
     write_json("v2_bundle.json", v2_bundle)
+
+    # Standalone files for on-demand loading. Empty objects clear stale optional results.
+    write_json("v5_duel_bundle.json", eng.get_v5_research())
+    write_json("walk_forward_bundle.json", eng.get_wf_research())
     print("=== Static bundle export complete! ===")
 
 

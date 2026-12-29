@@ -1,3 +1,4 @@
+import { WalkForwardPanel } from "../components/WalkForwardPanel";
 import React, { useEffect, useState } from "react";
 import {
   Bar,
@@ -24,7 +25,7 @@ import { fmtNum, fmtRate, MODEL_CATEGORY_META } from "../constants/pitches";
 export const ExperimentPage: React.FC = () => {
   const { filters, updateFilters, jumpToPerspective } = useLab();
   const [data, setData] = useState<any>(null);
-  const [subTab, setSubTab] = useState<"v3_study" | "outcomes" | "pitchmap" | "pa_study">("v3_study");
+  const [subTab, setSubTab] = useState<"wf" | "v3_study" | "outcomes" | "pitchmap" | "pa_study">("wf");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -91,7 +92,7 @@ export const ExperimentPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Model A / B / C selector */}
-          <div className="flex items-center bg-slate-100 dark:bg-[#0f1623] p-0.5 rounded border border-slate-200 dark:border-slate-800 text-xs font-mono">
+          <div hidden={subTab==="wf"} className={(subTab==="wf"?"hidden ":"flex ")+"items-center bg-slate-100 dark:bg-[#0f1623] p-0.5 rounded border border-slate-200 dark:border-slate-800 text-xs font-mono"}>
             {(["a", "b", "c"] as const).map((k) => (
               <button
                 key={k}
@@ -106,6 +107,7 @@ export const ExperimentPage: React.FC = () => {
           {/* Focused Sub-tabs to prevent overload */}
           <div className="flex flex-wrap items-center bg-slate-100 dark:bg-[#161f30] p-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-mono">
             {[
+              ["wf", "정규시즌 비교"],
               ["v3_study", "720G 순위·ΔRV·확률별"],
               ["outcomes", "일치·불일치 (보정)"],
               ["pitchmap", `투구 지도 (${mapPoints.length}구)`],
@@ -129,7 +131,7 @@ export const ExperimentPage: React.FC = () => {
         </p>
       </CollapsibleNote>
 
-      <FilterBar filteredCount={data.filtered_n} totalLabel="KS 평가 투구" />
+      {subTab === "wf" ? <WalkForwardPanel /> : <FilterBar filteredCount={data.filtered_n} totalLabel="KS 평가 투구" />}
 
       {/* ============================================================== */}
       {/* TAB 0: SECTION 6 — 720G v3.0 RANK / ΔRV / PROB / 3-PERSPECTIVE */}

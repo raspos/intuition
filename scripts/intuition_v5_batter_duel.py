@@ -6,7 +6,7 @@ Builds on the 720-game full 2026 KBO regular season (221,538 pitches) and evalua
 
 Outputs:
   1. B_INFO: Batter Scouting Information Selection Probability Model (with H2H + PA sequence + today t-1)
-     - Chronological Val (2026-09-01 ~ 2026-10-12, n=44,071) calibration & P1-P4 comparison
+     - Chronological Val (2026-09-01 ~ 2026-10-12, n=44,070 known pitch types) calibration & P1-P4 comparison
      - KS 1,592 pitch & 8,836 candidate repertoire probabilities (summing to 100%)
   2. BAT_INTRINSIC & BAT_MATCHUP: Independent Batter Expected Performance Models
      - Strictly NOT a sign-flip of pitcher RV
@@ -539,11 +539,12 @@ def train_and_evaluate_binfo(df_reg: pd.DataFrame, df_ks: pd.DataFrame) -> tuple
         reg_alpha=1.0,
         reg_lambda=3.0,
         random_state=42,
-        n_jobs=-1,
+        n_jobs=4,
         verbose=-1,
     )
     clf.fit(X_tr, y_tr)
     raw_va_probs = clf.predict_proba(X_va)
+    raw_ll = float(log_loss(y_va, raw_va_probs, labels=list(range(K))))
     temp = fit_temperature(np.log(np.clip(raw_va_probs, 1e-9, 1.0)), y_va)
     cal_va_probs = apply_temperature(raw_va_probs, temp)
 
@@ -579,7 +580,7 @@ def train_and_evaluate_binfo(df_reg: pd.DataFrame, df_ks: pd.DataFrame) -> tuple
         reg_alpha=1.0,
         reg_lambda=3.0,
         random_state=42,
-        n_jobs=-1,
+        n_jobs=4,
         verbose=-1,
     )
     clf_full.fit(X_full, y_full)
@@ -605,6 +606,8 @@ def train_and_evaluate_binfo(df_reg: pd.DataFrame, df_ks: pd.DataFrame) -> tuple
         "model_name": "B_INFO (타자 전력분석 정보 모형)",
         "features_summary": "상대 투수 · 포수 · 배터리 · 타자 좌우 · 볼카운트 · 직전 구종/결과 · 타석 볼배합 · 과거 상대전적(H2H) · 당일 투구 직전(t-1) 구종 비중",
         "temperature": round(temp, 4),
+        "val_raw_logloss": round(raw_ll, 5),
+        "calibration_note": "9월 이후 44,070구로 온도 보정과 보정 후 성능 요약을 함께 수행했다. 구종 누락 1구 제외. P1~P4와 분모 및 구종 수가 다르다. KS 전체 구종 평가와 후보 내 재정규화한 대결 분석은 구분한다.",
         "val_n": int(len(va_df)),
         "val_720g_logloss": round(val_ll, 4),
         "val_720g_brier": round(val_brier, 4),
@@ -811,8 +814,8 @@ def fit_batter_intrinsic_tables(train_df: pd.DataFrame) -> dict:
         sw_sum=("sw", "sum"),
     )
     h2h_out = {}
-    for (pid, bid, pt), r in h2h_g.iterrows():
-        h2h_out[f"{pid}|{bid}|{pt}"] = (float(r["n"]), float(r["rv_sum"]), float(r["wh_sum"]), float(r["sw_sum"]))
+    for (pid, bid, pt), n, rv, wh, sw in h2h_g.itertuples(name=None):
+        h2h_out[f"{pid}|{bid}|{pt}"] = (float(n), float(rv), float(wh), float(sw))
 
     return {
         "tables": tables,
@@ -926,7 +929,7 @@ def extract_batter_features(
     out["same_hand"] = df_rows["platoon_same_hand"].fillna(False).astype(np.float32).to_numpy()
     out["pt_idx"] = df_rows[pt_col].map(PT_CODE_TO_IDX).fillna(0).to_numpy(dtype=np.float32)
     out["tto"] = df_rows["times_through_order"].fillna(1).to_numpy(dtype=np.float32)
-    out["is_repeat"] = df_rows["is_same_pitch_repeat"].fillna(False).astype(np.float32).to_numpy()
+    out["is_repeat"] = df_rows[pt_col].eq(df_rows["same_pa_prev_pitch_code"]).fillna(False).astype(np.float32).to_numpy()
     return out
 
 
@@ -984,7 +987,7 @@ def train_and_evaluate_batter_models(
     # Model 2: BAT_MATCHUP Swing & Whiff|Swing (LightGBM)
     m_sw = lgb.LGBMClassifier(
         n_estimators=180, learning_rate=0.04, num_leaves=23, min_child_samples=80,
-        subsample=0.8, colsample_bytree=0.8, reg_lambda=5.0, random_state=42, n_jobs=-1, verbose=-1
+        subsample=0.8, colsample_bytree=0.8, reg_lambda=5.0, random_state=42, n_jobs=4, verbose=-1
     )
     m_sw.fit(X_tr[feat_cols], y_tr_sw)
     va_pred_sw_matchup = m_sw.predict_proba(X_va[feat_cols])[:, 1]
@@ -992,7 +995,7 @@ def train_and_evaluate_batter_models(
 
     m_wh = lgb.LGBMClassifier(
         n_estimators=180, learning_rate=0.04, num_leaves=23, min_child_samples=60,
-        subsample=0.8, colsample_bytree=0.8, reg_lambda=5.0, random_state=42, n_jobs=-1, verbose=-1
+        subsample=0.8, colsample_bytree=0.8, reg_lambda=5.0, random_state=42, n_jobs=4, verbose=-1
     )
     m_wh.fit(X_tr.loc[sw_tr_mask, feat_cols], y_tr_wh)
     va_pred_wh_matchup = m_wh.predict_proba(X_va.loc[sw_va_mask, feat_cols])[:, 1]
@@ -1049,11 +1052,11 @@ def train_and_evaluate_batter_models(
     m_rv_full = Ridge(alpha=5000.0).fit(X_full_z, y_full_rv)
     m_sw_full = lgb.LGBMClassifier(
         n_estimators=180, learning_rate=0.04, num_leaves=23, min_child_samples=80,
-        subsample=0.8, colsample_bytree=0.8, reg_lambda=5.0, random_state=42, n_jobs=-1, verbose=-1
+        subsample=0.8, colsample_bytree=0.8, reg_lambda=5.0, random_state=42, n_jobs=4, verbose=-1
     ).fit(X_full[feat_cols], y_full_sw)
     m_wh_full = lgb.LGBMClassifier(
         n_estimators=180, learning_rate=0.04, num_leaves=23, min_child_samples=60,
-        subsample=0.8, colsample_bytree=0.8, reg_lambda=5.0, random_state=42, n_jobs=-1, verbose=-1
+        subsample=0.8, colsample_bytree=0.8, reg_lambda=5.0, random_state=42, n_jobs=4, verbose=-1
     ).fit(X_full.loc[sw_full_mask, feat_cols], y_full_wh)
 
     bt_full = fit_batter_intrinsic_tables(df_reg)
@@ -1065,7 +1068,7 @@ def train_and_evaluate_batter_models(
     ctx_cols = [
         "raw_record_id", "pitcher_id", "batter_id", "pitcher_throws", "batter_bats",
         "balls_before", "strikes_before", "outs_before", "on_1b", "on_2b", "on_3b",
-        "platoon_same_hand", "times_through_order", "is_same_pitch_repeat",
+        "platoon_same_hand", "times_through_order", "same_pa_prev_pitch_code",
     ]
     c_merged = cands_ks.merge(df_ks[ctx_cols], on="raw_record_id", how="left")
 
@@ -1110,7 +1113,7 @@ def train_and_evaluate_batter_models(
         "corr_intrinsic_vs_matchup": round(float(np.corrcoef(intr_rv_arr, match_rv_arr)[0, 1]), 4),
         "mad_intrinsic_vs_pitcher_rv": round(float(np.mean(np.abs(intr_rv_arr - c_rv_pitcher_sign))), 5),
         "mad_matchup_vs_pitcher_rv": round(float(np.mean(np.abs(match_rv_arr - c_rv_pitcher_sign))), 5),
-        "note": "타자 고유 대응력(BAT_INTRINSIC)과 투수 기대 RV는 상관계수가 낮아 별도 독립 역량을 포착하며, 투수 반영 타자 기대가치(BAT_MATCHUP)도 투수 기대 RV 부호 반전과 동일하지 않습니다.",
+        "note": "두 타자 모형은 정규시즌 관측값으로 별도 학습했다. 모든 RV는 양수가 타자 유리다. 예측값의 상관만으로 독립성이 입증되지는 않는다.",
     }
     print(f"      Non-identity audit: corr(INTRINSIC, pitcher_rv)={val_metrics['non_identity_audit']['corr_intrinsic_vs_pitcher_rv']}, corr(MATCHUP, pitcher_rv)={val_metrics['non_identity_audit']['corr_matchup_vs_pitcher_rv']}")
 
@@ -1487,7 +1490,7 @@ def run_information_duel_analysis(ks: pd.DataFrame, va_reg: pd.DataFrame, va_bin
         val_wh_chi_p = round(float(stats.chi2_contingency(ct_v)[1]), 4)
 
     h4_verdict = (
-        "정규시즌 대규모 표본에서는 타자별 예상 밖 구종 헛스윙률 차이가 통계적으로 뚜렷하나, 한국시리즈(개인당 15~50구) 단위에서는 표본 분산이 커 RV 차이를 단정하기 어려움"
+        "정규시즌 대규모 표본에서는 타자별 예상 밖 구종 헛스윙률 차이가 통계적으로 뚜렷하나, 한국시리즈에서는 개인 표본이 적어 차이를 단정하기 어려움"
         if (val_wh_chi_p is not None and val_wh_chi_p < 0.05) else "통계적 이질성 미확정"
     )
 
@@ -1557,7 +1560,8 @@ def write_deliverables(bundle: dict, duel: dict, pred_res: dict, binfo_m: dict, 
     print("[5/5] Writing v5_duel_bundle.json, CSVs, and INFORMATION_DUEL_REPORT.md...")
 
     # 1. JSON bundle
-    (PROC / "v5_duel_bundle.json").write_text(json.dumps(bundle, ensure_ascii=False, indent=2), encoding="utf-8")
+    from walk_forward import save_json
+    save_json(PROC / "v5_duel_bundle.json", bundle)
 
     # 2. CSV 1: BATTER_DUEL_RESULTS.csv (Rank groups + 2x2 Matrix)
     rows_csv = []
@@ -1628,7 +1632,7 @@ def write_deliverables(bundle: dict, duel: dict, pred_res: dict, binfo_m: dict, 
         "# INTUITION LAB 5.0 — 타자 관점 및 정보 대결 실증 연구 보고서",
         "",
         f"- **생성 시각**: {now_str}",
-        "- **버전**: `intuition-lab-v5.0.0` (학습 데이터: 2026 KBO 정규시즌 전체 720경기 `221,538구`, 평가: 한국시리즈 5경기 `1,592구`)",
+        "- **버전**: `intuition-lab-v5.0.0` (학습 데이터: 2026 KBO 정규시즌 전체 720경기 `221,538구` 중 구종 미기록 1구를 제외한 221,537구, 평가: 한국시리즈 5경기 `1,592구`)",
         "- **핵심 원칙**: 실제 헛스윙만으로 타자가 특정 구종을 노렸는지, 전력분석 데이터를 맹신했는지, 직관적으로 대응했는지 확정하지 않습니다.",
         "",
         "---",
@@ -1638,6 +1642,7 @@ def write_deliverables(bundle: dict, duel: dict, pred_res: dict, binfo_m: dict, 
         "- **입력 정보**: 상대 투수 · 포수 · 배터리 · 타자 좌우 · 볼카운트 · 직전 구종/결과 · 타석 볼배합 · 과거 상대전적(H2H) · 당일 투구 직전(`t-1`) 투수 구종 비중",
         f"- **시간순 검증 (Val 720G, `n={binfo_m['val_n']:,}`)**: LogLoss **`{binfo_m['val_720g_logloss']}`** · Brier **`{binfo_m['val_720g_brier']}`** · Top-1 **`{binfo_m['val_720g_top1_pct']}%`** · ECE **`{binfo_m['val_720g_ece']}`** (온도 보정 `T={binfo_m['temperature']}`)",
         f"- **한국시리즈 (`n={binfo_m['ks_n']:,}`)**: LogLoss **`{binfo_m['ks_logloss']}`** · Brier **`{binfo_m['ks_brier']}`** · Top-1 **`{binfo_m['ks_top1_pct']}%`** · ECE **`{binfo_m['ks_ece']}`**",
+        f"- 보정 전 시간순 로그손실 {binfo_m['val_raw_logloss']}. {binfo_m['calibration_note']}",
         f"- **해석 유의**: {binfo_m['caveat']}",
         "",
         "---",
@@ -1649,7 +1654,7 @@ def write_deliverables(bundle: dict, duel: dict, pred_res: dict, binfo_m: dict, 
         f"| **타자 고유 대응 능력 (`BAT_INTRINSIC`, 투수 미반영)** | {bat_m['bat_intrinsic']['rv_rmse']} | {bat_m['bat_intrinsic']['rv_mae']} | {bat_m['bat_intrinsic']['swing_auc']} | {bat_m['bat_intrinsic']['whiff_auc']} | {bat_m['bat_intrinsic']['whiff_ece']} |",
         f"| **투수 반영 타자 기대성과 (`BAT_MATCHUP`, 구속·무브먼트·H2H 반영)** | {bat_m['bat_matchup']['rv_rmse']} | {bat_m['bat_matchup']['rv_mae']} | {bat_m['bat_matchup']['swing_auc']} | {bat_m['bat_matchup']['whiff_auc']} | {bat_m['bat_matchup']['whiff_ece']} |",
         "",
-        f"- **투수 RV 부호 반전과의 비동일성 감사**: `corr(BAT_INTRINSIC, 투수기대RV) = {nia['corr_intrinsic_vs_pitcher_rv']}` (MAD `{nia['mad_intrinsic_vs_pitcher_rv']}`), `corr(BAT_MATCHUP, 투수기대RV) = {nia['corr_matchup_vs_pitcher_rv']}` (MAD `{nia['mad_matchup_vs_pitcher_rv']}`). 타자 자체 대응 능력과 투수 기대 RV는 명백히 별개의 정보입니다.",
+        f"- **투수 RV 부호 반전과의 비동일성 감사**: `corr(BAT_INTRINSIC, 투수기대RV) = {nia['corr_intrinsic_vs_pitcher_rv']}` (MAD `{nia['mad_intrinsic_vs_pitcher_rv']}`), `corr(BAT_MATCHUP, 투수기대RV) = {nia['corr_matchup_vs_pitcher_rv']}` (MAD `{nia['mad_matchup_vs_pitcher_rv']}`). 모두 양수가 타자에게 유리한 척도다. 예측값의 차이만으로 독립적인 능력을 입증할 수 없다.",
         "",
         "---",
         "",
@@ -1742,24 +1747,35 @@ def main():
         "pitch_rv", "model_c_rv_residual", "v3_is_top1_match", "v3_actual_rank", "v3_rv_gap_from_best",
     ]
     df_all = pd.read_parquet(PROC / "enriched_pitches.parquet", columns=need_cols)
-    df_all["pt_idx"] = df_all["pitch_type_code"].map(PT_CODE_TO_IDX).fillna(0).astype(np.int32)
+    # One unidentified regular-season pitch cannot be a labeled example.
+    assert len(df_all) == 223130 and df_all.pitch_type_code.isna().sum() == 1
+    df_all = df_all.loc[df_all.pitch_type_code.notna()].copy()
+    df_all["pt_idx"] = df_all["pitch_type_code"].map(PT_CODE_TO_IDX).astype(np.int32)
     df_all["count_bucket"] = compute_count_bucket(df_all["balls_before"], df_all["strikes_before"])
     df_all["prev_pt_str"] = df_all["same_pa_prev_pitch_code"].fillna("FIRST").astype(str)
 
     df_reg = df_all[df_all["dataset"] == "REG2026"].copy().reset_index(drop=True)
     df_ks = df_all[df_all["dataset"] == "KS2026"].copy().reset_index(drop=True)
-    assert len(df_reg) == 221538 and len(df_ks) == 1592, f"Unexpected counts: reg={len(df_reg)}, ks={len(df_ks)}"
+    assert len(df_reg) == 221537 and len(df_ks) == 1592, f"Unexpected counts: reg={len(df_reg)}, ks={len(df_ks)}"
 
     cands_ks = pd.read_parquet(PROC / "model_candidates_ks.parquet")
 
+    del df_all
+    gc.collect()
     # 1. B_INFO
     va_binfo_probs, ks_binfo_probs, binfo_metrics = train_and_evaluate_binfo(df_reg, df_ks)
 
+    np.savez(PROC / "v5_binfo.npz",val=va_binfo_probs,ks=ks_binfo_probs,metrics=json.dumps(binfo_metrics))
     # 2. BAT_INTRINSIC & BAT_MATCHUP
     ks_enriched, cands_enriched, bat_metrics = train_and_evaluate_batter_models(
         df_reg, df_ks, cands_ks, va_binfo_probs, ks_binfo_probs
     )
 
+    # Preserve scored estimates locally to allow report-only reruns without model refits.
+    np.save(PROC / "v5_validation_prob.npy", va_binfo_probs)
+    ks_enriched.to_parquet(PROC / "v5_scored_ks.parquet", index=False)
+    cands_enriched.to_parquet(PROC / "v5_scored_candidates.parquet", index=False)
+    (PROC / "v5_scored_metrics.json").write_text(json.dumps([binfo_metrics,bat_metrics],ensure_ascii=False),encoding="utf8")
     # 3. Prediction accuracy & pitch-type deconfounding
     pred_analysis = run_batter_prediction_analysis(ks_enriched)
 
@@ -1767,17 +1783,25 @@ def main():
     va_reg = df_reg[df_reg["game_date"].astype(str) > "2026-08-31"].copy().reset_index(drop=True)
     duel_analysis = run_information_duel_analysis(ks_enriched, va_reg, va_binfo_probs)
 
+    assert len(cands_enriched)==8836 and len(ks_enriched)==1592
+    assert np.allclose(cands_enriched.groupby("raw_record_id").v5_binfo_prob.sum(),1)
+    assert ks_enriched.filter(regex="^v5_").notna().all().all()
     # 5. Merge new v5 columns back into full enriched_pitches.parquet & model_candidates_ks.parquet & model_metrics.json
     print("      Updating enriched_pitches.parquet, model_candidates_ks.parquet & model_metrics.json...")
     v5_ks_cols = [c for c in ks_enriched.columns if c.startswith("v5_")]
     full_df = pd.read_parquet(PROC / "enriched_pitches.parquet")
     full_df = full_df.drop(columns=[c for c in v5_ks_cols if c in full_df.columns], errors="ignore")
     full_df = full_df.merge(ks_enriched[["raw_record_id"] + v5_ks_cols], on="raw_record_id", how="left")
-    full_df.to_parquet(PROC / "enriched_pitches.parquet", index=False)
+    assert len(full_df) == 223130 and full_df.raw_record_id.is_unique
+    tmp = PROC / "enriched_pitches.v5.tmp"
+    full_df.to_parquet(tmp, index=False)
+    tmp.replace(PROC / "enriched_pitches.parquet")
     del full_df
     gc.collect()
 
-    cands_enriched.to_parquet(PROC / "model_candidates_ks.parquet", index=False)
+    tmp = PROC / "model_candidates_ks.v5.tmp"
+    cands_enriched.to_parquet(tmp, index=False)
+    tmp.replace(PROC / "model_candidates_ks.parquet")
 
     # Update model_metrics.json
     mm_path = PROC / "model_metrics.json"
@@ -1785,7 +1809,8 @@ def main():
     mm["version"] = "intuition-lab-v5.0.0"
     mm["v5_batter_info_model"] = binfo_metrics
     mm["v5_batter_performance_models"] = bat_metrics
-    mm_path.write_text(json.dumps(mm, ensure_ascii=False, indent=2), encoding="utf-8")
+    from walk_forward import save_json
+    save_json(mm_path,mm)
 
     # Build v5_duel_bundle.json
     # Also attach P1-P4 summary from v4_research_bundle.json for direct comparison with B_INFO!

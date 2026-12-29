@@ -1,6 +1,6 @@
 {
-  "passed": 20,
-  "total": 20,
+  "passed": 40,
+  "total": 40,
   "results": [
     {
       "check": "01_ks_pitches_count",
@@ -101,6 +101,106 @@
       "check": "20_v4_p1_p4_fingerprint_bootstrap_12cases",
       "status": "PASS",
       "detail": "p_models=4, cases=12 (4x3), boot_agree=99.12%, catchers=4"
+    },
+    {
+      "check": "21_strict_static_and_dist",
+      "status": "PASS",
+      "detail": "JSON files=7, public / dist / HTTP"
+    },
+    {
+      "check": "22_game_all_pitches_and_candidates",
+      "status": "PASS",
+      "detail": "GAME pitches=1592, candidates=8836"
+    },
+    {
+      "check": "23_v5_game_perspective_fields",
+      "status": "PASS",
+      "detail": "candidates=6, 77771103SSKT02026:21:261103_183751"
+    },
+    {
+      "check": "24_research_wf_api_parity",
+      "status": "PASS",
+      "detail": "walk_forward_bundle.json, fields=17"
+    },
+    {
+      "check": "25_wf_chronology_and_rv",
+      "status": "PASS",
+      "detail": "folds=6, mismatches=[]"
+    },
+    {
+      "check": "26_wf_repertoires_and_ranks",
+      "status": "PASS",
+      "detail": "folds=6, mismatches=[]"
+    },
+    {
+      "check": "27_wf_bootstrap_shares",
+      "status": "PASS",
+      "detail": "folds=6, mismatches=[]"
+    },
+    {
+      "check": "28_wf_model_c_one_se",
+      "status": "PASS",
+      "detail": "KS=1592, strict KS=1590, 1 SE"
+    },
+    {
+      "check": "29_wf_ks_links",
+      "status": "PASS",
+      "detail": "examples=1592"
+    },
+    {
+      "check": "30_wf_support_and_partitions_league",
+      "status": "PASS",
+      "detail": "n=131406, excluded=8329"
+    },
+    {
+      "check": "31_wf_support_and_partitions_ks_pitchers",
+      "status": "PASS",
+      "detail": "n=20596, excluded=1040"
+    },
+    {
+      "check": "32_wf_support_and_partitions_ks",
+      "status": "PASS",
+      "detail": "n=1592, excluded=0"
+    },
+    {
+      "check": "33_research_v5_api_parity",
+      "status": "PASS",
+      "detail": "v5_duel_bundle.json, fields=8"
+    },
+    {
+      "check": "34_v5_validation_split",
+      "status": "PASS",
+      "detail": "train=177467, val=44070, KS=1592"
+    },
+    {
+      "check": "35_v5_full_probabilities",
+      "status": "PASS",
+      "detail": "classes=9, val + KS"
+    },
+    {
+      "check": "36_v5_ks_candidate_probabilities",
+      "status": "PASS",
+      "detail": "n=8836, max_abs_error=2.22e-16"
+    },
+    {
+      "check": "37_v5_ks_scores",
+      "status": "PASS",
+      "detail": "KS actual=1592, candidate fields=15"
+    },
+    {
+      "check": "38_v5_batter_models",
+      "status": "PASS",
+      "detail": "BAT_INTRINSIC / BAT_MATCHUP n=8836"
+    },
+    {
+      "check": "39_v5_duel_partitions",
+      "status": "PASS",
+      "detail": "matrix=[218, 172, 508, 694]"
+    },
+    {
+      "check": "40_v5_regressions",
+      "status": "PASS",
+      "detail": "18 slopes, interactions=2, mismatches=[]"
     }
   ]
 }

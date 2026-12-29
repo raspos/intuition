@@ -17,13 +17,33 @@ interface StaticStore {
   v2: any;
 }
 
+const base = import.meta.env.BASE_URL || "./";
+const v = "5.0.0";
 let storePromise: Promise<StaticStore> | null = null;
+
+type ResearchFile = "v5_duel_bundle.json" | "walk_forward_bundle.json";
+const researchCache = new Map<ResearchFile, Promise<Record<string, unknown>>>();
+
+function loadResearch(file: ResearchFile): Promise<Record<string, unknown>> {
+  const cached = researchCache.get(file);
+  if (cached) return cached;
+  const request = fetch(`${base}static-data/${file}?v=${v}`, { cache: "no-cache" })
+    .then((res) => {
+      if (res.status === 404 || (res.ok && res.headers.get("content-type")?.includes("text/html"))) return {};
+      if (!res.ok) throw new Error(`HTTP ${res.status} (${file})`);
+      return res.json();
+    })
+    .catch((error) => {
+      researchCache.delete(file);
+      throw error;
+    });
+  researchCache.set(file, request);
+  return request;
+}
 
 async function loadStore(): Promise<StaticStore> {
   if (!storePromise) {
     storePromise = (async () => {
-      const base = import.meta.env.BASE_URL || "./";
-      const v = "4.0.0";
       const [ksPitches, ksCandidates, meta, reg, v2] = await Promise.all([
         fetch(`${base}static-data/ks_pitches.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
         fetch(`${base}static-data/ks_candidates.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
@@ -392,6 +412,9 @@ function buildSequence(rows: any[]) {
 }
 
 export async function handleStaticApi(path: string, params?: URLSearchParams): Promise<any> {
+  // Research aggregates have fixed denominators and do not depend on KS filters.
+  if (path === "/api/research/v5") return loadResearch("v5_duel_bundle.json");
+  if (path === "/api/research/wf") return loadResearch("walk_forward_bundle.json");
   const s = await loadStore();
   const qs = params || new URLSearchParams();
   const fp = queryParamsToFilters(qs);
@@ -1106,6 +1129,7 @@ export async function handleStaticApi(path: string, params?: URLSearchParams): P
         v4_p1_prob_pct: c.v4_p1_prob_pct,
         v4_p3_prob_pct: c.v4_p3_prob_pct,
         v4_catcher_shift_pp: c.v4_catcher_shift_pp,
+        ...Object.fromEntries(Object.entries(c).filter(([key]) => key.startsWith("v5_"))),
       };
     });
 

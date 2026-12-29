@@ -451,6 +451,16 @@ def research_v4():
     return get_engine().get_v4_research()
 
 
+@app.get("/api/research/v5")
+def research_v5():
+    return get_engine().get_v5_research()
+
+
+@app.get("/api/research/wf")
+def research_wf():
+    return get_engine().get_wf_research()
+
+
 # Serve built frontend bundle if present
 WEB_DIST = ROOT / "web" / "dist"
 if WEB_DIST.exists():
